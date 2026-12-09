@@ -71,6 +71,21 @@ def test_via_annotations_become_normalized_gold_boxes(tmp_path):
     assert dict(gold.skipped) == {"image_missing": 1, "malformed_entry": 1}
 
 
+def test_published_vehide_compact_format(tmp_path):
+    images = tmp_path / "image"
+    images.mkdir()
+    Image.new("RGB", (200, 100), (120, 120, 120)).save(images / "v.jpg")
+    path = tmp_path / "0Val_via_annos.json"
+    path.write_text(json.dumps({"v.jpg": {"name": "v.jpg", "regions": [
+        {"all_x": [20, 60, 60, 20], "all_y": [10, 10, 50, 50], "class": "tray_son"},
+        {"all_x": [5], "all_y": [5], "class": "be_den"},
+    ]}}))
+    gold = load_via(path, images)
+    (v,) = gold.images
+    assert v.boxes == [(0.1, 0.1, 0.3, 0.5)] and v.types == ["scratch"]
+    assert dict(gold.skipped) == {"degenerate_region": 1}
+
+
 class FakeDetector:
     def __init__(self, outputs):
         self.outputs = list(outputs)

@@ -1,0 +1,485 @@
+{
+  "dataset": "VehiDE validation split (Kaggle hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection, Apache 2.0): 50 of 2,324 images drawn with random.Random(0).sample over the sorted file names",
+  "note": "Every sampled image shows damage, so image-level precision cannot fall below 1.0 here; it says nothing about false alarms on undamaged cars.",
+  "provider": "Gemini DamageDetector, billed run approved on 2026-12-09",
+  "date": "2026-12-09",
+  "latency_seconds": {
+    "mean": 11.7,
+    "p95": 23.374,
+    "images": 49
+  },
+  "images": 50,
+  "scored_images": 49,
+  "failures": {
+    "model_unavailable": 1
+  },
+  "model": "gemini-3.8-flash",
+  "iou_threshold": 0.5,
+  "boxes": {
+    "true_positives": 38,
+    "false_positives": 42,
+    "false_negatives": 92,
+    "precision": 0.475,
+    "recall": 0.2923,
+    "f1": 0.3619
+  },
+  "image_damage_presence": {
+    "tp": 47,
+    "fn": 2,
+    "precision": 1.0,
+    "recall": 0.9592,
+    "f1": 0.9792
+  },
+  "damage_type_accuracy_on_matches": 0.7632,
+  "matched_pairs_with_mapped_class": 38,
+  "unmapped_gold_classes": {},
+  "seconds_total": 662.59,
+  "per_image": [
+    {
+      "image": "01092020_102550image661127.jpg",
+      "gold": 5,
+      "predicted": 2,
+      "matched": 2,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 23.374
+    },
+    {
+      "image": "02012020_100107image90635.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.753
+    },
+    {
+      "image": "03012020_084222image483789.jpg",
+      "gold": 4,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.098
+    },
+    {
+      "image": "03012020_144859image376967.jpg",
+      "gold": 5,
+      "predicted": 2,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 11.611
+    },
+    {
+      "image": "03012020_150331image754877.jpg",
+      "error": "model_unavailable"
+    },
+    {
+      "image": "04022020_090347image930138.jpg",
+      "gold": 7,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.652
+    },
+    {
+      "image": "06012020_093629image81505.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.876
+    },
+    {
+      "image": "06012020_094713image755879.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 7.264
+    },
+    {
+      "image": "06012020_101825image159028.jpg",
+      "gold": 7,
+      "predicted": 4,
+      "matched": 2,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.195
+    },
+    {
+      "image": "06012020_103308image592165.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 11.085
+    },
+    {
+      "image": "07012020_101719image829408.jpg",
+      "gold": 2,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 7.515
+    },
+    {
+      "image": "07012020_102406image905943.jpg",
+      "gold": 2,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.47
+    },
+    {
+      "image": "07012020_104745image664196.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 10.474
+    },
+    {
+      "image": "07012020_111909image471204.jpg",
+      "gold": 1,
+      "predicted": 2,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.682
+    },
+    {
+      "image": "09012020_085301image222058.jpg",
+      "gold": 2,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 13.198
+    },
+    {
+      "image": "09032020_081411image996424.jpg",
+      "gold": 5,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.066
+    },
+    {
+      "image": "10012020_095108image760394.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.721
+    },
+    {
+      "image": "10012020_102706image823677.jpg",
+      "gold": 1,
+      "predicted": 2,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 10.17
+    },
+    {
+      "image": "11012020_145230image276137.jpg",
+      "gold": 2,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 12.286
+    },
+    {
+      "image": "12032020_082900image338474.jpg",
+      "gold": 8,
+      "predicted": 3,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 10.195
+    },
+    {
+      "image": "12112020_160305image718195.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.819
+    },
+    {
+      "image": "13012020_092831image927017.jpg",
+      "gold": 1,
+      "predicted": 2,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.662
+    },
+    {
+      "image": "13012020_093100image155014.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 9.006
+    },
+    {
+      "image": "13102020_094448image11204.jpg",
+      "gold": 1,
+      "predicted": 2,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 7.13
+    },
+    {
+      "image": "14012020_160454image20713.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.828
+    },
+    {
+      "image": "15012020_084222image774106.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 7.214
+    },
+    {
+      "image": "15012020_110329image305021.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 37.257
+    },
+    {
+      "image": "15102020_140757image371402.jpg",
+      "gold": 4,
+      "predicted": 3,
+      "matched": 3,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.953
+    },
+    {
+      "image": "16012020_091539image380571.jpg",
+      "gold": 3,
+      "predicted": 2,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 81.401
+    },
+    {
+      "image": "16012020_094400image84257.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 12.08
+    },
+    {
+      "image": "17012020_091452image429944.jpg",
+      "gold": 3,
+      "predicted": 2,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 14.014
+    },
+    {
+      "image": "17012020_094454image802333.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.411
+    },
+    {
+      "image": "19112020_102011image420671.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 9.643
+    },
+    {
+      "image": "20012020_105508image990111.jpg",
+      "gold": 6,
+      "predicted": 2,
+      "matched": 2,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 12.456
+    },
+    {
+      "image": "20012020_150402image728999.jpg",
+      "gold": 4,
+      "predicted": 4,
+      "matched": 2,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 13.29
+    },
+    {
+      "image": "21012020_173525image919295.jpg",
+      "gold": 3,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 7.422
+    },
+    {
+      "image": "23102020_091205image312195.jpg",
+      "gold": 3,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 14.838
+    },
+    {
+      "image": "25082020_103932image178759.jpg",
+      "gold": 6,
+      "predicted": 3,
+      "matched": 2,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 17.27
+    },
+    {
+      "image": "30012020_090040image398293.jpg",
+      "gold": 2,
+      "predicted": 3,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 11.814
+    },
+    {
+      "image": "30012020_114117image708702.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.619
+    },
+    {
+      "image": "30012020_114131image433667.jpg",
+      "gold": 2,
+      "predicted": 3,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 19.445
+    },
+    {
+      "image": "30112020_112419image326887.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.158
+    },
+    {
+      "image": "31012020_090302image133197.jpg",
+      "gold": 1,
+      "predicted": 2,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 10.441
+    },
+    {
+      "image": "31012020_100036image96801.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 13.131
+    },
+    {
+      "image": "31012020_103539image159527.jpg",
+      "gold": 3,
+      "predicted": 3,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 9.606
+    },
+    {
+      "image": "31012020_150638image420504.jpg",
+      "gold": 2,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.995
+    },
+    {
+      "image": "72928_10_8_30_364.jpg",
+      "gold": 2,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 7.649
+    },
+    {
+      "image": "a6f9c7a2e9fd11a348ec.jpg",
+      "gold": 11,
+      "predicted": 3,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 9.326
+    },
+    {
+      "image": "z1683722328372_01bc66effbc083078be8d913f729db97.jpg",
+      "gold": 4,
+      "predicted": 4,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 11.755
+    },
+    {
+      "image": "z2101679382928_1092488999831449f4d3d54479a61cc8.jpg",
+      "gold": 1,
+      "predicted": 1,
+      "matched": 1,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.647
+    }
+  ],
+  "annotations": "0Val_via_annos.json"
+}

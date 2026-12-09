@@ -445,3 +445,13 @@ Verification:
 
 - New test in `backend/tests/test_fraud_api.py` (first use, same date, unknown date: no signal; later distinct date: one `reused_image`, band elevated, both earlier claims cited). Full suite against a migrated disposable PostgreSQL: 91 backend and 131 extractor tests pass.
 - Fresh offline stack with the four public cases: decisions and routes still 4/4. CLM-SYN-003 uses the same image file as CLM-SYN-001 with another incident date, so it now also carries `reused_image`; its score goes from 0.70 to 1.00 and its route stays fraud review. `results/` was regenerated from that run (evidence IDs differ between runs).
+
+## Step 29: Damage detection measured on VehiDE (Developer B)
+
+Goal: replace "VehiDE not downloaded" with measured detection quality on a separate test split.
+
+1. **Data:** the VehiDE validation annotations and 50 of its 2,324 images, drawn with `random.Random(0).sample` over the sorted names and downloaded one by one with the Kaggle CLI (7 MB). They stay outside the repository.
+2. **Loader fix** (`extractors/evaluation/vehide.py`): the published files use `name` and `regions[{all_x, all_y, class}]`, not the VIA `filename`/`shape_attributes` form the loader expected, so no box would have been read. Both forms are now read; new test `test_published_vehide_compact_format`.
+3. **Run** (approved Gemini run, 662 s): damage present recognised on 47/49 images; class-agnostic boxes at IoU ≥ 0.5: precision 0.475, recall 0.292 (38 matched of 130 gold, 80 predicted); damage type correct on 76 % of matched boxes; mean 11.7 s per image; 1 image failed with `model_unavailable` and is counted as a failure, not scored.
+
+Reading: the detector finds that a car is damaged and names the damage well, but merges neighbouring annotated areas into fewer, larger boxes. Every sampled image is damaged, so false alarms on intact cars are not measured. Report: `docs/evaluation/vehide-val50.json`.

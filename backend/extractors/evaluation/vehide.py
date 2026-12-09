@@ -1,7 +1,9 @@
 """Read VehiDE annotations (VGG Image Annotator JSON) as normalized gold boxes.
 
-VehiDE (Kaggle, Apache 2.0) ships `*_via_annos.json` files: one entry per image with
-polygon or rectangle regions and a damage class in `region_attributes`. Class names are
+VehiDE (Kaggle, Apache 2.0) ships `*_via_annos.json` files keyed by image name. The
+published files use a compact form: `{"name": ..., "regions": [{"all_x": [...], "all_y":
+[...], "class": "tray_son"}]}`. Standard VIA entries (`filename`, `shape_attributes`,
+`region_attributes`) are read too. Class names are
 mapped to the detector's damage types through CLASS_MAP; unmapped names are kept, counted
 and reported rather than guessed. Verify the map against the downloaded files before
 reading type accuracy.
@@ -74,10 +76,11 @@ def load_via(annotations: Path, images: Path, limit: int | None = None) -> GoldS
     for entry in entries.values():
         if limit is not None and len(gold.images) >= limit:
             break
-        if not isinstance(entry, dict) or "filename" not in entry:
+        name = entry.get("filename") or entry.get("name") if isinstance(entry, dict) else None
+        if not isinstance(name, str):
             gold.skipped["malformed_entry"] += 1
             continue
-        path = images / Path(entry["filename"]).name  # never follow directories from the file
+        path = images / Path(name).name  # never follow directories from the file
         if not path.is_file():
             gold.skipped["image_missing"] += 1
             continue
@@ -88,11 +91,14 @@ def load_via(annotations: Path, images: Path, limit: int | None = None) -> GoldS
             regions = list(regions.values())
         boxes, classes, types = [], [], []
         for region in regions:
-            box = _region_box(region.get("shape_attributes", {}), width, height)
+            compact = "all_x" in region
+            shape = {"all_points_x": region["all_x"], "all_points_y": region.get("all_y", [])} if compact \
+                else region.get("shape_attributes", {})
+            box = _region_box(shape, width, height)
             if box is None:
                 gold.skipped["degenerate_region"] += 1
                 continue
-            raw = _class_of(region.get("region_attributes", {}))
+            raw = _class_of(region if compact else region.get("region_attributes", {}))
             mapped = CLASS_MAP.get(raw) or CLASS_MAP.get(raw.lower())
             if mapped is None:
                 gold.unmapped[raw] += 1

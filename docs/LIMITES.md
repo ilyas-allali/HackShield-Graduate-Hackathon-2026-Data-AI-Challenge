@@ -16,6 +16,7 @@ Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/
 | Scénarios dégradés (flou, PDF scanné, montants contradictoires, fichier corrompu, injection, doublon, devis absent, panne mécanique) | 9/9 terminés sans blocage | — | `docs/evaluation/end-to-end.md` |
 | Portail client, devis scanné, OCR | — | couvert, automatique, 1 550 EUR, 17 s | `end-to-end.md` |
 | Détection de dommages sur une vraie photo | — | 6/6 dommages corrects, 18,5 s, contrôle visuel | `end-to-end.md` |
+| Détection de dommages, 50 photos VehiDE (validation, tirage aléatoire) | — | dommage présent reconnu sur 47/49 photos (rappel 96 %) ; boîtes à IoU ≥ 0,5 : précision 47,5 %, rappel 29 % ; type correct 76 % des boîtes appariées ; 11,7 s en moyenne, 1 échec fournisseur | `docs/evaluation/vehide-val50.json` |
 | Transcription audio, 10 clips FLEURS en français | — | 9/10 transcrits, WER moyen 3,7 %, CER 2,2 %, langue correcte 9/9, 4 à 9 s par clip | `docs/evaluation/audio-fleurs.json` |
 
 Quatre dossiers forment un test de bout en bout, pas une estimation d'exactitude. Les étiquettes attendues ne servent qu'à noter une exécution terminée, jamais pendant le traitement.
@@ -49,7 +50,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 
 **Qu'est-ce qui n'est pas mesuré ?**
 
-- Précision et rappel de la détection de dommages : le code est prêt (`extractors/evaluation/vision_eval.py`), mais VehiDE n'a pas été téléchargé.
+- Fausses alertes de dommage sur des voitures intactes : les 50 photos VehiDE sont toutes endommagées, la précision au niveau de la photo n'est donc pas mesurée.
 - Transcription audio en darija ou en arabe : seuls dix clips en français lus à voix claire ont été mesurés. Ce n'est pas une déclaration spontanée de sinistre.
 - Exactitude de l'OCR : vérifiée sur deux scans synthétiques seulement.
 - Précision et rappel de la fraude : il n'y a pas de jeu étiqueté au-delà des quatre cas.
@@ -64,7 +65,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 - Une photo réutilisée déclenche une revue seulement si c'est exactement le même fichier (SHA-256) et si les deux sinistres ont des dates connues et différentes. Une photo seulement ressemblante, ou une date manquante, reste une information dans le graphe.
 - Les fichiers WAV en virgule flottante (32 bits) sont refusés (`invalid_input`). Un enregistrement de téléphone (m4a, ogg) ou un WAV PCM passe.
 - Un enregistrement très faible (moyenne -62 dB) est refusé comme silence (`low_quality`) alors qu'il contient de la parole : 1 cas sur 10 dans FLEURS.
-- Pas de masques de segmentation : les dommages sont localisés par des boîtes.
+- Pas de masques de segmentation : les dommages sont localisés par des boîtes. VehiDE annote 130 zones sur 49 photos, le modèle en propose 80 et regroupe souvent plusieurs zones voisines en une seule boîte, d'où un rappel de 29 % au niveau des boîtes. La décision utilise le type et l'emplacement du dommage, pas la boîte exacte.
 - La démo des jurys crée des comptes partagés ; elle ne doit recevoir que des données synthétiques.
 
 ## Risques
