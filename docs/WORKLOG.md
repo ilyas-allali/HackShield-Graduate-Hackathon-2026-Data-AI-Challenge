@@ -398,3 +398,11 @@ For the backend owner: the judge demo indexes no policy, so every judge claim en
 ## Step 23: Damage detection on a real photo (Developer B)
 
 A real collision photo supplied by the team went through `VisionAgent` with `GeminiDamageDetector`: six correct detections (door, side window, fender, hood, bumper, headlight) with boxes on the right parts and the correct side, no false positive, 18.5 s. Recorded in `docs/evaluation/end-to-end.md`. The photo is not committed (unknown licence). One image checked by eye; no accuracy is claimed.
+
+## Step 24: Submission material (Developer B)
+
+Goal: cover the `SUBMISSION.md` and `RESULTS_EXPECTATIONS.md` items that had no single place.
+
+1. **`results/`:** `example-decision.json` is the unedited CLM-SYN-001 decision from a fresh offline stack; `public-cases.json` holds the four cases; `results/README.md` maps the field names to `RESULTS_EXPECTATIONS.md` and records 4/4 decision and route matches with every required clause cited.
+2. **`docs/LIMITES.md`** (French, for the jury): measured results with their source files, Gemini calls per operation (prices are unknown unless configured), what is deterministic and what is probabilistic, answers to the defence questions, what is not measured, known limits and risks.
+3. **README:** a project section for the jury (how to start the demo, where to look, architecture in four lines), above the starter-kit text.

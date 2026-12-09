@@ -1,0 +1,39 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [],
+  "confidence": 1.0,
+  "evidence_completeness": 1.0,
+  "needs_human_review": false,
+  "financials": {
+    "repair_amount_eur": 1850.0,
+    "deductible_eur": 300.0,
+    "eligible_amount_eur": 1550.0
+  },
+  "citations": [
+    "ev-processing-intake",
+    "ev-policy-schedule-f8d5090e83a1a7328156",
+    "ev-form-2315d4d3698d43d98bc8d6b7f2d88ebc-policy-id",
+    "ev-form-2315d4d3698d43d98bc8d6b7f2d88ebc-incident-date",
+    "ev-form-2315d4d3698d43d98bc8d6b7f2d88ebc-incident-type",
+    "ev-form-2315d4d3698d43d98bc8d6b7f2d88ebc-incident-description",
+    "ev-contract-432d3031",
+    "ev-image-2e86a3b466e649719d2a13cb4e1af311-image-quality",
+    "ev-image-2e86a3b466e649719d2a13cb4e1af311-image-hash",
+    "ev-pdf-c8098cb5ee844935b9572640f525bc51-repair-amount-eur",
+    "ev-form-2315d4d3698d43d98bc8d6b7f2d88ebc-estimated-amount-eur",
+    "ev-contract-432d3033",
+    "ev-contract-432d3035"
+  ],
+  "applicable_clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+  ],
+  "explanation": "Collision meets the reviewed terms and supporting evidence requirements.",
+  "missing_documents": [],
+  "recommended_actions": [],
+  "counterfactuals": []
+}

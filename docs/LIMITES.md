@@ -1,0 +1,72 @@
+# Mesures, coût, latence, limites et risques
+
+Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/` et `results/`. Aucune n'est estimée.
+
+## Ce qui a été mesuré
+
+| Mesure | Hors ligne (sans Gemini) | Avec Gemini | Source |
+| --- | --- | --- | --- |
+| Décision et routage corrects sur les 4 cas publics | 4/4 | 4/4 | `phase6-offline.json`, `phase6-provider.json` |
+| Citations de décision résolues dans l'EvidenceStore | 100 % (42/42) | 100 % | idem, `docs/PHASE4.md` |
+| Clauses obligatoires citées | oui | oui | idem |
+| Taux de revue humaine ou fraude | 50 % (2/4) | 50 % | idem |
+| Échecs d'agents d'extraction | 0 % | 0 % | idem |
+| Latence de traitement, moyenne / p95 (4 dossiers) | 1,1 s / 1,5 s | 2,0 s / 2,3 s | idem (de l'appel `process` au dernier événement SSE, hors upload) |
+| Citations du chat résolues | 26/26 | 26/26 | `docs/PHASE5.md` |
+| Scénarios dégradés (flou, PDF scanné, montants contradictoires, fichier corrompu, injection, doublon, devis absent, panne mécanique) | 9/9 terminés sans blocage | — | `docs/evaluation/end-to-end.md` |
+| Portail client, devis scanné, OCR | — | couvert, automatique, 1 550 EUR, 17 s | `end-to-end.md` |
+| Détection de dommages sur une vraie photo | — | 6/6 dommages corrects, 18,5 s, contrôle visuel | `end-to-end.md` |
+
+Quatre dossiers forment un test de bout en bout, pas une estimation d'exactitude. Les étiquettes attendues ne servent qu'à noter une exécution terminée, jamais pendant le traitement.
+
+## Coût
+
+Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL_PRICING_JSON` est configuré ; sinon le tableau de bord affiche *Unknown* au lieu d'un montant inventé.
+
+| Opération | Appels Gemini |
+| --- | --- |
+| Indexation d'un contrat (une fois) | 5 embeddings |
+| Traitement d'un dossier (recherche de clauses) | environ 2 embeddings (8 pour les 4 cas publics) |
+| Photo réelle (détection des dommages) | 1 génération par photo |
+| PDF scanné (OCR) | 1 génération par page, 5 pages au maximum |
+| Déclaration vocale | 1 génération par enregistrement |
+| Question au chat | 1 génération |
+| Formulaire, PDF avec texte, règles de couverture, score de fraude, arbitre | 0 (déterministe) |
+
+## Ce qui est déterministe et ce qui est probabiliste
+
+- **Déterministe :** lecture du formulaire et des PDF avec texte, contrôle de qualité des photos, empreintes et doublons, calcul de couverture, franchise et montant éligible, règles de fraude, arbitre, routage.
+- **Probabiliste (Gemini) :** détection des dommages, OCR des scans, transcription audio, classement sémantique des clauses, choix du sujet et des citations dans le chat. Chaque sortie passe un schéma strict ; une sortie invalide devient une erreur classée (`schema_invalid`, `model_unavailable`) et le dossier part en revue.
+
+## Questions de soutenance
+
+**Comment l'arbitre est-il empêché d'utiliser une pièce brute ?** Il reçoit uniquement l'EvidenceStore validé. Il tourne dans un conteneur sans réseau et en lecture seule, sans accès aux fichiers ni à la recherche. Les quatre décisions ont été rejouées avec les pièces brutes physiquement indisponibles.
+
+**Comment une citation inventée est-elle détectée ?** Chaque citation doit être un identifiant de preuve existant dans l'EvidenceStore du dossier et de la version de décision. Le chat choisit ses citations dans une liste fournie par le serveur. Une revue humaine qui cite une preuve inexistante ou insuffisante est refusée. Des citations fabriquées et des citations d'un autre dossier sont testées.
+
+**Quels cas passent obligatoirement par un humain ?** Risque de fraude élevé ou moyen (revue fraude), police non résolue, pièce requise manquante, extraction partielle ou échouée, contradiction entre sources, évaluation du risque incomplète. Un signal de fraude est une raison de revue, jamais une conclusion.
+
+**Qu'est-ce qui n'est pas mesuré ?**
+
+- Précision et rappel de la détection de dommages : le code est prêt (`extractors/evaluation/vision_eval.py`), mais VehiDE n'a pas été téléchargé.
+- Taux d'erreur de la transcription audio : le code est prêt (`audio_eval.py`), mais aucun enregistrement de référence n'existe.
+- Exactitude de l'OCR : vérifiée sur deux scans synthétiques seulement.
+- Précision et rappel de la fraude : il n'y a pas de jeu étiqueté au-delà des quatre cas.
+- Calibration des confiances : les confiances sont des valeurs fixes par règle ou celles déclarées par le modèle.
+
+## Limites connues
+
+- Les quatre cas publics utilisent des illustrations SVG ; leurs dommages viennent des métadonnées de l'illustration, pas d'une détection.
+- Les seuils de qualité photo ont été calibrés sur des scènes générées, pas sur des photos de sinistres.
+- Le document lit des lignes `Libellé : valeur` en français ou en anglais ; tableaux et texte libre ne sont pas analysés.
+- Les dates ambiguës sont lues au format européen `JJ/MM/AAAA`.
+- Une photo réutilisée entre deux dossiers apparaît dans le graphe, mais ne déclenche pas encore une revue à elle seule (règle proposée, en attente).
+- Pas de masques de segmentation : les dommages sont localisés par des boîtes.
+- La démo des jurys crée des comptes partagés ; elle ne doit recevoir que des données synthétiques.
+
+## Risques
+
+- **Injection dans les pièces :** le texte des pièces reste une donnée. Une consigne écrite dans un devis ou une description n'a modifié aucun champ ni aucune décision dans les tests.
+- **Dépendance au fournisseur :** sans Gemini, les photos réelles, les scans et l'audio ne produisent pas de preuve ; le dossier part en revue au lieu d'être décidé.
+- **Faux positifs de fraude :** un écart de montant suffit à envoyer en revue fraude. Le dossier n'est jamais refusé automatiquement pour ce motif.
+- **Données personnelles :** les métadonnées EXIF et GPS sont retirées avant envoi au modèle, la clé Gemini reste côté serveur, et le dépôt ne contient que des données synthétiques.
