@@ -23,6 +23,32 @@ Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/
 
 Quatre dossiers forment un test de bout en bout, pas une estimation d'exactitude. Les étiquettes attendues ne servent qu'à noter une exécution terminée, jamais pendant le traitement.
 
+## Protocole d'évaluation
+
+Chaque mesure a son propre jeu de données. Les jeux de test n'ont servi ni à écrire les règles ni à régler les seuils.
+
+| Jeu | Contenu | Rôle | Utilisé pendant le développement ? |
+| --- | --- | --- | --- |
+| 4 cas publics (`data/synthetic-dataset/`) | dossiers complets, étiquettes de décision | test de bout en bout, démonstration | oui : ce sont aussi les cas de la démo, donc un test de non-régression, pas une estimation d'exactitude |
+| Scénarios de fraude, développement | 12 dossiers courts étiquetés | mise au point des règles | oui |
+| Scénarios de fraude, test | 12 dossiers différents (autres formats, langues, véhicules) | mesure de la fraude | non, inchangés depuis la phase 3 |
+| Scénarios dégradés | 9 perturbations des cas publics (flou, scan, montants contradictoires, fichier corrompu, injection, doublon, pièce absente) | robustesse | non, exécutés une fois |
+| VehiDE, validation | 50 photos tirées au hasard (graine 0) parmi 2 324 | détection de dommages | non, aucune photo VehiDE n'a servi au réglage |
+| FLEURS, test (français) | 10 enregistrements lus avec leur transcription officielle | transcription audio | non |
+
+Les étiquettes attendues ne sont lues que par les scripts de mesure, jamais par le système en fonctionnement.
+
+**Erreurs par étape observées :**
+
+| Étape | Erreurs mesurées |
+| --- | --- |
+| Réception et validation des pièces | fichier corrompu refusé à l'envoi ; WAV 32 bits refusé (`invalid_input`) |
+| Photo | 1 échec fournisseur sur 50 (`model_unavailable`) ; délai dépassé avec la limite de 15 s, corrigé à 60 s dans la démo |
+| Audio | 1 enregistrement très faible refusé comme silence sur 10 (`low_quality`) |
+| Devis | montant contradictoire détecté et envoyé en revue fraude |
+| Fraude | 1 faux négatif sur 5 cas à revoir du jeu de test, 0 faux positif |
+| Décision | 4/4 décisions et routages corrects ; chaque échec d'extraction mène à une revue humaine, jamais à une décision inventée |
+
 ## Coût
 
 Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL_PRICING_JSON` est configuré ; sinon le tableau de bord affiche *Unknown* au lieu d'un montant inventé.

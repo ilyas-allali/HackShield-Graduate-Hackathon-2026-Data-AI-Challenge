@@ -476,3 +476,7 @@ Goal: report fraud precision and recall for the current rules; `docs/LIMITES.md`
 2. Each split ran on a fresh Compose stack with an empty database and Gemini enabled (approved run: 3 embedding and 5 generation calls in total).
 
 Results (`docs/evaluation/fraud-risk-1.1.json`): development 6 TP, 5 TN, 0 FP, 0 FN, 1 abstention; held-out 4 TP, 6 TN, 0 FP, 1 FN, 1 abstention (precision 1.0, recall 0.8, false-positive rate 0.0, mean 0.9 s, p95 6.3 s). The false negative declares EUR 1,550 against a EUR 200 estimate; the EUR 1,350 gap is under the EUR 1,500 absolute threshold. The abstentions have no comparable facts. Phase 3 numbers are unchanged, so `risk-1.1` added no false positive.
+
+## Step 32: Evaluation protocol in the jury summary (Developer B)
+
+`docs/LIMITES.md` now has a protocol section: one table of every dataset (public cases, fraud development and held-out scenarios, degraded scenarios, VehiDE validation sample, FLEURS test clips) with its role and whether it was used during development, and one table of errors observed per pipeline stage. It states plainly that the four public cases are also the demo cases and therefore a regression test, not an accuracy estimate.
