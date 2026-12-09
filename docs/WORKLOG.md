@@ -491,3 +491,9 @@ Results (`docs/evaluation/fraud-risk-1.1.json`): development 6 TP, 5 TN, 0 FP, 0
 - Slide 9: next steps replaced, since the measurements and the photo rule are done.
 
 The deck passed the OOXML validation and the four changed slides were checked after rendering. The same fresh stack with Gemini gave 4/4 public-case decisions and routes.
+
+## Step 34: PDF report for the submission (Developer B)
+
+`docs/report/ClaimShield-report.pdf` (11 pages, English), built from `docs/report/ClaimShield-report.md` by `docs/report/build_pdf.py` (Python `markdown` and headless Chrome). It follows the sections the organisers asked for: team table, description, architecture and workflow, datasets and sources, models and technologies, changes to the starter project, test sets and protocol, results (decision accuracy and review rate, fraud on development and held-out splits, VehiDE, audio, OCR, retrieval, degraded scenarios), examples of correct predictions, errors and false positives, processing time, cost and limitations, challenges and future work, and how to reproduce each result. Every figure comes from `results/`, `docs/evaluation/` or `docs/LIMITES.md`. Screenshots come from the judge setup with synthetic data.
+
+The team name and the members' emails are placeholders until the team confirms them.
