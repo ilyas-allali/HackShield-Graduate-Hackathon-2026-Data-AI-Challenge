@@ -1,3 +1,38 @@
+# ClaimShield AI — équipe ED_AND_EDDY
+
+ClaimShield transforme un dossier de sinistre automobile (formulaire, photos, devis PDF, déclaration vocale) en une décision traçable. Chaque conclusion cite une preuve de l'EvidenceStore ; le score de fraude est expliqué signal par signal ; les cas incertains partent en revue humaine.
+
+## Lancer la démo
+
+Prérequis : Docker Compose, Make et Python 3.
+
+```sh
+make setup
+```
+
+Ouvrir **http://127.0.0.1:3001**, choisir **Customer**, **Investigator** ou **Administrator**, puis **Sign in** (le mot de passe de démo est prérempli). Pour activer la détection des dommages, l'OCR des scans et l'audio, lancer `GEMINI_API_KEY=… GEMINI_MODEL=… make setup` ; sans clé, ces pièces produisent une revue humaine au lieu d'une décision. Détails : [docs/PORTALS.md](docs/PORTALS.md).
+
+## Ce qu'il faut regarder
+
+| Sujet | Où |
+| --- | --- |
+| Exemple de décision et 4 cas publics (4/4 corrects) | [results/](results/) |
+| Mesures, coût, latence, limites, risques, réponses aux questions de soutenance | [docs/LIMITES.md](docs/LIMITES.md) |
+| Scénarios dégradés et répétition avec Gemini | [docs/evaluation/end-to-end.md](docs/evaluation/end-to-end.md) |
+| Script de démonstration | [docs/DEMO.md](docs/DEMO.md) |
+| Architecture et contrats | [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md), [docs/INTERFACES.md](docs/INTERFACES.md), [contracts/](contracts/) |
+| Agents d'extraction (formulaire, document, OCR, vision, audio) | [docs/EXTRACTION.md](docs/EXTRACTION.md) |
+| Journal de développement | [docs/WORKLOG.md](docs/WORKLOG.md) |
+
+## Architecture en bref
+
+1. **Extraction** (`backend/extractors/`) : un agent par modalité écrit des observations sourcées et un reçu de traitement.
+2. **Orchestration** (`backend/claimshield/`) : recherche hybride des clauses, règles de couverture déterministes, score de fraude, graphe d'enquête.
+3. **Arbitre aveugle** : un conteneur sans réseau qui ne voit que l'EvidenceStore validé, jamais les pièces brutes.
+4. **Interface** (`frontend/`) : portails client, enquêteur et administrateur ; suivi en direct, preuves, graphe, chat cité en trois langues, simulateur, lettre client, rapport PDF, analytique.
+
+---
+
 # VeriClaim Hackathon
 
 VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
