@@ -6,8 +6,8 @@
 
 | Team name | Member | Email |
 | --- | --- | --- |
-| **[TEAM NAME AS REGISTERED]** | Mohammed El Baddi | **[EMAIL]** |
-| | Ilyas Allali | **[EMAIL]** |
+| **Ed and Eddy** | Mohammed El Baddi | given in the submitted copy |
+| | Ilyas Allali | given in the submitted copy |
 
 Repository: fork `ilyas-allali/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`, branch `BRANCH_Ed_and_eddy`.
 
