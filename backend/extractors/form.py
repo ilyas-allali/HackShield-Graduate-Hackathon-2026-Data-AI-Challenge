@@ -11,6 +11,7 @@ Missing fields are never emitted. A form with valid and invalid fields returns
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -28,7 +29,15 @@ def _text(v: Any) -> str | None:
     return v.strip() if isinstance(v, str) and v.strip() else None
 
 
+# A plain decimal string, as the portal serializes Decimal amounts ("1850.00").
+# Localized forms ("1 850,00 EUR") stay invalid: their meaning is ambiguous.
+_DECIMAL = re.compile(r"\d{1,11}(\.\d{1,2})?")
+
+
 def _amount(v: Any) -> float | int | None:
+    if isinstance(v, str) and _DECIMAL.fullmatch(v):
+        v = float(v)
+        return int(v) if v.is_integer() else v
     return v if type(v) in (int, float) and v >= 0 else None
 
 

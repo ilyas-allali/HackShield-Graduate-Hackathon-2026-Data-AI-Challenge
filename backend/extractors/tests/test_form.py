@@ -91,7 +91,7 @@ def test_missing_fields_are_not_invented():
 
 
 def test_mixed_valid_and_invalid_fields_is_partial():
-    claim = {"policy_id": "POL-X", "incident": {"date": "2026-13-45"}, "estimated_amount_eur": "1850"}
+    claim = {"policy_id": "POL-X", "incident": {"date": "2026-13-45"}, "estimated_amount_eur": "1 850 EUR"}
     result = extract_from_mapping(request(), claim)
 
     assert result.status == "partial"
@@ -104,7 +104,7 @@ def test_european_date_is_normalized():
     assert by_field(result)["incident_date"].attributes.value == "2026-11-17"
 
 
-@pytest.mark.parametrize("bad", [-5, True, "1850"])
+@pytest.mark.parametrize("bad", [-5, True, "1 850", "1850,00", "-5", "1850.005", " 1850"])
 def test_only_invalid_values_fails(bad):
     result = extract_from_mapping(request(), {"estimated_amount_eur": bad})
 
@@ -139,3 +139,11 @@ def test_corrupt_file_reports_invalid_input():
 def test_wrong_modality_is_refused():
     result = asyncio.run(FormAgent(lambda r: b"{}").extract(request(source_type="image")))
     assert result.status == "failed" and result.errors == ["invalid_input"]
+
+
+@pytest.mark.parametrize("raw, value", [("1850", 1850), ("1850.00", 1850), ("1234.5", 1234.5), ("0.99", 0.99)])
+def test_plain_decimal_string_amount_is_accepted(raw, value):
+    # The portal serializes Decimal amounts as strings.
+    result = extract_from_mapping(request(), {"estimated_amount_eur": raw})
+    assert result.status == "success"
+    assert by_field(result)["estimated_amount_eur"].attributes.value == value

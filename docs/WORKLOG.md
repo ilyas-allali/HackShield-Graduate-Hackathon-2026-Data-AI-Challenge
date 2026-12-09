@@ -378,3 +378,19 @@ Questions for the backend owner (in `docs/evaluation/end-to-end.md`): whether a 
 ## One-command startup and shared branch integration
 
 Added the root Makefile. Its default target builds the stack, waits for Compose readiness and prints the actual published portal address. Stop, status, logs and help are available separately. Integrated the team's intake, timeline, chat, simulator, letter, report and OCR commits through 734937e. The incoming staff screens forward the signed-in user's session. Global staff intake is limited to administrators, while existing customer claim submission remains available in the customer portal.
+
+## Step 22: Judge demo rehearsal with Gemini (Developer B)
+
+Goal: run the judges' path (`make setup`, portal logins) with the model enabled, as a customer and an investigator, and fix what breaks.
+
+1. **Rehearsal:** isolated Compose project with the judge overlay and the Gemini key; a customer claim with a scanned estimate, then the investigator view, assistant (English, French), letter and report. Details in `docs/evaluation/end-to-end.md`.
+2. **Fix (form agent):** the portal stores `estimated_amount_eur` as a decimal string, which the form agent refused, making every portal claim with an amount `partial` and sending it to review. Plain decimal strings (`1850`, `1850.00`) are now accepted; `1 850`, `1850,00`, signs and extra spaces are still refused.
+3. **Correction:** the Step 21 page called the test JPEG a real photo; it is a generated pattern, and Gemini correctly reported no vehicle. Labels fixed.
+4. **OCR live through the pipeline:** the scanned estimate gave EUR 1,850 with `gemini_ocr`.
+
+Verification:
+
+- 131 extractor tests (new decimal-string cases) and the backend suite (50 passed, 38 skipped) pass.
+- With policies indexed and the fix rebuilt, the portal claim ended covered, automatic, EUR 1,550 in 17 s, and the customer dashboard showed it as approved. Investigator and customer dashboards rendered in headless Chrome.
+
+For the backend owner: the judge demo indexes no policy, so every judge claim ends "Applicable policy unresolved". `make setup` should index the synthetic policies, and the customer form or login page should show which policy numbers exist.

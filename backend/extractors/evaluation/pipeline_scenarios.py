@@ -59,7 +59,7 @@ def form(cid, **incident):
 def scenarios():
     EST = ("repair-estimate.txt", ESTIMATE.encode(), "text/plain")
     return [
-        ("E2E-01", "Real photo + estimate (baseline)", {}, [("car.jpg", PHOTO, "image/jpeg"), EST]),
+        ("E2E-01", "Non-vehicle JPEG + estimate (baseline)", {}, [("car.jpg", PHOTO, "image/jpeg"), EST]),
         ("E2E-02", "Blurred photo", {}, [("car-blur.jpg", blurred(), "image/jpeg"), EST]),
         ("E2E-03", "Scanned estimate, no text layer", {}, [("car.jpg", PHOTO, "image/jpeg"),
                                                           ("estimate-scan.pdf", scanned_estimate(), "application/pdf")]),
@@ -119,7 +119,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8010")
     parser.add_argument("--token-file", type=Path, required=True)
-    parser.add_argument("--photo", type=Path, required=True, help="a JPEG photo of a vehicle")
+    parser.add_argument("--photo", type=Path, required=True, help="any JPEG; the recorded run used a generated pattern, not a vehicle")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     PHOTO = args.photo.read_bytes()
