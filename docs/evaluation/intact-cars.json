@@ -1,0 +1,472 @@
+{
+  "dataset": "29 photos of parked cars from Wikimedia Commons, each under a free licence (CC0, public domain, CC BY or CC BY-SA), chosen by eye as showing no visible damage; images not committed",
+  "provider": "Gemini DamageDetector, billed run approved on 2026-12-09",
+  "date": "2026-12-09",
+  "reading": "Two alarms (c042, c048) are front and rear views of the same old Chevrolet Cavalier. At full size it shows rust above the rear wheel and peeling paint on the hood, which the thumbnail used for selection did not show. Strict count: 27/29 photos without an alarm (specificity 0.93). Excluding that worn car: 27/27. The detector does not tell old wear from new accident damage.",
+  "specificity_strict": 0.931,
+  "mean_seconds": 5.7,
+  "images": 29,
+  "scored_images": 29,
+  "failures": {},
+  "model": "gemini-3.8-flash",
+  "iou_threshold": 0.5,
+  "boxes": {
+    "true_positives": 0,
+    "false_positives": 3,
+    "false_negatives": 0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null
+  },
+  "image_damage_presence": {
+    "tn": 27,
+    "fp": 2,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null
+  },
+  "damage_type_accuracy_on_matches": null,
+  "matched_pairs_with_mapped_class": 0,
+  "unmapped_gold_classes": {},
+  "seconds_total": 165.77,
+  "per_image": [
+    {
+      "image": "c005.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.671
+    },
+    {
+      "image": "c008.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.662
+    },
+    {
+      "image": "c009.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.266
+    },
+    {
+      "image": "c010.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.915
+    },
+    {
+      "image": "c011.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.337
+    },
+    {
+      "image": "c012.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.062
+    },
+    {
+      "image": "c013.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.576
+    },
+    {
+      "image": "c014.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 3.809
+    },
+    {
+      "image": "c017.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.905
+    },
+    {
+      "image": "c019.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.356
+    },
+    {
+      "image": "c026.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 3.788
+    },
+    {
+      "image": "c027.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.633
+    },
+    {
+      "image": "c029.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.18
+    },
+    {
+      "image": "c031.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.854
+    },
+    {
+      "image": "c032.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.129
+    },
+    {
+      "image": "c033.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 3.551
+    },
+    {
+      "image": "c034.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.531
+    },
+    {
+      "image": "c035.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.865
+    },
+    {
+      "image": "c039.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.164
+    },
+    {
+      "image": "c042.jpg",
+      "gold": 0,
+      "predicted": 1,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.347
+    },
+    {
+      "image": "c043.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.221
+    },
+    {
+      "image": "c044.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 8.336
+    },
+    {
+      "image": "c046.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.192
+    },
+    {
+      "image": "c048.jpg",
+      "gold": 0,
+      "predicted": 2,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 14.94
+    },
+    {
+      "image": "c053.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 4.91
+    },
+    {
+      "image": "c057.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 3.62
+    },
+    {
+      "image": "c058.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 3.441
+    },
+    {
+      "image": "c063.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 5.085
+    },
+    {
+      "image": "c065.jpg",
+      "gold": 0,
+      "predicted": 0,
+      "matched": 0,
+      "vehicle_visible": true,
+      "rejected": 0,
+      "seconds": 6.421
+    }
+  ],
+  "annotations": "intact_annos.json",
+  "sources": [
+    {
+      "file": "c005.jpg",
+      "title": "File:1957 Chevrolet Bel Air Sport Sedan Sunoco Station Putney VT October 2017.jpg",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:1957_Chevrolet_Bel_Air_Sport_Sedan_Sunoco_Station_Putney_VT_October_2017.jpg"
+    },
+    {
+      "file": "c008.jpg",
+      "title": "File:Daewoo Lanos hatchback -- 04-22-2011 front.jpg",
+      "licence": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Daewoo_Lanos_hatchback_--_04-22-2011_front.jpg"
+    },
+    {
+      "file": "c009.jpg",
+      "title": "File:Toyota E-GS110G Crown Wagon (23052112484).jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Toyota_E-GS110G_Crown_Wagon_(23052112484).jpg"
+    },
+    {
+      "file": "c010.jpg",
+      "title": "File:RV90 - Holden Astra (AH) CDX 5-door hatchback, Homburg Park Reserve 20230815-103157.jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:RV90_-_Holden_Astra_(AH)_CDX_5-door_hatchback,_Homburg_Park_Reserve_20230815-103157.jpg"
+    },
+    {
+      "file": "c011.jpg",
+      "title": "File:\"15 - ITALY - Fiat 500 pink premium hatchback in Milan.JPG",
+      "licence": "CC BY-SA 3.0 it",
+      "page": "https://commons.wikimedia.org/wiki/File:%2215_-_ITALY_-_Fiat_500_pink_premium_hatchback_in_Milan.JPG"
+    },
+    {
+      "file": "c012.jpg",
+      "title": "File:2011 Holden TM Barina hatchback (2).jpg",
+      "licence": "CC BY-SA 3.0 au",
+      "page": "https://commons.wikimedia.org/wiki/File:2011_Holden_TM_Barina_hatchback_(2).jpg"
+    },
+    {
+      "file": "c013.jpg",
+      "title": "File:ITALY - Alfa Romeo 156 GTA red supersport sedan parked automobiles out of Museo Storico Alfa Romeo Milan 2.jpg",
+      "licence": "CC BY-SA 3.0 it",
+      "page": "https://commons.wikimedia.org/wiki/File:ITALY_-_Alfa_Romeo_156_GTA_red_supersport_sedan_parked_automobiles_out_of_Museo_Storico_Alfa_Romeo_Milan_2.jpg"
+    },
+    {
+      "file": "c014.jpg",
+      "title": "File:Honda Civic sedan RS parked in Paxi Barbershop – Jambi City, JA.jpg",
+      "licence": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Honda_Civic_sedan_RS_parked_in_Paxi_Barbershop_%E2%80%93_Jambi_City,_JA.jpg"
+    },
+    {
+      "file": "c017.jpg",
+      "title": "File:1951 Crosley CD Super Station Wagon in Cream and Brown, front right.jpg",
+      "licence": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:1951_Crosley_CD_Super_Station_Wagon_in_Cream_and_Brown,_front_right.jpg"
+    },
+    {
+      "file": "c019.jpg",
+      "title": "File:Datsun DP411 Bluebird 4door Sedan Deluxe (23052112462).jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Datsun_DP411_Bluebird_4door_Sedan_Deluxe_(23052112462).jpg"
+    },
+    {
+      "file": "c026.jpg",
+      "title": "File:Honda Civic (hatchback) Second Generation.jpg",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Honda_Civic_(hatchback)_Second_Generation.jpg"
+    },
+    {
+      "file": "c027.jpg",
+      "title": "File:Mercury Marquis Colony Park Station Wagon (1970) - 21698013816.jpg",
+      "licence": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Mercury_Marquis_Colony_Park_Station_Wagon_(1970)_-_21698013816.jpg"
+    },
+    {
+      "file": "c029.jpg",
+      "title": "File:Hyundai-Accent-hatchback-front-1.jpg",
+      "licence": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Hyundai-Accent-hatchback-front-1.jpg"
+    },
+    {
+      "file": "c031.jpg",
+      "title": "File:Light blue Jeep Wagoneer parked in Shibuya, Tokyo.jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Light_blue_Jeep_Wagoneer_parked_in_Shibuya,_Tokyo.jpg"
+    },
+    {
+      "file": "c032.jpg",
+      "title": "File:Mercury Colony Park Station Wagon 1.jpg",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Mercury_Colony_Park_Station_Wagon_1.jpg"
+    },
+    {
+      "file": "c033.jpg",
+      "title": "File:2011 Holden TM Barina hatchback (4).jpg",
+      "licence": "CC BY-SA 3.0 au",
+      "page": "https://commons.wikimedia.org/wiki/File:2011_Holden_TM_Barina_hatchback_(4).jpg"
+    },
+    {
+      "file": "c034.jpg",
+      "title": "File:1955 Peugeot 203 station wagon (19608725400).jpg",
+      "licence": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:1955_Peugeot_203_station_wagon_(19608725400).jpg"
+    },
+    {
+      "file": "c035.jpg",
+      "title": "File:Daewoo Lanos hatchback -- 04-22-2011 rear.jpg",
+      "licence": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Daewoo_Lanos_hatchback_--_04-22-2011_rear.jpg"
+    },
+    {
+      "file": "c039.jpg",
+      "title": "File:Red Smart Car Side View Driveway.jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Red_Smart_Car_Side_View_Driveway.jpg"
+    },
+    {
+      "file": "c042.jpg",
+      "title": "File:1993 Chevrolet Cavalier VL wagon in Bright Aqua Metallic, front right, 2-7-2021.jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:1993_Chevrolet_Cavalier_VL_wagon_in_Bright_Aqua_Metallic,_front_right,_2-7-2021.jpg"
+    },
+    {
+      "file": "c043.jpg",
+      "title": "File:Chevrolet Metro hatchback rear.jpg",
+      "licence": "Public domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Chevrolet_Metro_hatchback_rear.jpg"
+    },
+    {
+      "file": "c044.jpg",
+      "title": "File:5th-gen Honda Civic hatchback (US-spec; front).jpg",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:5th-gen_Honda_Civic_hatchback_(US-spec;_front).jpg"
+    },
+    {
+      "file": "c046.jpg",
+      "title": "File:White Toyota Corolla sedan in San Jose California dllu.jpg",
+      "licence": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:White_Toyota_Corolla_sedan_in_San_Jose_California_dllu.jpg"
+    },
+    {
+      "file": "c048.jpg",
+      "title": "File:1993 Chevrolet Cavalier VL wagon in Bright Aqua Metallic, rear right, 2-7-2021.jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:1993_Chevrolet_Cavalier_VL_wagon_in_Bright_Aqua_Metallic,_rear_right,_2-7-2021.jpg"
+    },
+    {
+      "file": "c053.jpg",
+      "title": "File:Honda DBA-FK7 Civic HATCHBACK (23022513490).jpg",
+      "licence": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Honda_DBA-FK7_Civic_HATCHBACK_(23022513490).jpg"
+    },
+    {
+      "file": "c057.jpg",
+      "title": "File:2011 Holden TM Barina hatchback (3).jpg",
+      "licence": "CC BY-SA 3.0 au",
+      "page": "https://commons.wikimedia.org/wiki/File:2011_Holden_TM_Barina_hatchback_(3).jpg"
+    },
+    {
+      "file": "c058.jpg",
+      "title": "File:Volvo V70 station wagon Highland Center for the Arts Greensboro VT August 2016.jpg",
+      "licence": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Volvo_V70_station_wagon_Highland_Center_for_the_Arts_Greensboro_VT_August_2016.jpg"
+    },
+    {
+      "file": "c063.jpg",
+      "title": "File:2011 Holden TM Barina hatchback (5).jpg",
+      "licence": "CC BY-SA 3.0 au",
+      "page": "https://commons.wikimedia.org/wiki/File:2011_Holden_TM_Barina_hatchback_(5).jpg"
+    },
+    {
+      "file": "c065.jpg",
+      "title": "File:34 Renault 7 youngtimer car parked in Barcelona - economy compact sedan car.jpg",
+      "licence": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:34_Renault_7_youngtimer_car_parked_in_Barcelona_-_economy_compact_sedan_car.jpg"
+    }
+  ]
+}

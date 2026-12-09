@@ -19,6 +19,7 @@ Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/
 | Portail client, devis scanné, OCR | — | couvert, automatique, 1 550 EUR, 17 s | `end-to-end.md` |
 | Détection de dommages sur une vraie photo | — | 6/6 dommages corrects, 18,5 s, contrôle visuel | `end-to-end.md` |
 | Détection de dommages, 50 photos VehiDE (validation, tirage aléatoire) | — | dommage présent reconnu sur 47/49 photos (rappel 96 %) ; boîtes à IoU ≥ 0,5 : précision 47,5 %, rappel 29 % ; type correct 76 % des boîtes appariées ; 11,7 s en moyenne, 1 échec fournisseur | `docs/evaluation/vehide-val50.json` |
+| Fausses alertes de dommage, 29 photos de voitures garées (Wikimedia Commons, licences libres) | — | 27/29 sans alerte (spécificité 93 %) ; les 2 alertes visent la même vieille voiture, rouillée et à la peinture écaillée ; 5,7 s par photo | `docs/evaluation/intact-cars.json` |
 | Transcription audio, 10 clips FLEURS en français | — | 9/10 transcrits, WER moyen 3,7 %, CER 2,2 %, langue correcte 9/9, 4 à 9 s par clip | `docs/evaluation/audio-fleurs.json` |
 
 Quatre dossiers forment un test de bout en bout, pas une estimation d'exactitude. Les étiquettes attendues ne servent qu'à noter une exécution terminée, jamais pendant le traitement.
@@ -34,6 +35,7 @@ Chaque mesure a son propre jeu de données. Les jeux de test n'ont servi ni à �
 | Scénarios de fraude, test | 12 dossiers différents (autres formats, langues, véhicules) | mesure de la fraude | non, inchangés depuis la phase 3 |
 | Scénarios dégradés | 9 perturbations des cas publics (flou, scan, montants contradictoires, fichier corrompu, injection, doublon, pièce absente) | robustesse | non, exécutés une fois |
 | VehiDE, validation | 50 photos tirées au hasard (graine 0) parmi 2 324 | détection de dommages | non, aucune photo VehiDE n'a servi au réglage |
+| Voitures sans dommage visible | 29 photos Wikimedia Commons (CC0, domaine public, CC BY, CC BY-SA), choisies à l'œil | fausses alertes | non |
 | FLEURS, test (français) | 10 enregistrements lus avec leur transcription officielle | transcription audio | non |
 
 Les étiquettes attendues ne sont lues que par les scripts de mesure, jamais par le système en fonctionnement.
@@ -78,7 +80,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 
 **Qu'est-ce qui n'est pas mesuré ?**
 
-- Fausses alertes de dommage sur des voitures intactes : les 50 photos VehiDE sont toutes endommagées, la précision au niveau de la photo n'est donc pas mesurée.
+- Usure ancienne et dommage du sinistre : le modèle signale la rouille et la peinture écaillée comme des dommages ; il ne distingue pas un dommage ancien d'un dommage récent.
 - Transcription audio en darija ou en arabe : seuls dix clips en français lus à voix claire ont été mesurés. Ce n'est pas une déclaration spontanée de sinistre.
 - Exactitude de l'OCR : vérifiée sur deux scans synthétiques seulement.
 - Fraude sur de vrais dossiers : les 24 scénarios étiquetés sont synthétiques et courts. Le rappel de 80 % et l'absence de faux positif ne valent que pour eux.

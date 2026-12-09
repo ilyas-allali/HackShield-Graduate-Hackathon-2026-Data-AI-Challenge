@@ -59,6 +59,7 @@ The processing is shown live as ten stages, with one receipt per file. A failing
 | Sample claim illustrations | Starter repository, `data/sample-claim/` | SVG illustrations and a text estimate |
 | Fraud scenarios | Written by the team, `fixtures/fraud/scenarios.json` | 12 development and 12 held-out labelled scenarios |
 | VehiDE | Kaggle `hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection`, Apache 2.0 | 50 validation images drawn at random with seed 0. Not committed. |
+| Intact cars | Wikimedia Commons, 29 photos under CC0, public domain, CC BY or CC BY-SA (each listed in `docs/evaluation/intact-cars.json`) | False damage alarms. Not committed. |
 | FLEURS (French) | Google, Hugging Face `google/fleurs`, CC-BY 4.0 | 10 test clips with official transcripts. Not committed. |
 
 No personal data is stored in the repository. EXIF and GPS metadata are removed before any image is sent to the model.
@@ -147,6 +148,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 | Damage type correct on matched boxes | 76 % |
 | Latency per photo | 11.7 s mean, 23.4 s p95 |
 | Failures | 1 of 50 (`model_unavailable`), counted and not scored |
+| **False alarms on 29 cars without visible damage** (Wikimedia Commons) | 27/29 without an alarm (specificity 93 %), 5.7 s per photo. Both alarms are views of the same old car, which shows rust and peeling paint at full size. |
 
 ### 8.4 Other modalities
 
@@ -182,7 +184,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 - No fraud false positive on the 11 legitimate held-out and development claims that were scored. These include an unverified shared photo, the same vehicle in another incident, and different date and amount formats.
 - An amount gap alone is enough to trigger a fraud review (degraded scenario: EUR 4,850 estimate against EUR 1,850 declared gives elevated risk 0.55). This is intended: the claim is reviewed, never refused.
-- At image level, VehiDE precision is 100 %, but every sampled photo is damaged. False alarms on intact cars are therefore **not measured**.
+- On 29 photos of cars without visible damage, 27 raised no alarm. The 2 alarms are two views of the same old car: at full size it shows rust and peeling paint, which the detector reported as damage. The detector does not tell old wear from new accident damage.
 
 ![Investigation graph](img/graph-clm-syn-003.jpg)
 *Investigation graph for CLM-SYN-003: evidence, indicators (red) and clauses (green).*
@@ -214,7 +216,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 - The four public cases are also the demo cases, so 4/4 is a regression result, not an accuracy estimate.
 - The fraud scenarios are synthetic and short. Precision and recall on real claims are unknown.
-- False alarms on undamaged cars, Darija and Arabic speech, and OCR beyond two scans are not measured.
+- Darija and Arabic speech and OCR beyond two scans are not measured. Old wear (rust, peeling paint) is reported as damage.
 - Damage is localised with boxes and not masks. Confidences are fixed per rule or reported by the model, and they are not calibrated.
 - The document parser reads `Label: value` lines in French or English. Tables and free text are not parsed. Ambiguous dates are read as DD/MM/YYYY.
 - Without Gemini, real photos, scans and audio produce no evidence, so the claim goes to review.
@@ -236,7 +238,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 **Future improvements**
 
-1. Measure false alarms on intact cars, Darija and Arabic speech, and fraud on real labelled claims.
+1. Measure Darija and Arabic speech and fraud on real labelled claims, and tell old wear from new damage.
 2. Separate neighbouring damage areas to raise box recall, then move to segmentation.
 3. Calibrate confidences and photo-quality thresholds on real claim photos.
 4. Add a retry action for a failed extraction, and let the reviewer document why a reused photo is legitimate.

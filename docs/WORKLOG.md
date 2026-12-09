@@ -499,3 +499,12 @@ The deck passed the OOXML validation and the four changed slides were checked af
 The team name and the members' emails are placeholders until the team confirms them.
 
 Team table filled (team Ed and Eddy, Mohammed El Baddi and Ilyas Allali). The repository copy leaves out the members' emails, because the organisers ask that no personal data be committed; the submitted copy carries them.
+
+## Step 35: False damage alarms on cars without visible damage (Developer B)
+
+Goal: VehiDE images are all damaged, so false alarms were unmeasured.
+
+1. **Data:** 56 parked-car photos from Wikimedia Commons with a free licence (CC0, public domain, CC BY, CC BY-SA), found through the Commons API; 29 that show a car without visible damage were kept by eye. Titles, licences and pages are listed in `docs/evaluation/intact-cars.json`; the images are not committed.
+2. **Run** (approved Gemini run, same `vision_eval` harness with empty annotations): 27/29 without an alarm, 5.7 s per photo. The two alarms are front and rear views of one old Chevrolet Cavalier; at full size it shows rust above the rear wheel and peeling paint, which the selection thumbnail did not show. Strict specificity 0.93; 27/27 without that car.
+
+New limit recorded: the detector reports old wear as damage and cannot date it.
