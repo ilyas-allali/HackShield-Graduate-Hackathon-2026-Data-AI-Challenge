@@ -410,3 +410,16 @@ Goal: cover the `SUBMISSION.md` and `RESULTS_EXPECTATIONS.md` items that had no 
 ## Step 25: Defence presentation (Developer B)
 
 `docs/presentation/ClaimShield-soutenance.pptx`: nine French slides for a 5–8 minute defence, with speaker notes. Screenshots come from the judge setup run with Gemini (customer dashboard, live processing, OCR evidence, CLM-SYN-001 decision, CLM-SYN-003 risk indicators and French chat answer, analytics); every figure is taken from `results/`, `docs/LIMITES.md` and `docs/evaluation/`. The real collision photo is not included because its licence is unknown. The deck passed the OOXML validation and was checked slide by slide after rendering.
+
+## Step 26: Policies in the judge demo (Developer B, agreed with the team)
+
+Goal: a judge's claim must resolve its policy. Before this step the judge demo indexed no policy, so every claim ended "Applicable policy unresolved".
+
+1. **Seeding** (`backend/claimshield/portal/demo.py`): after the demo accounts, `seed_policies()` indexes `policies.json` with the synthetic contract through the existing `ingest()`. An identical policy is kept as is; a policy already indexed with other terms is skipped and reported, never overwritten.
+2. **Mount** (`compose.demo.yaml`): only `policies.json` and `contracts/` are mounted read-only into the API container, so `expected-results.json` never reaches it.
+3. **Form** (`frontend`): in the demo only, the customer's policy field suggests the four policy numbers with their cover and deductible.
+
+Verification:
+
+- New tests `backend/tests/test_portal_demo.py` (indexing, idempotence, no overwrite of different terms). The full backend suite against a migrated disposable PostgreSQL, run from the repository root: 221 passed, none skipped. Frontend: 78 tests, TypeScript and ESLint pass.
+- Fresh judge stack with Gemini, no manual step: setup indexed the four policies; a customer claim with a scanned estimate ended covered, automatic, EUR 1,550 in 14 s. Re-running the seed reported `created: false` for all four. The form showed the four suggestions.

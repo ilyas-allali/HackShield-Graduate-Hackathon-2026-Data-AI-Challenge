@@ -1,12 +1,18 @@
-"""Seed synthetic judge accounts inside the dedicated demo Compose project."""
+"""Seed synthetic judge accounts and policies inside the dedicated demo Compose project."""
 
+import json
 import os
+from pathlib import Path
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ..db import PortalAccount, engine
+from ..policy.documents import Schedule
+from ..policy.index import ingest
 from .auth import NewAccount, audit, hash_password
+
+CONTRACT = "contracts/auto-policy-synthetic.md"
 
 
 def seed(db):
@@ -29,6 +35,31 @@ def seed(db):
         db.flush()
 
 
+def seed_policies(db, folder: Path):
+    """Index the synthetic policies so judge claims can resolve their policy.
+
+    `folder` holds policies.json and the synthetic contract, mounted read-only.
+    Re-running is safe: ingest() keeps an identical policy and only fills
+    missing embeddings. A policy already indexed with other terms is left as is.
+    """
+    contract = folder / CONTRACT
+    raw = contract.read_bytes()
+    results = []
+    for item in json.loads((folder / "policies.json").read_text()):
+        schedule = Schedule.model_validate(item)
+        try:
+            results.append(ingest(db, schedule, contract.name, raw))
+        except FileExistsError:
+            db.rollback()
+            results.append({"policy_id": schedule.policy_id, "skipped": "policy_version_conflict"})
+    return results
+
+
 if __name__ == "__main__":
     with Session(engine()) as db, db.begin():
         seed(db)
+    folder = os.getenv("DEMO_POLICY_DIR")
+    if folder and Path(folder).is_dir():
+        with Session(engine()) as db:
+            for result in seed_policies(db, Path(folder)):
+                print(json.dumps(result))

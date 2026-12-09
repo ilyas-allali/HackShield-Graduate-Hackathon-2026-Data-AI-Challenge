@@ -2,10 +2,19 @@ import { Workspace } from "@/components/portal/workspace";
 import "./portal.css";
 export const dynamic = "force-dynamic";
 
+const DEMO_POLICIES = [
+  { id: "POL-SYN-AUTO-001", label: "Collision, theft, glass · deductible €300" },
+  { id: "POL-SYN-AUTO-002", label: "Collision, theft, glass · deductible €500" },
+  { id: "POL-SYN-AUTO-003", label: "Collision from 2026-06-01 · deductible €750" },
+  { id: "POL-SYN-AUTO-004", label: "Third-party liability only" },
+];
+
 export default function Home() {
   const demos = ["customer", "investigator", "admin"].flatMap(role => {
     const password = process.env[`DEMO_${role.toUpperCase()}_PASSWORD`];
     return password ? [{ role, username: `demo-${role}`, password }] : [];
   });
-  return <Workspace demos={demos} />;
+  // The judge demo indexes these synthetic policies (data/synthetic-dataset/policies.json).
+  const demoPolicies = demos.length ? DEMO_POLICIES : [];
+  return <Workspace demos={demos} demoPolicies={demoPolicies} />;
 }

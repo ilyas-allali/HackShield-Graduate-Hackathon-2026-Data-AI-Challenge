@@ -5,4 +5,10 @@ services:
       DEMO_INVESTIGATOR_PASSWORD: ${DEMO_INVESTIGATOR_PASSWORD:?run make setup}
       DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:?run make setup}
   api:
-    environment: *demo
+    environment:
+      <<: *demo
+      DEMO_POLICY_DIR: /demo-policies
+    # Only the synthetic schedules and contract; the expected results stay out of the container.
+    volumes:
+      - ./data/synthetic-dataset/policies.json:/demo-policies/policies.json:ro
+      - ./data/synthetic-dataset/contracts:/demo-policies/contracts:ro

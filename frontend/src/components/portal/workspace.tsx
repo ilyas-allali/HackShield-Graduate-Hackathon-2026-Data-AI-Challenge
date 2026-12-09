@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Accounts } from "./accounts";
-import { CaseDesk, Claims, SubmitClaim } from "./cases";
+import { CaseDesk, Claims, SubmitClaim, type DemoPolicy } from "./cases";
 import {
   ApiError,
   api,
@@ -565,7 +565,13 @@ function currentView() {
     return "Overview";
   }
 }
-export function Workspace({ demos = [] }: { demos?: DemoAccount[] }) {
+export function Workspace({
+  demos = [],
+  demoPolicies = [],
+}: {
+  demos?: DemoAccount[];
+  demoPolicies?: DemoPolicy[];
+}) {
   const view = useSyncExternalStore(
     subscribeToView,
     currentView,
@@ -755,6 +761,7 @@ export function Workspace({ demos = [] }: { demos?: DemoAccount[] }) {
             <Claims rows={d.claims} open={(id) => go("case/" + id)} />
           ) : active === "New claim" ? (
             <SubmitClaim
+              demoPolicies={demoPolicies}
               onDone={(id) => {
                 void refresh();
                 go("case/" + id);

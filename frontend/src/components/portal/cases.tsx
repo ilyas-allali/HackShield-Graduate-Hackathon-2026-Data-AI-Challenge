@@ -111,7 +111,14 @@ export function Claims({
     </Panel>
   );
 }
-export function SubmitClaim({ onDone }: { onDone: (id: string) => void }) {
+export type DemoPolicy = { id: string; label: string };
+export function SubmitClaim({
+  onDone,
+  demoPolicies = [],
+}: {
+  onDone: (id: string) => void;
+  demoPolicies?: DemoPolicy[];
+}) {
   return (
     <Panel title="Incident details">
       <ActionForm
@@ -127,8 +134,20 @@ export function SubmitClaim({ onDone }: { onDone: (id: string) => void }) {
             <input
               name="policy_id"
               required
-              placeholder="As shown on your schedule"
+              list={demoPolicies.length ? "demo-policies" : undefined}
+              placeholder={
+                demoPolicies.length
+                  ? "Demo: POL-SYN-AUTO-001"
+                  : "As shown on your schedule"
+              }
             />
+            {demoPolicies.length > 0 && (
+              <datalist id="demo-policies">
+                {demoPolicies.map((p) => (
+                  <option key={p.id} value={p.id} label={p.label} />
+                ))}
+              </datalist>
+            )}
           </Field>
           <Field name="Incident date">
             <input name="incident_date" type="date" required />
