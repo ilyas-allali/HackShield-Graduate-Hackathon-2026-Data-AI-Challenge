@@ -480,3 +480,14 @@ Results (`docs/evaluation/fraud-risk-1.1.json`): development 6 TP, 5 TN, 0 FP, 0
 ## Step 32: Evaluation protocol in the jury summary (Developer B)
 
 `docs/LIMITES.md` now has a protocol section: one table of every dataset (public cases, fraud development and held-out scenarios, degraded scenarios, VehiDE validation sample, FLEURS test clips) with its role and whether it was used during development, and one table of errors observed per pipeline stage. It states plainly that the four public cases are also the demo cases and therefore a regression test, not an accuracy estimate.
+
+## Step 33: Presentation updated with the measured results (Developer B)
+
+`docs/presentation/ClaimShield-soutenance.pptx`, same nine slides:
+
+- Slide 4: photo and voice cards cite VehiDE (damage recognised on 47/49 photos) and FLEURS (WER 3.7 %).
+- Slide 6: new screenshots of CLM-SYN-003 from a fresh judge stack with Gemini and rules `risk-1.1` (three indicators, French chat answer with five cited sources); score 1.0 = amount gap +0.55 + reused photo +0.45, still fraud review, never an automatic refusal.
+- Slide 8: measured figures (4/4 decisions, 96 % VehiDE presence, 3.7 % WER, 0 false positive on the fraud test split) and the weak or unmeasured points (VehiDE box recall 29 %, intact cars, Darija, real claims).
+- Slide 9: next steps replaced, since the measurements and the photo rule are done.
+
+The deck passed the OOXML validation and the four changed slides were checked after rendering. The same fresh stack with Gemini gave 4/4 public-case decisions and routes.
