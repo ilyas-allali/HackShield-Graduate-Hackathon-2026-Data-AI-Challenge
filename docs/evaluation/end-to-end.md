@@ -53,4 +53,6 @@ The judge setup (`make setup`: `compose.yaml` + `compose.demo.yaml`, demo accoun
 
 After indexing the four synthetic policies through the integration API (5 embedding calls) and the form fix, the same submission ended **covered, automatic, EUR 1,850 − 300 = 1,550**, clauses C-01, C-03, C-05, in 17 s; the customer saw "covered" and the amount, and the French letter and the PDF report were produced. The English and French assistant answers cited the claim's evidence.
 
-Not tested: damage detection on a real vehicle photo (none is available in the repository).
+### Damage detection on one real photo
+
+A real photo of a white sedan with heavy front-right collision damage (supplied by the team, not committed because its licence is unknown) went through the vision agent with Gemini (gemini-3.8-flash, 18.5 s, one call). Result `success`: the quality gate passed (sharpness 1,473, brightness 129), and six damages were reported, all severe, with confidences 0.90–0.98: dent on the front right door, shattered side window glass, dent on the front right fender, dent on the hood, dent on the front bumper and a broken headlight. Drawn over the photo, each box covered the stated part, the side (the car's right) was correct, and nothing was reported on the road or the car behind. This is one image checked by eye, not a precision or recall figure; the confidences are the model's own and are not calibrated.

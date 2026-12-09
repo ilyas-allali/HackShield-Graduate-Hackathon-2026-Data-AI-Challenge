@@ -394,3 +394,7 @@ Verification:
 - With policies indexed and the fix rebuilt, the portal claim ended covered, automatic, EUR 1,550 in 17 s, and the customer dashboard showed it as approved. Investigator and customer dashboards rendered in headless Chrome.
 
 For the backend owner: the judge demo indexes no policy, so every judge claim ends "Applicable policy unresolved". `make setup` should index the synthetic policies, and the customer form or login page should show which policy numbers exist.
+
+## Step 23: Damage detection on a real photo (Developer B)
+
+A real collision photo supplied by the team went through `VisionAgent` with `GeminiDamageDetector`: six correct detections (door, side window, fender, hood, bumper, headlight) with boxes on the right parts and the correct side, no false positive, 18.5 s. Recorded in `docs/evaluation/end-to-end.md`. The photo is not committed (unknown licence). One image checked by eye; no accuracy is claimed.
