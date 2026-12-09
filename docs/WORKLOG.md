@@ -406,3 +406,7 @@ Goal: cover the `SUBMISSION.md` and `RESULTS_EXPECTATIONS.md` items that had no 
 1. **`results/`:** `example-decision.json` is the unedited CLM-SYN-001 decision from a fresh offline stack; `public-cases.json` holds the four cases; `results/README.md` maps the field names to `RESULTS_EXPECTATIONS.md` and records 4/4 decision and route matches with every required clause cited.
 2. **`docs/LIMITES.md`** (French, for the jury): measured results with their source files, Gemini calls per operation (prices are unknown unless configured), what is deterministic and what is probabilistic, answers to the defence questions, what is not measured, known limits and risks.
 3. **README:** a project section for the jury (how to start the demo, where to look, architecture in four lines), above the starter-kit text.
+
+## Step 25: Defence presentation (Developer B)
+
+`docs/presentation/ClaimShield-soutenance.pptx`: nine French slides for a 5–8 minute defence, with speaker notes. Screenshots come from the judge setup run with Gemini (customer dashboard, live processing, OCR evidence, CLM-SYN-001 decision, CLM-SYN-003 risk indicators and French chat answer, analytics); every figure is taken from `results/`, `docs/LIMITES.md` and `docs/evaluation/`. The real collision photo is not included because its licence is unknown. The deck passed the OOXML validation and was checked slide by slide after rendering.

@@ -19,6 +19,7 @@ Ouvrir **http://127.0.0.1:3001**, choisir **Customer**, **Investigator** ou **Ad
 | Exemple de décision et 4 cas publics (4/4 corrects) | [results/](results/) |
 | Mesures, coût, latence, limites, risques, réponses aux questions de soutenance | [docs/LIMITES.md](docs/LIMITES.md) |
 | Scénarios dégradés et répétition avec Gemini | [docs/evaluation/end-to-end.md](docs/evaluation/end-to-end.md) |
+| Présentation de soutenance (9 diapositives, notes de l'orateur) | [docs/presentation/ClaimShield-soutenance.pptx](docs/presentation/ClaimShield-soutenance.pptx) |
 | Script de démonstration | [docs/DEMO.md](docs/DEMO.md) |
 | Architecture et contrats | [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md), [docs/INTERFACES.md](docs/INTERFACES.md), [contracts/](contracts/) |
 | Agents d'extraction (formulaire, document, OCR, vision, audio) | [docs/EXTRACTION.md](docs/EXTRACTION.md) |
