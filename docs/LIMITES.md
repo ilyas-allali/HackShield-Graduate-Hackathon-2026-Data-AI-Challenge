@@ -10,6 +10,8 @@ Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/
 | Citations de décision résolues dans l'EvidenceStore | 100 % (42/42) | 100 % | idem, `docs/PHASE4.md` |
 | Clauses obligatoires citées | oui | oui | idem |
 | Taux de revue humaine ou fraude | 50 % (2/4) | 50 % | idem |
+| Signaux de fraude, jeu de développement (12 scénarios étiquetés) | — | 6 VP, 5 VN, 0 FP, 0 FN, 1 abstention : précision 100 %, rappel 100 % | `docs/evaluation/fraud-risk-1.1.json` |
+| Signaux de fraude, jeu de test tenu à l'écart (12 scénarios) | — | 4 VP, 6 VN, 0 FP, 1 FN, 1 abstention : précision 100 %, rappel 80 %, taux de faux positifs 0 % ; 0,9 s en moyenne, 6,3 s au p95 | idem |
 | Échecs d'agents d'extraction | 0 % | 0 % | idem |
 | Latence de traitement, moyenne / p95 (4 dossiers) | 1,1 s / 1,5 s | 2,0 s / 2,3 s | idem (de l'appel `process` au dernier événement SSE, hors upload) |
 | Citations du chat résolues | 26/26 | 26/26 | `docs/PHASE5.md` |
@@ -53,7 +55,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 - Fausses alertes de dommage sur des voitures intactes : les 50 photos VehiDE sont toutes endommagées, la précision au niveau de la photo n'est donc pas mesurée.
 - Transcription audio en darija ou en arabe : seuls dix clips en français lus à voix claire ont été mesurés. Ce n'est pas une déclaration spontanée de sinistre.
 - Exactitude de l'OCR : vérifiée sur deux scans synthétiques seulement.
-- Précision et rappel de la fraude : il n'y a pas de jeu étiqueté au-delà des quatre cas.
+- Fraude sur de vrais dossiers : les 24 scénarios étiquetés sont synthétiques et courts. Le rappel de 80 % et l'absence de faux positif ne valent que pour eux.
 - Calibration des confiances : les confiances sont des valeurs fixes par règle ou celles déclarées par le modèle.
 
 ## Limites connues
@@ -73,5 +75,5 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 
 - **Injection dans les pièces :** le texte des pièces reste une donnée. Une consigne écrite dans un devis ou une description n'a modifié aucun champ ni aucune décision dans les tests.
 - **Dépendance au fournisseur :** sans Gemini, les photos réelles, les scans et l'audio ne produisent pas de preuve ; le dossier part en revue au lieu d'être décidé.
-- **Faux positifs de fraude :** un écart de montant suffit à envoyer en revue fraude. Le dossier n'est jamais refusé automatiquement pour ce motif.
+- **Faux positifs et faux négatifs de fraude :** un écart de montant suffit à envoyer en revue fraude ; le dossier n'est jamais refusé automatiquement pour ce motif. Aucun faux positif sur les 11 scénarios légitimes notés (photo partagée non vérifiée, même véhicule pour un autre sinistre, formats de date et de montant différents). Le seul faux négatif est un écart de 1 550 € déclarés pour 200 € au devis : 1 350 € reste sous le seuil absolu de 1 500 €, choisi pour ne pas envoyer en revue les petits écarts. Les seuils sont configurables (`FRAUD_CONFIG_JSON`).
 - **Données personnelles :** les métadonnées EXIF et GPS sont retirées avant envoi au modèle, la clé Gemini reste côté serveur, et le dépôt ne contient que des données synthétiques.

@@ -467,3 +467,12 @@ Found while a teammate tested the judge demo with a real crash photo: the claim 
 Verification: `make setup` from a shell with a wrong `POSTGRES_PASSWORD` and no Gemini variables: stack healthy, API and worker have the key, worker limit 60 s, portal answers. Dry run without `.env` passes only `.env.judges`. With the fix, the teammate's photo was analysed in 17.8 s: six damages (front right door, fender, hood, front bumper, headlight, side window) and an exact duplicate of the photo in their earlier claim with the same incident date, so a graph link without a review signal, as the rule intends.
 
 Known limit recorded: a failed extraction cannot be retried from the portal without uploading a new file.
+
+## Step 31: Fraud benchmark with rules risk-1.1 (Developer B)
+
+Goal: report fraud precision and recall for the current rules; `docs/LIMITES.md` wrongly said no labelled set existed.
+
+1. Two development scenarios for the new rule: the exact same photo for an earlier incident of another date (review expected) and for the same incident (no review expected). The held-out split is unchanged since Phase 3.
+2. Each split ran on a fresh Compose stack with an empty database and Gemini enabled (approved run: 3 embedding and 5 generation calls in total).
+
+Results (`docs/evaluation/fraud-risk-1.1.json`): development 6 TP, 5 TN, 0 FP, 0 FN, 1 abstention; held-out 4 TP, 6 TN, 0 FP, 1 FN, 1 abstention (precision 1.0, recall 0.8, false-positive rate 0.0, mean 0.9 s, p95 6.3 s). The false negative declares EUR 1,550 against a EUR 200 estimate; the EUR 1,350 gap is under the EUR 1,500 absolute threshold. The abstentions have no comparable facts. Phase 3 numbers are unchanged, so `risk-1.1` added no false positive.
