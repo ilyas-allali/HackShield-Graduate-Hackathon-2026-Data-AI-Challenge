@@ -34,7 +34,8 @@ Chaque mesure a son propre jeu de données. Les jeux de test n'ont servi ni à �
 | Scénarios de fraude, développement | 12 dossiers courts étiquetés | mise au point des règles | oui |
 | Scénarios de fraude, test | 12 dossiers différents (autres formats, langues, véhicules) | mesure de la fraude | non, inchangés depuis la phase 3 |
 | Scénarios dégradés | 9 perturbations des cas publics (flou, scan, montants contradictoires, fichier corrompu, injection, doublon, pièce absente) | robustesse | non, exécutés une fois |
-| VehiDE, validation | 50 photos tirées au hasard (graine 0) parmi 2 324 | détection de dommages | non, aucune photo VehiDE n'a servi au réglage |
+| VehiDE, validation | 50 photos tirées au hasard (graine 0) parmi 2 324 | détection de dommages | non, aucune photo de validation n'a servi au réglage |
+| VehiDE, entraînement | 20 photos tirées au hasard (graine 7) parmi 11 621 | essai de deux variantes du prompt | oui, uniquement pour cet essai |
 | Voitures sans dommage visible | 29 photos Wikimedia Commons (CC0, domaine public, CC BY, CC BY-SA), choisies à l'œil | fausses alertes | non |
 | FLEURS, test (français) | 10 enregistrements lus avec leur transcription officielle | transcription audio | non |
 
@@ -96,7 +97,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 - Les fichiers WAV en virgule flottante (32 bits) sont refusés (`invalid_input`). Un enregistrement de téléphone (m4a, ogg) ou un WAV PCM passe.
 - Un enregistrement très faible (moyenne -62 dB) est refusé comme silence (`low_quality`) alors qu'il contient de la parole : 1 cas sur 10 dans FLEURS.
 - Une pièce dont l'extraction a échoué (délai dépassé, fournisseur indisponible) ne peut pas être relancée seule depuis le portail : il faut envoyer un nouveau fichier.
-- Pas de masques de segmentation : les dommages sont localisés par des boîtes. VehiDE annote 130 zones sur 49 photos, le modèle en propose 80 et regroupe souvent plusieurs zones voisines en une seule boîte, d'où un rappel de 29 % au niveau des boîtes. La décision utilise le type et l'emplacement du dommage, pas la boîte exacte.
+- Pas de masques de segmentation : les dommages sont localisés par des boîtes. VehiDE annote 130 zones sur 49 photos, le modèle en propose 80 et regroupe souvent plusieurs zones voisines en une seule boîte, d'où un rappel de 29 % au niveau des boîtes. Deux variantes du prompt qui demandent une boîte par zone, essayées sur 20 photos du jeu d'entraînement, n'ont pas amélioré le rappel (0,26 contre 0,255) et ont baissé la précision ; le prompt d'origine est conservé (`docs/evaluation/vehide-prompt-trial.json`). La décision utilise le type et l'emplacement du dommage, pas la boîte exacte.
 - La démo des jurys crée des comptes partagés ; elle ne doit recevoir que des données synthétiques.
 
 ## Risques

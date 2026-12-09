@@ -508,3 +508,13 @@ Goal: VehiDE images are all damaged, so false alarms were unmeasured.
 2. **Run** (approved Gemini run, same `vision_eval` harness with empty annotations): 27/29 without an alarm, 5.7 s per photo. The two alarms are front and rear views of one old Chevrolet Cavalier; at full size it shows rust above the rear wheel and peeling paint, which the selection thumbnail did not show. Strict specificity 0.93; 27/27 without that car.
 
 New limit recorded: the detector reports old wear as damage and cannot date it.
+
+## Step 36: Prompt trial for VehiDE box recall (Developer B)
+
+Goal: raise box recall (29 % on the validation sample) by asking Gemini for one box per distinct damaged area.
+
+1. **Data:** 20 photos drawn with seed 7 from the VehiDE train split (11,621 entries). The validation sample was kept out of the trial so it stays an honest measure.
+2. **Run** (approved Gemini run, same `vision_eval` scoring at IoU 0.5): shipped prompt recall 0.26, precision 0.43; variant v2 "one box per area" recall 0.255, precision 0.375; variant v3 "panel by panel, small damages too" recall 0.255, precision 0.36. Both variants failed on the same two photos (`model_unavailable`).
+3. **Decision:** no variant helped, so `backend/extractors/damage.py` is unchanged and val50 was not re-run. The prompts and figures are in `docs/evaluation/vehide-prompt-trial.json`; LIMITES and the report say so.
+
+What it shows: the gap is not only merged boxes. The detector proposes fewer boxes than the annotators (30 against 50) and fewer than half of its boxes reach IoU 0.5. Better boxes would need a trained detector, not a prompt.

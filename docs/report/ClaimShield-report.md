@@ -96,6 +96,7 @@ Each measurement uses its own dataset. The test sets were not used to write rule
 | Fraud, held out | 12 different claims (other formats, languages, vehicles) | Fraud measurement | No. Unchanged since it was written. |
 | Degraded scenarios | 9 perturbations of the public cases | Robustness | No. Each was run once. |
 | VehiDE validation | 50 random photos out of 2,324 | Damage detection | No |
+| VehiDE train | 20 random photos out of 11,621 (seed 7) | Trial of two prompt variants | Yes, for that trial only |
 | FLEURS test (French) | 10 read recordings | Transcription | No |
 
 Protocol details:
@@ -175,7 +176,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 **Errors**
 
 - *Fraud false negative (held out):* EUR 1,550 declared against a EUR 200 estimate. The EUR 1,350 gap is below the EUR 1,500 absolute threshold, which exists so that small differences do not trigger a review.
-- *VehiDE boxes:* the detector often merges neighbouring annotated areas into one larger box. That gives a box recall of 29 % while the image-level recall is 96 %.
+- *VehiDE boxes:* the detector often merges neighbouring annotated areas into one larger box. That gives a box recall of 29 % while the image-level recall is 96 %. Two prompt variants that ask for one box per distinct area were tried on 20 train-split photos. Neither raised box recall (0.26 for the shipped prompt, 0.255 for both variants) and both lowered precision, so the shipped prompt is kept and the validation sample was not re-run (`docs/evaluation/vehide-prompt-trial.json`). The detector still proposes fewer boxes than the annotators draw (30 against 50), and fewer than half of its boxes reach IoU 0.5.
 - *Audio:* one FLEURS clip of real but very quiet speech (−62 dB mean) was rejected as silence (`low_quality`).
 - *Format:* 32-bit float WAV files are rejected (`invalid_input`). Phone formats (m4a, ogg) and PCM WAV are accepted.
 - *Demo timeout (found and fixed):* with a 15 s limit per extraction attempt, a real photo (12–23 s) timed out. The demo worker now allows 60 s.
