@@ -152,7 +152,7 @@ def packet(db, job, policy_report, risk_data):
         s.description
         for s in details
         if s.type
-        not in {"record_precedes_incident", "unusual_frequency", "potential_duplicate"}
+        not in {"record_precedes_incident", "unusual_frequency", "potential_duplicate", "reused_image"}
     ]
     if "conflict" in cov.reason.lower():
         conflicts.append(cov.reason)

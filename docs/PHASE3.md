@@ -26,7 +26,7 @@ Use [example-fraud.json](../fixtures/fraud/example-fraud.json), [example-graph.j
 
 ## Rule configuration and interpretation
 
-The default rule version is `risk-1.0`. Low is below 0.35, elevated starts at 0.35, and high starts at 0.70. Use elevated or high for the benchmark's review flag. Weights express investigator priorities. They have no actuarial calibration.
+The default rule version is `risk-1.1` (`risk-1.0` plus `reused_image`, see `docs/WORKLOG.md` Step 28). Low is below 0.35, elevated starts at 0.35, and high starts at 0.70. Use elevated or high for the benchmark's review flag. Weights express investigator priorities. They have no actuarial calibration.
 
 | Group | Indicator and default weight |
 | --- | --- |

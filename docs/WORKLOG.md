@@ -433,3 +433,15 @@ Goal: replace "audio not measured" with a real word error rate.
 3. **Run on PCM** (ffmpeg conversion to 16-bit, approved Gemini run): 9/10 transcribed, mean WER 3.7 %, mean CER 2.2 %, French detected for all 9, 4–9 s per clip. The tenth clip is real speech recorded very quietly (-62 dB mean) and was rejected as silence (`low_quality`), a false rejection recorded in `docs/LIMITES.md`.
 
 Report: `docs/evaluation/audio-fleurs.json`. Still unmeasured: Darija/Arabic and spontaneous claim declarations.
+
+## Step 28: Reused photo across distinct incidents triggers review (Developer B, rule proposed by Developer A)
+
+Goal: apply the rule agreed with Developer A: the exact same damage photo in claims for two distinct incidents, with no documented explanation, is enough for a human review; a visually similar photo or a known shared file alone stays informational.
+
+1. **Rule** (`fraud/history.py`, `fraud/rules.py`): new indicator `reused_image` (group `history`, weight 0.50, so the band is at least elevated and the claim goes to fraud review). It fires only when the producer's exact SHA-256 fingerprint of an image matches an earlier published claim and both claims have one known incident date and the dates differ. Perceptual (dhash) similarity, hashes of unspecified algorithm, same-date matches and missing dates stay graph links only. All matching earlier claims are cited in one finding. The default rule version becomes `risk-1.1`. The explanation is documented by the reviewer during the fraud review; the rule never refuses a claim.
+2. **Chat and audit:** French, English and Arabic name and recommended action for the indicator; it is a history signal, so it does not mark the sources as inconsistent.
+
+Verification:
+
+- New test in `backend/tests/test_fraud_api.py` (first use, same date, unknown date: no signal; later distinct date: one `reused_image`, band elevated, both earlier claims cited). Full suite against a migrated disposable PostgreSQL: 91 backend and 131 extractor tests pass.
+- Fresh offline stack with the four public cases: decisions and routes still 4/4. CLM-SYN-003 uses the same image file as CLM-SYN-001 with another incident date, so it now also carries `reused_image`; its score goes from 0.70 to 1.00 and its route stays fraud review. `results/` was regenerated from that run (evidence IDs differ between runs).

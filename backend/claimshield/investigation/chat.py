@@ -59,6 +59,7 @@ RISK_NAMES = {
         "المستند يسبق الحادث",
     ),
     "date_mismatch": ("Conflicting dates", "Dates contradictoires", "تواريخ متعارضة"),
+    "reused_image": ("Photo reused from another incident", "Photo réutilisée d'un autre sinistre", "صورة مستعملة في حادث آخر"),
     "vehicle_identity": (
         "Vehicle identifiers differ",
         "Identifiants du véhicule divergents",
@@ -113,6 +114,11 @@ RESOLUTION = {
         "Check the payment record for the cited loss.",
         "Vérifiez les versements concernant le sinistre cité.",
         "راجعوا سجل المدفوعات للحادث المشار إليه.",
+    ),
+    "reused_image": (
+        "Verify the origin of the photo and ask the claimant to explain its earlier use.",
+        "Vérifiez l'origine de la photo et demandez à l'assuré d'expliquer son usage antérieur.",
+        "تحققوا من مصدر الصورة واطلبوا من المؤمن له تفسير استعمالها السابق.",
     ),
     "unusual_frequency": (
         "Verify the sequence of documented losses.",

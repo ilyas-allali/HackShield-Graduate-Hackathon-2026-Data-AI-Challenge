@@ -168,6 +168,7 @@ def history(db: Session, store, cfg):
         .order_by(HistoryFact.claim_id, HistoryFact.kind, HistoryFact.evidence_id)
     ).all()
     by_claim = defaultdict(list)
+    same_file = defaultdict(list)
     today = unique_day(keys)
     candidates = {m.claim_id for m, _ in matches}
     dates = defaultdict(list)
@@ -188,11 +189,14 @@ def history(db: Session, store, cfg):
         elif order >= current.publication_order:
             continue
         for eid in lookup[m.kind, m.value]:
-            by_claim[m.claim_id].append(
-                Link(claim_id=m.claim_id, kind=m.kind, current_id=eid, prior_id=m.evidence_id)
-            )
+            link = Link(claim_id=m.claim_id, kind=m.kind, current_id=eid, prior_id=m.evidence_id)
+            by_claim[m.claim_id].append(link)
+            # Only the producer's exact SHA-256 counts; unverified or perceptual hashes stay informational.
+            if m.kind == "image_hash" and m.value.startswith("sha256:"):
+                same_file[m.claim_id].append(link)
     findings = []
     frequent = defaultdict(list)
+    reused_photos, reused_dates = [], set()
     links = list(producer_links)
     for cid, group in by_claim.items():
         prior = unique_day(dates[cid])
@@ -220,7 +224,20 @@ def history(db: Session, store, cfg):
                     )
                 )
             group = [*group, *date_links]
+        if same_file[cid] and prior and today and prior != today:
+            reused_photos.extend(same_file[cid])
+            reused_dates.add(prior.isoformat())
         links.extend(group)
+    if reused_photos:
+        findings.append(
+            historical_finding(
+                store,
+                "reused_image",
+                reused_photos,
+                "The same photo file was submitted for an earlier incident dated "
+                f"{', '.join(sorted(reused_dates))}. Verify its origin before relying on it.",
+            )
+        )
     for support in frequent.values():
         n = len({l.claim_id for l in support})
         if n >= cfg.frequency_prior:

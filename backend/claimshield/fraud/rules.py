@@ -38,11 +38,16 @@ INDICATORS = {
         "Verify whether the claims concern one loss and check payment records.",
     ),
     "unusual_frequency": ("history", 0.40, "Review the sequence of losses and supporting records."),
+    "reused_image": (
+        "history",
+        0.50,
+        "Verify the origin of the photo and ask the claimant to explain its earlier use.",
+    ),
 }
 
 
 class Settings(Model):
-    version: str = "risk-1.0"
+    version: str = "risk-1.1"
     weights: dict[str, Score] = Field(default_factory=lambda: {k: v[1] for k, v in INDICATORS.items()})
     elevated: Score = 0.35
     high: Score = 0.70

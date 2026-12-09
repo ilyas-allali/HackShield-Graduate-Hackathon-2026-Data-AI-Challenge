@@ -242,3 +242,27 @@ def test_fingerprint_reference_resolves_both_images(intake_db):
         graph = client.get(path + "/graph").json()
         assert any("fingerprint similarity" in e["data"]["basis"] for e in graph["edges"]) is expected
         assert client.get(path + "/fraud").json()["signals"] == []
+
+
+def test_exact_photo_reused_for_a_distinct_incident_requires_review(intake_db):
+    client, _ = intake_db
+    photo = {"sha256": "ab" * 32, "dhash": "0f" * 8, "hash": "ab" * 32, "algorithm": "sha256"}
+    cases = [
+        ("photo-first", "REUSE-1", "2026-03-02", None),
+        ("photo-same-day", "REUSE-2", "2026-03-02", None),
+        ("photo-no-date", "REUSE-3", None, None),
+        ("photo-later", "REUSE-4", "2026-05-14", "reused_image"),
+    ]
+    for cid, plate, date, expected in cases:
+        rows = [("form", "vehicle_registration", plate), ("image", "image_hash", photo)]
+        if date:
+            rows.insert(1, ("form", "incident_date", date))
+        path = post_store(client, snapshot(rows, cid).model_dump(mode="json"))
+        report = client.get(path + "/fraud").json()
+        types = [s["type"] for s in report["signal_details"]]
+        assert types == ([expected] if expected else []), (cid, types)
+    (signal,) = report["signal_details"]
+    assert report["band"] == "elevated" and report["rule_version"] == "risk-1.1"
+    assert signal["evidence_ids"] == ["ev-2"]
+    assert {r["claim_id"] for r in signal["historical_evidence"]} == {"photo-first", "photo-same-day"}
+    assert "2026-03-02" in signal["description"]

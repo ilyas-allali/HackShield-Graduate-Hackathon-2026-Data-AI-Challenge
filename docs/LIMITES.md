@@ -61,7 +61,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 - Les seuils de qualité photo ont été calibrés sur des scènes générées, pas sur des photos de sinistres.
 - Le document lit des lignes `Libellé : valeur` en français ou en anglais ; tableaux et texte libre ne sont pas analysés.
 - Les dates ambiguës sont lues au format européen `JJ/MM/AAAA`.
-- Une photo réutilisée entre deux dossiers apparaît dans le graphe, mais ne déclenche pas encore une revue à elle seule (règle proposée, en attente).
+- Une photo réutilisée déclenche une revue seulement si c'est exactement le même fichier (SHA-256) et si les deux sinistres ont des dates connues et différentes. Une photo seulement ressemblante, ou une date manquante, reste une information dans le graphe.
 - Les fichiers WAV en virgule flottante (32 bits) sont refusés (`invalid_input`). Un enregistrement de téléphone (m4a, ogg) ou un WAV PCM passe.
 - Un enregistrement très faible (moyenne -62 dB) est refusé comme silence (`low_quality`) alors qu'il contient de la parole : 1 cas sur 10 dans FLEURS.
 - Pas de masques de segmentation : les dommages sont localisés par des boîtes.
