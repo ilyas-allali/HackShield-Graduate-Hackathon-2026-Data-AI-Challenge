@@ -1,0 +1,133 @@
+{
+  "dataset": "Google FLEURS fr_fr test split, first 10 clips of test.tar.gz (CC-BY 4.0, https://huggingface.co/datasets/google/fleurs)",
+  "preprocessing": "FLEURS ships 32-bit float WAV, which the agent rejects as invalid_input; clips were converted to 16-bit PCM with ffmpeg before the run",
+  "provider": "Gemini (AudioAgent, billed run approved on 2026-12-09)",
+  "date": "2026-12-09",
+  "recordings": 10,
+  "statuses": {
+    "success": 9,
+    "failed": 1
+  },
+  "errors": {
+    "low_quality": 1
+  },
+  "transcribed": 9,
+  "wer_mean": 0.037,
+  "cer_mean": 0.0215,
+  "language_accuracy": 0.9,
+  "expected_field_agreement": null,
+  "per_recording": [
+    {
+      "audio": "pcm/10166091086920486572.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.1154,
+      "cer": 0.0816,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 9.066
+    },
+    {
+      "audio": "pcm/10043298898524273336.wav",
+      "status": "failed",
+      "errors": [
+        "low_quality"
+      ],
+      "wer": null,
+      "cer": null,
+      "truncated": null,
+      "language_expected": "fr",
+      "language_detected": null,
+      "seconds": 0.057
+    },
+    {
+      "audio": "pcm/10174413140250646001.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0,
+      "cer": 0.0,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 7.831
+    },
+    {
+      "audio": "pcm/10334413597118469552.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.12,
+      "cer": 0.0923,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 5.122
+    },
+    {
+      "audio": "pcm/10143749263702132703.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0,
+      "cer": 0.0,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 7.205
+    },
+    {
+      "audio": "pcm/10385751433252343757.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0,
+      "cer": 0.0,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 7.14
+    },
+    {
+      "audio": "pcm/10399459061919571703.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0208,
+      "cer": 0.0047,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 5.981
+    },
+    {
+      "audio": "pcm/10097171356371990207.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0,
+      "cer": 0.0,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 6.713
+    },
+    {
+      "audio": "pcm/10138021779681596478.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0769,
+      "cer": 0.0145,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 5.182
+    },
+    {
+      "audio": "pcm/10221277978969763776.wav",
+      "status": "success",
+      "errors": [],
+      "wer": 0.0,
+      "cer": 0.0,
+      "truncated": false,
+      "language_expected": "fr",
+      "language_detected": "fr",
+      "seconds": 4.23
+    }
+  ]
+}

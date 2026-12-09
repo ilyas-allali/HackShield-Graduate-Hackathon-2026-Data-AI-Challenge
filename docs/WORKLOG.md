@@ -423,3 +423,13 @@ Verification:
 
 - New tests `backend/tests/test_portal_demo.py` (indexing, idempotence, no overwrite of different terms). The full backend suite against a migrated disposable PostgreSQL, run from the repository root: 221 passed, none skipped. Frontend: 78 tests, TypeScript and ESLint pass.
 - Fresh judge stack with Gemini, no manual step: setup indexed the four policies; a customer claim with a scanned estimate ended covered, automatic, EUR 1,550 in 14 s. Re-running the seed reported `created: false` for all four. The form showed the four suggestions.
+
+## Step 27: Audio transcription measured on FLEURS (Developer B)
+
+Goal: replace "audio not measured" with a real word error rate.
+
+1. **Data:** the first 10 clips of the Google FLEURS `fr_fr` test archive (CC-BY 4.0), streamed without downloading the whole archive, with their official transcripts as references. Audio is not committed.
+2. **First run:** all 10 failed with `invalid_input` before any provider call. FLEURS ships 32-bit float WAV and the agent's WAV check only reads PCM. Recorded as a known limit; phone formats (m4a, ogg) and PCM WAV are unaffected.
+3. **Run on PCM** (ffmpeg conversion to 16-bit, approved Gemini run): 9/10 transcribed, mean WER 3.7 %, mean CER 2.2 %, French detected for all 9, 4–9 s per clip. The tenth clip is real speech recorded very quietly (-62 dB mean) and was rejected as silence (`low_quality`), a false rejection recorded in `docs/LIMITES.md`.
+
+Report: `docs/evaluation/audio-fleurs.json`. Still unmeasured: Darija/Arabic and spontaneous claim declarations.
