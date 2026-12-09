@@ -10,7 +10,7 @@ Prérequis : Docker Compose, Make et Python 3.
 make setup
 ```
 
-Ouvrir **http://127.0.0.1:3001**, choisir **Customer**, **Investigator** ou **Administrator**, puis **Sign in** (le mot de passe de démo est prérempli). Pour activer la détection des dommages, l'OCR des scans et l'audio, lancer `GEMINI_API_KEY=… GEMINI_MODEL=… make setup` ; sans clé, ces pièces produisent une revue humaine au lieu d'une décision. Détails : [docs/PORTALS.md](docs/PORTALS.md).
+Ouvrir **http://127.0.0.1:3001**, choisir **Customer**, **Investigator** ou **Administrator**, puis **Sign in** (le mot de passe de démo est prérempli). Pour activer la détection des dommages, l'OCR des scans et l'audio, copier `.env.example` en `.env`, y renseigner `GEMINI_API_KEY` et `GEMINI_MODEL`, puis relancer `make setup` (seuls les réglages Gemini de `.env` sont repris ; les mots de passe de la démo restent ceux de `.env.judges`) ; sans clé, ces pièces produisent une revue humaine au lieu d'une décision. Détails : [docs/PORTALS.md](docs/PORTALS.md).
 
 ## Ce qu'il faut regarder
 

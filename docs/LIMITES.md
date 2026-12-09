@@ -65,6 +65,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 - Une photo réutilisée déclenche une revue seulement si c'est exactement le même fichier (SHA-256) et si les deux sinistres ont des dates connues et différentes. Une photo seulement ressemblante, ou une date manquante, reste une information dans le graphe.
 - Les fichiers WAV en virgule flottante (32 bits) sont refusés (`invalid_input`). Un enregistrement de téléphone (m4a, ogg) ou un WAV PCM passe.
 - Un enregistrement très faible (moyenne -62 dB) est refusé comme silence (`low_quality`) alors qu'il contient de la parole : 1 cas sur 10 dans FLEURS.
+- Une pièce dont l'extraction a échoué (délai dépassé, fournisseur indisponible) ne peut pas être relancée seule depuis le portail : il faut envoyer un nouveau fichier.
 - Pas de masques de segmentation : les dommages sont localisés par des boîtes. VehiDE annote 130 zones sur 49 photos, le modèle en propose 80 et regroupe souvent plusieurs zones voisines en une seule boîte, d'où un rappel de 29 % au niveau des boîtes. La décision utilise le type et l'emplacement du dommage, pas la boîte exacte.
 - La démo des jurys crée des comptes partagés ; elle ne doit recevoir que des données synthétiques.
 

@@ -455,3 +455,15 @@ Goal: replace "VehiDE not downloaded" with measured detection quality on a separ
 3. **Run** (approved Gemini run, 662 s): damage present recognised on 47/49 images; class-agnostic boxes at IoU ≥ 0.5: precision 0.475, recall 0.292 (38 matched of 130 gold, 80 predicted); damage type correct on 76 % of matched boxes; mean 11.7 s per image; 1 image failed with `model_unavailable` and is counted as a failure, not scored.
 
 Reading: the detector finds that a car is damaged and names the damage well, but merges neighbouring annotated areas into fewer, larger boxes. Every sampled image is damaged, so false alarms on intact cars are not measured. Report: `docs/evaluation/vehide-val50.json`.
+
+## Step 30: Judge demo runs with Gemini and real photos (Developer B, agreed with the team)
+
+Found while a teammate tested the judge demo with a real crash photo: the claim went to human review because no damage was detected.
+
+1. **No Gemini in the demo:** `make setup` read only `.env.judges`, so `GEMINI_*` from `.env` never reached the containers (`model_unavailable`). Exporting all of `.env` in the shell instead broke the API, because its `POSTGRES_PASSWORD` overrode the demo database password. `make setup` now passes `.env` (when present) before `.env.judges`, so Gemini settings come from `.env` and the demo passwords win, and drops a `POSTGRES_PASSWORD` exported in the shell.
+2. **Timeout:** with Gemini, the same photo then failed with `timeout`: an extraction attempt was limited to 15 s while a real photo takes 12–23 s (mean 11.7 s, p95 23.4 s on VehiDE). The demo worker now allows 60 s (`compose.demo.yaml`). The standard stack keeps its configurable default.
+3. Removed the empty `test.c` from the repository root.
+
+Verification: `make setup` from a shell with a wrong `POSTGRES_PASSWORD` and no Gemini variables: stack healthy, API and worker have the key, worker limit 60 s, portal answers. Dry run without `.env` passes only `.env.judges`. With the fix, the teammate's photo was analysed in 17.8 s: six damages (front right door, fender, hood, front bumper, headlight, side window) and an exact duplicate of the photo in their earlier claim with the same incident date, so a graph link without a review signal, as the rule intends.
+
+Known limit recorded: a failed extraction cannot be retried from the portal without uploading a new file.

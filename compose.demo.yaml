@@ -12,3 +12,7 @@ services:
     volumes:
       - ./data/synthetic-dataset/policies.json:/demo-policies/policies.json:ro
       - ./data/synthetic-dataset/contracts:/demo-policies/contracts:ro
+  worker:
+    environment:
+      # A real damage photo takes 12-23 s with Gemini (docs/evaluation/vehide-val50.json); 15 s cut it off.
+      PIPELINE_LIMITS_JSON: '{"concurrency":3,"timeout":60,"retries":1}'

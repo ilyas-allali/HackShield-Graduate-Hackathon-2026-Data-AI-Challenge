@@ -22,7 +22,9 @@ help:
 		'make status  Show service status' \
 		'make logs    Follow service logs (Ctrl+C to exit)'
 
-DEMO_COMPOSE = docker compose --project-name claimshield-judges --env-file .env.judges -f compose.yaml -f compose.demo.yaml
+# Gemini settings come from .env when it exists; .env.judges is read last, so its database and
+# demo passwords win. The shell's POSTGRES_PASSWORD is dropped so it cannot override them.
+DEMO_COMPOSE = env -u POSTGRES_PASSWORD docker compose --project-name claimshield-judges $(if $(wildcard .env),--env-file .env) --env-file .env.judges -f compose.yaml -f compose.demo.yaml
 
 .PHONY: setup demo-stop
 setup: .env.judges
