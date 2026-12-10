@@ -88,6 +88,32 @@ const nav: Record<Role, [string, LucideIcon][]> = {
   ],
 };
 const pct = (n: number | null) => (n == null ? "—" : Math.round(n * 100) + "%");
+function PageSkeleton({ detail }: { detail: boolean }) {
+  return (
+    <div className="cs-skeleton" aria-hidden>
+      {detail ? (
+        <>
+          <i className="sk-line sk-short" />
+          <i className="sk-title" />
+          <i className="sk-tabs" />
+          <i className="sk-block sk-tall" />
+        </>
+      ) : (
+        <>
+          <i className="sk-line sk-short" />
+          <i className="sk-title" />
+          <div className="sk-row">
+            <i className="sk-block" />
+            <i className="sk-block" />
+            <i className="sk-block" />
+            <i className="sk-block" />
+          </div>
+          <i className="sk-block sk-tall" />
+        </>
+      )}
+    </div>
+  );
+}
 type DemoAccount = { role: string; username: string; password: string };
 function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
   const [role, setRole] = useState(demos[0]?.role || "");
@@ -131,8 +157,7 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
             <i /> Motor insurance
           </span>
           <h1>
-            Your claims,{" "}
-            <br />
+            Your claims, <br />
             in one place.
           </h1>
           <p>Submit evidence, track a claim and find your decision.</p>
@@ -163,15 +188,23 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
               <Field name="Hackathon demo access">
                 <SelectField
                   value={role}
-                  onValueChange={next => {
-                    const account = demos.find(d => d.role === next);
+                  onValueChange={(next) => {
+                    const account = demos.find((d) => d.role === next);
                     setRole(next);
                     setIdentifier(account?.username || "");
                     setPassword(account?.password || "");
                     setError("");
                   }}
                   options={[
-                    ...demos.map(d => ({ value: d.role, label: d.role === "admin" ? "Administrator" : d.role === "investigator" ? "Investigator" : "Customer" })),
+                    ...demos.map((d) => ({
+                      value: d.role,
+                      label:
+                        d.role === "admin"
+                          ? "Administrator"
+                          : d.role === "investigator"
+                            ? "Investigator"
+                            : "Customer",
+                    })),
                     { value: "", label: "My own account" },
                   ]}
                 />
@@ -181,12 +214,13 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
               <span className="cs-input-icon">
                 <UserRound size={17} aria-hidden />
                 <input
-                name="identifier"
-                value={identifier} onChange={e => setIdentifier(e.target.value)}
-                autoComplete="username"
-                required
-                autoFocus
-                placeholder="Enter your username or email"
+                  name="identifier"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  autoComplete="username"
+                  required
+                  autoFocus
+                  placeholder="Enter your username or email"
                 />
               </span>
             </Field>
@@ -195,7 +229,8 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
                 <LockKeyhole size={17} aria-hidden />
                 <input
                   name="password"
-                  value={password} onChange={e => setPassword(e.target.value)}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   type={show ? "text" : "password"}
                   required
                   autoComplete="current-password"
@@ -581,7 +616,13 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
           )}
         </Panel>
         <Panel title={role === "admin" ? "Management tools" : "Quick access"}>
-          {role === "admin" && <Link className="cs-tool" href="/intake"><FilePlus2 size={18}/><strong>New claim intake</strong><ChevronRight size={16}/></Link>}
+          {role === "admin" && (
+            <Link className="cs-tool" href="/intake">
+              <FilePlus2 size={18} />
+              <strong>New claim intake</strong>
+              <ChevronRight size={16} />
+            </Link>
+          )}
           {role !== "customer" && (
             <Link className="cs-tool" href="/review-queue">
               <ClipboardList size={18} />
@@ -699,7 +740,8 @@ export function Workspace({
     );
   if (!d)
     return (
-      <Login demos={demos}
+      <Login
+        demos={demos}
         done={() => {
           go("Overview");
           void refresh();
@@ -830,85 +872,100 @@ export function Workspace({
             <ThemeToggle />
           </span>
         </header>
+        {/* Re-keyed on every view change: the bar runs and a skeleton shows
+            briefly, then the new page rises in. CSS only, no extra state. */}
+        <div key={"bar-" + view} className="cs-progress" aria-hidden />
         <main tabIndex={-1} id="workspace-main" className="cs-main">
           {error && (
             <p role="alert" className="cs-error">
               {error}
             </p>
           )}
-          {!view.startsWith("case/") && (
-            <div className="cs-pagehead">
-              <div>
-                <small className="cs-overline">
-                  ClaimShield / {roles[role]}
-                </small>
-                <h1>{active === "Overview" ? "Dashboard" : active}</h1>
-              </div>
-              <button
-                className="cs-refresh"
-                disabled={refreshing}
-                aria-busy={refreshing}
-                onClick={async () => {
-                  setRefreshing(true);
-                  // Keep the spinner up for a moment even when the answer is instant,
-                  // so the click visibly did something.
-                  const [ok] = await Promise.all([
-                    refresh(),
-                    new Promise((r) => setTimeout(r, 700)),
-                  ]);
-                  setRefreshing(false);
-                  if (ok)
-                    notify.success("Up to date", "The latest data is shown.");
-                  else notify.error("Refresh failed", "Try again in a moment.");
-                }}
-              >
-                <RefreshCw size={15} className="cs-refresh-icon" />
-                {refreshing ? "Refreshing…" : "Refresh"}
-              </button>
-            </div>
-          )}
-          {view.startsWith("case/") ? (
-            <CaseDesk
-              key={view}
-              id={view.slice(5)}
-              d={d}
-              back={() => go("Claims")}
-              reload={refresh}
-            />
-          ) : active === "Overview" ? (
-            <Overview d={d} go={go} />
-          ) : active === "Claims" ? (
-            <Claims rows={d.claims} open={(id) => go("case/" + id)} />
-          ) : active === "New claim" ? (
-            <SubmitClaim
-              demoPolicies={demoPolicies}
-              onDone={(id) => {
-                void refresh();
-                go("case/" + id);
-              }}
-            />
-          ) : active === "Analytics" ? (
-            <Analytics d={d} />
-          ) : active === "Evaluation" ? (
-            <EvaluationView />
-          ) : active === "Audit log" ? (
-            <Panel title="Recent account and claim activity">
-              {d.audit?.map((r, i) => (
-                <div className="cs-row" key={i}>
-                  <span>
-                    <Activity size={15} />
-                    {words(r.action)}
-                    <small>
-                      {r.actor} · {r.subject}
+          <div key={view} className="cs-view">
+            <PageSkeleton detail={view.startsWith("case/")} />
+            <div className="cs-view-body">
+              {!view.startsWith("case/") && (
+                <div className="cs-pagehead">
+                  <div>
+                    <small className="cs-overline">
+                      ClaimShield / {roles[role]}
                     </small>
-                  </span>
-                  <time>{new Date(r.at).toLocaleString()}</time>
+                    <h1>{active === "Overview" ? "Dashboard" : active}</h1>
+                  </div>
+                  <button
+                    className="cs-refresh"
+                    disabled={refreshing}
+                    aria-busy={refreshing}
+                    onClick={async () => {
+                      setRefreshing(true);
+                      // Keep the spinner up for a moment even when the answer is instant,
+                      // so the click visibly did something.
+                      const [ok] = await Promise.all([
+                        refresh(),
+                        new Promise((r) => setTimeout(r, 700)),
+                      ]);
+                      setRefreshing(false);
+                      if (ok)
+                        notify.success(
+                          "Up to date",
+                          "The latest data is shown.",
+                        );
+                      else
+                        notify.error(
+                          "Refresh failed",
+                          "Try again in a moment.",
+                        );
+                    }}
+                  >
+                    <RefreshCw size={15} className="cs-refresh-icon" />
+                    {refreshing ? "Refreshing…" : "Refresh"}
+                  </button>
                 </div>
-              ))}
-            </Panel>
-          ) : (
-            <Accounts d={d} reload={refresh} />
-          )}
+              )}
+              {view.startsWith("case/") ? (
+                <CaseDesk
+                  key={view}
+                  id={view.slice(5)}
+                  d={d}
+                  back={() => go("Claims")}
+                  reload={refresh}
+                />
+              ) : active === "Overview" ? (
+                <Overview d={d} go={go} />
+              ) : active === "Claims" ? (
+                <Claims rows={d.claims} open={(id) => go("case/" + id)} />
+              ) : active === "New claim" ? (
+                <SubmitClaim
+                  demoPolicies={demoPolicies}
+                  onDone={(id) => {
+                    void refresh();
+                    go("case/" + id);
+                  }}
+                />
+              ) : active === "Analytics" ? (
+                <Analytics d={d} />
+              ) : active === "Evaluation" ? (
+                <EvaluationView />
+              ) : active === "Audit log" ? (
+                <Panel title="Recent account and claim activity">
+                  {d.audit?.map((r, i) => (
+                    <div className="cs-row" key={i}>
+                      <span>
+                        <Activity size={15} />
+                        {words(r.action)}
+                        <small>
+                          {r.actor} · {r.subject}
+                        </small>
+                      </span>
+                      <time>{new Date(r.at).toLocaleString()}</time>
+                    </div>
+                  ))}
+                </Panel>
+              ) : (
+                <Accounts d={d} reload={refresh} />
+              )}
+            </div>
+          </div>
         </main>
       </div>
     </div>

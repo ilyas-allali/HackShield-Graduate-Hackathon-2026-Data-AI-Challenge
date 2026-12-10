@@ -6,12 +6,12 @@ import {
   ArrowRight,
   Download,
   FileText,
-  Search,
 } from "lucide-react";
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { SupportingFiles } from "./supporting-files";
 import { DateField, localISODate } from "@/components/ui/date-field";
+import { SearchField } from "@/components/ui/search-field";
 import { SelectField } from "@/components/ui/select-field";
 import { SuggestInput } from "@/components/ui/suggest-input";
 import { readDamage } from "@/lib/evidence";
@@ -58,15 +58,20 @@ export function Claims({
       title="Claim register"
       side={<span className="cs-count">{rows.length}</span>}
     >
-      <label className="cs-search">
-        <Search size={17} />
-        <input
+      <div className="cs-searchbar">
+        <SearchField
           aria-label="Search claims"
           placeholder="Search by claim, customer or status"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onValueChange={setQ}
+          shortcut
         />
-      </label>
+        {q && (
+          <span className="cs-search-count" aria-live="polite">
+            {filtered.length} of {rows.length}
+          </span>
+        )}
+      </div>
       {filtered.length ? (
         <div className="cs-tablewrap">
           <table>

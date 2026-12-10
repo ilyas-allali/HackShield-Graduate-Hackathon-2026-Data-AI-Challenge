@@ -10,15 +10,38 @@ import {
   type Dashboard,
   type User,
 } from "./shared";
+import { SearchField } from "@/components/ui/search-field";
 import { SelectField } from "@/components/ui/select-field";
 export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
   const admin = d.user.role === "admin",
     rows = d.accounts || [];
   const [selected, set] = useState<User | null>(null);
+  const [q, setQ] = useState("");
+  const shown = rows.filter((a) =>
+    (a.username + " " + (a.email || "") + " " + a.role)
+      .toLowerCase()
+      .includes(q.trim().toLowerCase()),
+  );
   return (
     <div className="cs-split">
       <Panel title={admin ? "Account directory" : "Assigned customers"}>
-        {rows.map((a) => (
+        {rows.length > 0 && (
+          <div className="cs-searchbar">
+            <SearchField
+              aria-label="Search accounts"
+              placeholder="Search by name, email or role"
+              value={q}
+              onValueChange={setQ}
+              shortcut
+            />
+            {q && (
+              <span className="cs-search-count" aria-live="polite">
+                {shown.length} of {rows.length}
+              </span>
+            )}
+          </div>
+        )}
+        {shown.map((a) => (
           <button className="cs-person" key={a.username} onClick={() => set(a)}>
             <span className="cs-avatar">
               {a.username.slice(0, 2).toUpperCase()}
@@ -30,6 +53,9 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
             <em>{a.active ? roles[a.role] : "Inactive"}</em>
           </button>
         ))}
+        {rows.length > 0 && !shown.length && (
+          <Empty>No account matches “{q}”.</Empty>
+        )}
         {!rows.length && (
           <Empty>
             Customers you create or receive by assignment appear here.

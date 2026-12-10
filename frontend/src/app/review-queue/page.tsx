@@ -3,9 +3,10 @@ import {
   ArrowUpRight,
   CircleCheck,
   ClipboardList,
+  ArrowRight,
   FileSearch,
-  Search,
 } from "lucide-react";
+import { SearchField } from "@/components/ui/search-field";
 import { getReviewQueue, listClaims, dataMode, isMockClaim } from "@/lib/api";
 
 export default async function ReviewQueue() {
@@ -79,18 +80,19 @@ export default async function ReviewQueue() {
           </div>
           <form action="/claims" className="staff-search">
             <label htmlFor="find-claim">Claim reference</label>
-            <div>
-              <input
-                id="find-claim"
-                name="id"
-                required
-                placeholder="Enter claim ID"
-                pattern="[A-Za-z0-9_\-]{1,128}"
-              />
-              <button aria-label="Open claim">
-                <Search size={18} />
+            <SearchField
+              id="find-claim"
+              name="id"
+              required
+              placeholder="Enter claim ID, e.g. CLM-…"
+              pattern="[A-Za-z0-9_\-]{1,128}"
+              shortcut
+            >
+              <button className="ui-search-go" aria-label="Open claim">
+                Open
+                <ArrowRight size={15} />
               </button>
-            </div>
+            </SearchField>
           </form>
         </section>
       </div>

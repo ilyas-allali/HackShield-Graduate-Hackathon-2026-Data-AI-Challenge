@@ -4,7 +4,7 @@ import { BarList } from "@/components/analytics/bar-list";
 import { StatTile } from "@/components/analytics/stat-tile";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   formatMs,
@@ -46,13 +46,14 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </p>
       </div>
       <form action="/analytics" className="flex gap-2">
-        <Input
+        <SearchField
           name="claim_id"
           defaultValue={claim_id ?? ""}
           placeholder="Claim ID (optional)"
           pattern="[A-Za-z0-9_-]{1,128}"
           aria-label="Scope to claim ID"
-          className="w-48"
+          size="sm"
+          className="w-56"
         />
         <Button type="submit" variant="outline">Apply</Button>
         {claim_id && (
