@@ -10,7 +10,9 @@ const DEMO_POLICIES = [
 ];
 
 export default function Home() {
-  const demos = ["customer", "investigator", "admin"].flatMap(role => {
+  // The administrator password is never sent to visitors (security review M4);
+  // `make setup` prints it in the operator's terminal instead.
+  const demos = ["customer", "investigator"].flatMap(role => {
     const password = process.env[`DEMO_${role.toUpperCase()}_PASSWORD`];
     return password ? [{ role, username: `demo-${role}`, password }] : [];
   });

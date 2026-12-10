@@ -50,3 +50,9 @@ Test: `test_large_claims_are_compared_in_batches` (30 pairs → 2 calls, complet
 - Counters live in memory. This is correct because the API runs as one uvicorn process; running several workers would need a shared store. A restart clears them.
 
 Test: `test_wrong_passwords_slow_guessing_without_locking_the_owner` (free misses then 429 with `Retry-After`, a new browser is slowed, the owner's browser still signs in, a forged cookie does not help, expired tokens are rejected).
+
+## M4 (medium): the demo login gave every visitor the administrator password
+
+**Finding.** In the judge demo (`make setup`), the login page sent all three demo passwords, including the administrator's, to anyone who opened it.
+
+**Fix.** `frontend/src/app/page.tsx` now offers only the customer and investigator demo accounts. The administrator password never reaches the browser: `make setup` prints it in the operator's terminal (it is also in the owner-readable `.env.judges`). Demo accounts still cannot change their password. `docs/PORTALS.md` explains how to sign in as administrator.

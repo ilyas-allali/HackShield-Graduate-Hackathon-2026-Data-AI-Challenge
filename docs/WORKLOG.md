@@ -629,3 +629,7 @@ Verified that an incomplete semantic check already makes the risk `partial` and 
 ## Step 50: Security review, M1 and M2: sign-in slowdown instead of lockout
 
 The 10-minute lockout after 8 misses (usable by anyone against anyone) is gone from sign-in and password change. New `portal/throttle.py`: exponential wait after 5 misses per account (429 + `Retry-After`, no hashing), a signed device cookie that keeps the owner's own browser unaffected, a global budget of 60 attempts per 10 s and at most 4 concurrent scrypt hashes (503 when busy). Optional compose variable `PORTAL_DEVICE_SECRET`. In-memory state, valid because the API is a single process (documented in `docs/SECURITY-REVIEW.md`). New test; backend 96 tests pass.
+
+## Step 51: Security review, M4: no administrator password on the demo login page
+
+The demo login now prefills only `demo-customer` and `demo-investigator`; `make setup` prints the `demo-admin` password in the terminal instead of sending it to every browser. `docs/PORTALS.md` updated. TypeScript, ESLint and 78 frontend tests pass.
