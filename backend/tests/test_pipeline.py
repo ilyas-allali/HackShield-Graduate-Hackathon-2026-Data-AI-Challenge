@@ -354,6 +354,11 @@ def test_settlement_holds_block_unattended_payment(official, stack, monkeypatch)
     clean = roomy.model_copy(update={"evidences": evidences})
     paid = arbitrate(clean)
     assert (paid.decision, paid.route) == ("covered", "automatic")
+    # M3: an incomplete narrative-versus-photo check (provider down, invalid
+    # output, too many pairs) leaves the risk "partial", which is never paid
+    # automatically.
+    unchecked = clean.model_copy(update={"risk_status": "partial"})
+    assert arbitrate(unchecked).route == "human_review"
     # The limit comes from the environment and refuses nonsense.
     monkeypatch.setenv("AUTO_SETTLEMENT_LIMIT_EUR", "2500")
     assert settlement_limit() == Decimal("2500")

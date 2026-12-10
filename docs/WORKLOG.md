@@ -621,3 +621,7 @@ A security review (all findings and their status in `docs/SECURITY-REVIEW.md`) s
 ## Step 48: Security review, H1: customers can only claim on their own policies
 
 New table `portal_policy_holders` (migration 0010, readiness check now expects 0010), a holder check on portal claim submission (`403 policy_not_held`), and `PUT /portal-api/accounts/{username}/policies` for administrators and the customer's investigator (one customer per policy, audited). The judge demo links the four synthetic policies to `demo-customer`. Frontend: a **Policies held** editor in Accounts/Customers, a policy select limited to the customer's own policies on **New claim** (with a message when none is linked), and the list on **Profile**. Backend 94 tests and frontend checks pass; checked on the judge stack that a foreign policy is refused and the demo customer sees exactly its four policies. Note for existing installations: customers created before this need their policies linked before filing again.
+
+## Step 49: Security review, M3: semantic check in batches
+
+Verified that an incomplete semantic check already makes the risk `partial` and goes to review (now asserted in the C1 test). Above 24 pairs the comparison used to be skipped; `fraud/semantic.py` now compares in batches of 24 (at most 4 model calls) through `compare_batch`, and only beyond 96 pairs reports `pair_limit`. New test `test_large_claims_are_compared_in_batches`; backend 95 tests pass.

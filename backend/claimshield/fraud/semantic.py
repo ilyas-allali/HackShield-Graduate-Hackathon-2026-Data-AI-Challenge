@@ -33,6 +33,10 @@ def excerpt(value):
     ]
 
 
+BATCH = 24  # pairs per model call (the response schema allows 24)
+MAX_BATCHES = 4
+
+
 def compare(store):
     written = list(facts(store, {"incident_description"}, {"form"}))
     visuals = list(facts(store, {"vehicle_damage", "vehicle_part"}, {"image"}))
@@ -50,20 +54,39 @@ def compare(store):
                 checks += 1
             else:
                 pairs[(a.evidence_id, b.evidence_id)] = (kind, x, y)
-                if len(pairs) > 24:
+                # Larger claims are compared in batches (below); only an
+                # unreasonable number of pairs is left to a reviewer.
+                if len(pairs) > BATCH * MAX_BATCHES:
                     return checks, [], "pair_limit", 0
     if not pairs:
         return checks, [], "not_needed", 0
     if not os.getenv("GEMINI_API_KEY") or not os.getenv("GEMINI_MODEL"):
         return checks, [], "unavailable", 0
+    found = []
+    complete = 0
+    calls = 0
+    items = list(pairs.items())
+    for start in range(0, len(items), BATCH):
+        batch = dict(items[start : start + BATCH])
+        failure, made, done, batch_found = compare_batch(store, batch)
+        calls += made
+        if failure:
+            return checks, [], failure, calls
+        complete += done
+        found.extend(batch_found)
+    return checks + complete, found, "complete" if complete == len(pairs) else "insufficient", calls
+
+
+def compare_batch(store, batch):
+    """One model call for up to BATCH pairs: (failure or None, calls made, verified, findings)."""
     inputs = [
         {"comparison": kind, "left_id": a, "left": x, "right_id": b, "right": y}
-        for (a, b), (kind, x, y) in pairs.items()
+        for (a, b), (kind, x, y) in batch.items()
     ]
-    calls = 0
+    made = 0
     try:
         chain = provider.structured_workflow(Comparisons)
-        calls = 1
+        made = 1
         answer = chain.invoke(
             [
                 SystemMessage(
@@ -77,9 +100,9 @@ def compare(store):
             ]
         )
     except (ValidationError, OutputParserException, InvalidModelOutput):
-        return checks, [], "invalid_output", calls
+        return "invalid_output", made, 0, []
     except Exception:
-        return checks, [], "provider_error", calls
+        return "provider_error", made, 0, []
     found = []
     complete = 0
     try:
@@ -87,10 +110,10 @@ def compare(store):
         seen = set()
         for row in parsed.comparisons:
             key = (row.left_id, row.right_id)
-            if key not in pairs or key in seen:
+            if key not in batch or key in seen:
                 raise ValueError("citation_invalid")
             seen.add(key)
-            kind, x, y = pairs[key]
+            kind, x, y = batch[key]
             if row.verdict == "insufficient":
                 continue
             if (
@@ -112,8 +135,8 @@ def compare(store):
                         f"and “{row.right_quote[:250]}”. Review the source context.",
                     )
                 )
-        if seen != pairs.keys():
+        if seen != batch.keys():
             raise ValueError("missing_comparison")
     except (ValueError, TypeError):
-        return checks, [], "invalid_output", calls
-    return checks + complete, found, "complete" if complete == len(pairs) else "insufficient", calls
+        return "invalid_output", made, 0, []
+    return None, made, complete, found

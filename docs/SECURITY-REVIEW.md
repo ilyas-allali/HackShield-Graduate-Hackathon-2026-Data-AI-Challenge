@@ -25,3 +25,13 @@ Tests: `test_settlement_holds_block_unattended_payment` (all three holds, the li
 **Fix.** Migration 0010 adds `portal_policy_holders` (each policy number belongs to one customer). `POST /portal-api/claims` refuses a policy the customer does not hold (`403 policy_not_held`). Administrators, and the investigator who manages a customer, record a customer's policies with `PUT /portal-api/accounts/{username}/policies` (audited; a policy already held by another customer is refused with 409). In the portal, **Accounts / Customers** has a **Policies held** editor, the claim form offers only the customer's own policies (and explains when none is linked), and **Profile** lists them. The judge demo links the four synthetic policies to `demo-customer`. Existing customers on other installations must have their policies added before they can file a new claim.
 
 Tests: `test_browser_roles_and_claim_lifecycle` checks the refusal before linking, who may link, the 409 for a policy held by another customer, and that another customer cannot use it.
+
+## M3 (medium): the narrative-versus-photo check could fail open
+
+**Finding.** `fraud/semantic.py` returns `unavailable`, `provider_error`, `invalid_output` or `pair_limit` and then adds no signal; above 24 description × photo pairs the whole comparison was skipped; customer text reaches the model.
+
+**What was already in place.** A semantic status other than `complete` or `not_needed` already makes the risk assessment `partial` (`fraud/api.py`), and arbitration sends every `partial` assessment to a reviewer, so a missing key, a provider outage or an invalid answer never led to automatic payment. A new assertion in `test_settlement_holds_block_unattended_payment` pins this down.
+
+**Fix.** Comparisons are now sent in batches of 24 (up to 4 calls, 96 pairs) instead of being skipped above 24; only beyond that is the status `pair_limit`, which goes to review. Each batch is validated on its own (every pair answered once, literal quotes). The model's answer can only add a contradiction signal or confirm a pair; it can never lower the risk, and an "insufficient" verdict keeps the check incomplete. Prompt injection can at most hide a contradiction, which is why C1's settlement checks do not rely on this check.
+
+Test: `test_large_claims_are_compared_in_batches` (30 pairs → 2 calls, complete; 110 pairs → `pair_limit`).

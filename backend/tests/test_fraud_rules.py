@@ -145,3 +145,36 @@ def test_missing_identifier_is_not_a_conflict():
     )
     checks, signals = structured(store, Settings())
     assert checks == 0 and signals == []
+
+
+def test_large_claims_are_compared_in_batches(monkeypatch):
+    """Security review M3: more than 24 pairs used to skip the whole check."""
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-test")
+    monkeypatch.setenv("GEMINI_MODEL", "mock")
+    sizes = []
+
+    class Chain:
+        def invoke(self, messages):
+            batch = json.loads(messages[-1].content)
+            sizes.append(len(batch))
+            return {
+                "comparisons": [
+                    {
+                        "left_id": p["left_id"],
+                        "right_id": p["right_id"],
+                        "left_quote": p["left"],
+                        "right_quote": p["right"],
+                        "verdict": "consistent",
+                    }
+                    for p in batch
+                ]
+            }
+
+    monkeypatch.setattr(provider, "structured_workflow", lambda _: Chain())
+    rows = [("form", "incident_description", "Rear bumper hit in a car park.")]
+    rows += [("image", "vehicle_damage", f"Scratch number {n} on the rear.") for n in range(30)]
+    checks, signals, status, calls = semantic.compare(snapshot(rows))
+    assert (status, calls, sizes, checks, signals) == ("complete", 2, [24, 6], 30, [])
+    # An unreasonable number of pairs still goes to a reviewer (status is not complete).
+    rows += [("image", "vehicle_part", f"Panel {n}") for n in range(80)]
+    assert semantic.compare(snapshot(rows))[2] == "pair_limit"
