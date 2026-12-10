@@ -2515,13 +2515,3 @@
     animation: none;
   }
 }
-
-/* Narrower brand panel on desktop so the sign-in card gets more room. */
-@media (min-width: 701px) {
-  .cs-login {
-    grid-template-columns: 0.82fr 1fr;
-  }
-  .cs-login-caption h1 {
-    font-size: clamp(40px, min(4.6vw, 8.6vh), 92px);
-  }
-}
