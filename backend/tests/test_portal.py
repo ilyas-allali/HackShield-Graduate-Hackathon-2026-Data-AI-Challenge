@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -258,3 +260,52 @@ def test_own_profile_and_password_change(stack, monkeypatch):
         ).status_code
         == 403
     )
+
+
+def test_wrong_passwords_slow_guessing_without_locking_the_owner(stack):
+    from claimshield.portal import throttle
+
+    _, bind = stack
+    root = "/portal-api"
+    password = "isolated-test-password"
+    throttle.reset()
+    name = "target-" + secrets.token_hex(4)
+    with Session(bind) as db:
+        create(
+            db,
+            NewAccount(
+                username=name,
+                email=name + "@example.test",
+                role="customer",
+                password=password,
+            ),
+            "test",
+        )
+
+    def client():
+        return TestClient(app, headers={"x-portal-request": "1"})
+
+    def login(c, secret):
+        return c.post(root + "/login", json={"identifier": name, "password": secret})
+
+    owner = client()
+    assert login(owner, password).status_code == 200
+    assert owner.cookies.get(throttle.DEVICE_COOKIE)
+
+    attacker = client()
+    codes = [login(attacker, "wrong-password-guess").status_code for _ in range(8)]
+    # Free misses, then guesses wait before any password is hashed.
+    assert codes[: throttle.FREE_FAILURES] == [401] * throttle.FREE_FAILURES
+    assert 429 in codes[throttle.FREE_FAILURES :]
+    blocked = login(attacker, password)
+    assert blocked.status_code == 429 and int(blocked.headers["retry-after"]) >= 1
+    # A fresh browser is slowed too, but the owner's known browser is not.
+    assert login(client(), password).status_code == 429
+    assert login(owner, password).status_code == 200
+    # A forged or foreign device cookie does not help.
+    forged = client()
+    forged.cookies.set(throttle.DEVICE_COOKIE, throttle.device_token(name)[:-4] + "AAAA")
+    assert login(forged, password).status_code == 429
+    assert throttle.device_owner(throttle.device_token(name)) == name
+    assert throttle.device_owner(throttle.device_token(name, now=0)) is None
+    throttle.reset()

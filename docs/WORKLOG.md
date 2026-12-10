@@ -625,3 +625,7 @@ New table `portal_policy_holders` (migration 0010, readiness check now expects 0
 ## Step 49: Security review, M3: semantic check in batches
 
 Verified that an incomplete semantic check already makes the risk `partial` and goes to review (now asserted in the C1 test). Above 24 pairs the comparison used to be skipped; `fraud/semantic.py` now compares in batches of 24 (at most 4 model calls) through `compare_batch`, and only beyond 96 pairs reports `pair_limit`. New test `test_large_claims_are_compared_in_batches`; backend 95 tests pass.
+
+## Step 50: Security review, M1 and M2: sign-in slowdown instead of lockout
+
+The 10-minute lockout after 8 misses (usable by anyone against anyone) is gone from sign-in and password change. New `portal/throttle.py`: exponential wait after 5 misses per account (429 + `Retry-After`, no hashing), a signed device cookie that keeps the owner's own browser unaffected, a global budget of 60 attempts per 10 s and at most 4 concurrent scrypt hashes (503 when busy). Optional compose variable `PORTAL_DEVICE_SECRET`. In-memory state, valid because the API is a single process (documented in `docs/SECURITY-REVIEW.md`). New test; backend 96 tests pass.

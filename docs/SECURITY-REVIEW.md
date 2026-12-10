@@ -35,3 +35,18 @@ Tests: `test_browser_roles_and_claim_lifecycle` checks the refusal before linkin
 **Fix.** Comparisons are now sent in batches of 24 (up to 4 calls, 96 pairs) instead of being skipped above 24; only beyond that is the status `pair_limit`, which goes to review. Each batch is validated on its own (every pair answered once, literal quotes). The model's answer can only add a contradiction signal or confirm a pair; it can never lower the risk, and an "insufficient" verdict keeps the check incomplete. Prompt injection can at most hide a contradiction, which is why C1's settlement checks do not rely on this check.
 
 Test: `test_large_claims_are_compared_in_batches` (30 pairs → 2 calls, complete; 110 pairs → `pair_limit`).
+
+## M1 and M2 (medium): anyone could lock any account; sign-in had no rate limit
+
+**Finding.** Eight wrong passwords locked an account for ten minutes, so an anonymous visitor could keep any user, including the administrator, locked out. Apart from that lockout there was no limit on sign-in attempts, and every attempt costs a 32 MiB scrypt hash.
+
+**Fix** (`backend/claimshield/portal/throttle.py`, used by `portal/auth.py`):
+
+- No more lockout. After 5 wrong passwords for an account, each new attempt must wait 1, 2, 4 … seconds (at most 5 minutes); an attempt during the wait gets `429 try_again_later` with `Retry-After`, before any hashing. The counter resets after a successful sign-in or 15 quiet minutes.
+- Device cookies (the OWASP pattern): a successful sign-in sets `claimshield_device`, an HMAC-signed, HttpOnly, SameSite=Strict cookie valid 90 days and sent only to `/portal-api/login`. A browser carrying a valid cookie for that account is counted separately, so an attacker's guesses do not slow down the owner. Forged, expired or other-account cookies are ignored. The key is `PORTAL_DEVICE_SECRET` when set, otherwise random per process (cookies then become ordinary after a restart).
+- All sign-ins share a budget of 60 attempts per 10 seconds, and at most 4 password hashes run at once (`503 busy_try_again` after 10 s of waiting).
+- **Change password** uses the same slowdown under its own key, also without lockout.
+- The client IP is not used: behind the Next.js proxy it is the proxy's address or a header the client controls.
+- Counters live in memory. This is correct because the API runs as one uvicorn process; running several workers would need a shared store. A restart clears them.
+
+Test: `test_wrong_passwords_slow_guessing_without_locking_the_owner` (free misses then 429 with `Retry-After`, a new browser is slowed, the owner's browser still signs in, a forged cookie does not help, expired tokens are rejected).

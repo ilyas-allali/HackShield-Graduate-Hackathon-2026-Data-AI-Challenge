@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from ..db import PortalAccount, PortalAudit, PortalSession, engine, session
 from ..models import Model
+from . import throttle
 
 Database = Annotated[Session, Depends(session)]
 Role = Literal["admin", "investigator", "customer"]
@@ -34,9 +35,11 @@ router = APIRouter(
 
 
 def derive(password, salt):
-    return hashlib.scrypt(
-        password.encode(), salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024 * 1024
-    ).hex()
+    # Each hash needs 32 MiB; bound how many run at once (review M2).
+    with throttle.hashing_slot():
+        return hashlib.scrypt(
+            password.encode(), salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024 * 1024
+        ).hex()
 
 
 def hash_password(password):
@@ -95,26 +98,27 @@ class Login(Model):
 
 
 @router.post("/login")
-def login(body: Login, response: Response, db: Database):
+def login(body: Login, request: Request, response: Response, db: Database):
     ident = body.identifier.strip().lower()
     a = db.scalar(
-        select(PortalAccount)
-        .where(or_(PortalAccount.username == ident, PortalAccount.email == ident))
-        .with_for_update()
+        select(PortalAccount).where(
+            or_(PortalAccount.username == ident, PortalAccount.email == ident)
+        )
     )
     now = datetime.now(timezone.utc)
+    # Wrong passwords slow down guesses but never lock the owner out: a browser
+    # that signed in to this account before is counted apart (review M1).
+    key = a.username if a else ident
+    known = bool(a) and throttle.device_owner(
+        request.cookies.get(throttle.DEVICE_COOKIE)
+    ) == a.username
+    throttle.check(key, known)
     salt, expected = (a.password_hash if a else DUMMY).split(".")
-    if a and a.locked_until and a.locked_until > now:
-        raise HTTPException(429, "try_again_later")
     valid = hmac.compare_digest(expected, derive(body.password, bytes.fromhex(salt)))
     if not valid or not a or not a.active:
-        if a:
-            a.failed += 1
-            if a.failed >= 8:
-                a.failed = 0
-                a.locked_until = now + timedelta(minutes=10)
-            db.commit()
+        throttle.failed(key, known)
         raise HTTPException(401, "invalid_credentials")
+    throttle.succeeded(key, known)
     a.failed, a.locked_until = 0, None
     token = secrets.token_urlsafe(32)
     db.execute(delete(PortalSession).where(PortalSession.expires <= now))
@@ -131,6 +135,15 @@ def login(body: Login, response: Response, db: Database):
         samesite="strict",
         secure=os.getenv("PORTAL_HTTPS") == "1",
         max_age=28800,
+    )
+    response.set_cookie(
+        throttle.DEVICE_COOKIE,
+        throttle.device_token(a.username),
+        httponly=True,
+        samesite="strict",
+        secure=os.getenv("PORTAL_HTTPS") == "1",
+        max_age=throttle.DEVICE_DAYS * 86400,
+        path="/portal-api/login",
     )
     return public(a)
 
@@ -187,19 +200,16 @@ def change_password(
     if demo_account(user):
         raise HTTPException(403, "demo_account_locked")
     a = db.get(PortalAccount, user.username, with_for_update=True)
-    if a.locked_until and a.locked_until > datetime.now(timezone.utc):
-        raise HTTPException(429, "try_again_later")
+    # Same slowdown as sign-in, so this cannot be used to guess passwords.
+    key = "password-change:" + a.username
+    throttle.check(key, False)
     salt, expected = a.password_hash.split(".")
     if not hmac.compare_digest(
         expected, derive(body.current_password, bytes.fromhex(salt))
     ):
-        # Same lockout as sign-in, so this cannot be used to guess passwords.
-        a.failed += 1
-        if a.failed >= 8:
-            a.failed = 0
-            a.locked_until = datetime.now(timezone.utc) + timedelta(minutes=10)
-        db.commit()
+        throttle.failed(key, False)
         raise HTTPException(403, "current_password_incorrect")
+    throttle.succeeded(key, False)
     if body.new_password == body.current_password:
         raise HTTPException(422, "password_unchanged")
     a.password_hash = hash_password(body.new_password)
