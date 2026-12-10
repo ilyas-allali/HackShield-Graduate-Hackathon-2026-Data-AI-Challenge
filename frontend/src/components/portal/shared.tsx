@@ -9,6 +9,7 @@ import type {
   FraudSignalDetail,
 } from "@/lib/types";
 import { notify } from "@/components/ui/toaster";
+import { UNREACHABLE, apiErrorMessage } from "@/lib/api-errors";
 
 export type Role = "admin" | "investigator" | "customer";
 export type User = {
@@ -154,28 +155,26 @@ export async function api<T>(
   body?: FormData | object,
 ): Promise<T> {
   const form = body instanceof FormData;
-  const response = await fetch("/portal-api" + path, {
-    method,
-    cache: "no-store",
-    headers: {
-      "x-portal-request": "1",
-      ...(!form && body ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body ? (form ? body : JSON.stringify(body)) : undefined,
-  });
+  let response: Response;
+  try {
+    response = await fetch("/portal-api" + path, {
+      method,
+      cache: "no-store",
+      headers: {
+        "x-portal-request": "1",
+        ...(!form && body ? { "Content-Type": "application/json" } : {}),
+      },
+      body: body ? (form ? body : JSON.stringify(body)) : undefined,
+    });
+  } catch {
+    // The browser could not reach the portal at all (offline, server restarting).
+    throw new ApiError(0, UNREACHABLE);
+  }
   if (!response.ok) {
-    const e = await response.json().catch(() => ({}));
+    const e = await response.json().catch(() => null);
     if (response.status === 401 && path !== "/login")
       window.dispatchEvent(new Event("portal-expired"));
-    throw new ApiError(
-      response.status,
-      typeof e.detail === "string"
-        ? words(e.detail)
-        : Array.isArray(e.detail) &&
-            e.detail.some((d: { type?: string }) => d?.type === "weak_password")
-          ? "Choose a stronger password: avoid repeated characters, sequences and common words."
-          : "Please check the fields and try again.",
-    );
+    throw new ApiError(response.status, apiErrorMessage(response.status, e));
   }
   return response.json();
 }
