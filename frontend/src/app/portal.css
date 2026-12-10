@@ -2004,3 +2004,51 @@
     animation: none;
   }
 }
+
+/* ---- Sign-in fits one screen on desktop: sizes follow the window height ---- */
+@media (min-width: 701px) {
+  .cs-login {
+    height: 100svh;
+    min-height: 600px;
+    overflow: hidden;
+  }
+  .cs-login-art {
+    padding: clamp(26px, 5vh, 72px) clamp(30px, 4.5vw, 76px);
+  }
+  .cs-login-art .cs-brand img {
+    width: clamp(52px, 8.5vh, 100px);
+  }
+  .cs-login-caption {
+    padding: 0;
+  }
+  .cs-login-caption h1 {
+    font-size: clamp(42px, min(5.8vw, 9.6vh), 104px);
+    margin: clamp(10px, 2vh, 20px) 0;
+  }
+  .cs-login-caption p {
+    font-size: clamp(15px, 1.9vh, 17px);
+  }
+  .cs-login-points {
+    margin-top: clamp(14px, 2.6vh, 28px);
+    gap: 8px;
+  }
+  .cs-login-points li {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
+  .cs-login-form {
+    padding: 24px;
+    overflow: auto;
+  }
+  .cs-login-card {
+    padding: clamp(24px, 4vh, 40px) 38px clamp(20px, 3vh, 30px);
+  }
+  .cs-login-form form {
+    margin-top: clamp(16px, 2.8vh, 28px);
+    gap: clamp(11px, 1.7vh, 17px);
+  }
+  .cs-login-help {
+    margin-top: clamp(16px, 2.6vh, 30px);
+    padding-top: clamp(12px, 2vh, 20px);
+  }
+}
