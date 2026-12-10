@@ -955,6 +955,7 @@ export function Workspace({
               ) : active === "New claim" ? (
                 <SubmitClaim
                   demoPolicies={demoPolicies}
+                  policies={d.user.policies}
                   onDone={(id) => {
                     void refresh();
                     go("case/" + id);

@@ -184,6 +184,42 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                 assigned claims
               </p>
             )}
+            {selected.role === "customer" &&
+              (admin || selected.manager === d.user.username) && (
+                <div className="cs-policies">
+                  <h4>Policies held</h4>
+                  <p className="cs-policies-note">
+                    A customer can only file claims on these policy numbers.
+                    Separate several with commas.
+                  </p>
+                  <ActionForm
+                    key={selected.username + "-policies"}
+                    label="Save policies"
+                    success="Policies updated"
+                    after={() => {
+                      set(null);
+                      reload();
+                    }}
+                    run={(f) =>
+                      api(`/accounts/${selected.username}/policies`, "PUT", {
+                        policies: String(f.get("policies") || "")
+                          .split(",")
+                          .map((p) => p.trim())
+                          .filter(Boolean),
+                      })
+                    }
+                  >
+                    <Field name="Policy numbers">
+                      <input
+                        name="policies"
+                        defaultValue={(selected.policies || []).join(", ")}
+                        placeholder="POL-SYN-AUTO-001, POL-SYN-AUTO-002"
+                        spellCheck={false}
+                      />
+                    </Field>
+                  </ActionForm>
+                </div>
+              )}
           </Panel>
         )}
       </div>

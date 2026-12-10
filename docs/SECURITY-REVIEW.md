@@ -17,3 +17,11 @@ The coverage decision itself is unchanged (still "covered", with the amount show
 **Trade-off, accepted on 2026-12-10.** Claim 1 of the official sample is built exactly like the attack (the same SVG and a typed estimate) and the organizers expect it to be paid automatically. It is now held for review, so the offline smoke evaluation scores 3/4 instead of 4/4 on decision and route. Its coverage and amount (1,550 EUR) are still correct.
 
 Tests: `test_settlement_holds_block_unattended_payment` (all three holds, the limit, and that a real photo plus a paged estimate under the limit still pays automatically), and the updated `test_exact_photo_reused_for_a_distinct_incident_requires_review`.
+
+## H1 (high): claims on someone else's policy
+
+**Finding.** A customer could file a claim on any policy number, including one that is not theirs.
+
+**Fix.** Migration 0010 adds `portal_policy_holders` (each policy number belongs to one customer). `POST /portal-api/claims` refuses a policy the customer does not hold (`403 policy_not_held`). Administrators, and the investigator who manages a customer, record a customer's policies with `PUT /portal-api/accounts/{username}/policies` (audited; a policy already held by another customer is refused with 409). In the portal, **Accounts / Customers** has a **Policies held** editor, the claim form offers only the customer's own policies (and explains when none is linked), and **Profile** lists them. The judge demo links the four synthetic policies to `demo-customer`. Existing customers on other installations must have their policies added before they can file a new claim.
+
+Tests: `test_browser_roles_and_claim_lifecycle` checks the refusal before linking, who may link, the 409 for a policy held by another customer, and that another customer cannot use it.

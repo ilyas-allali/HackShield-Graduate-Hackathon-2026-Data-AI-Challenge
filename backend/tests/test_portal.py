@@ -56,6 +56,30 @@ def test_browser_roles_and_claim_lifecycle(stack):
     assert add(admin, "other", "customer").status_code == 201
     assert login(owner, "owner").status_code == login(other, "other").status_code == 200
     assert owner.get(root + "/evaluation").status_code == 403
+    claim_form = {
+        "incident_date": "2026-01-01",
+        "incident_type": "collision",
+        "description": "Vehicle impact",
+    }
+    # H1: a customer may only claim on a policy recorded as theirs.
+    assert (
+        owner.post(root + "/claims", data={**claim_form, "policy_id": "TEST"}).status_code
+        == 403
+    )
+    holdings = root + "/accounts/owner/policies"
+    assert owner.put(holdings, json={"policies": ["TEST"]}).status_code == 403
+    assert staff.put(root + "/accounts/other/policies", json={"policies": ["X"]}).status_code == 403
+    assert staff.put(holdings, json={"policies": ["bad id!"]}).status_code == 422
+    assert staff.put(holdings, json={"policies": ["TEST"]}).json()["policies"] == ["TEST"]
+    assert (
+        admin.put(root + "/accounts/other/policies", json={"policies": ["TEST"]}).status_code
+        == 409
+    )
+    assert (
+        other.post(root + "/claims", data={**claim_form, "policy_id": "TEST"}).status_code
+        == 403
+    )
+    assert owner.get(root + "/dashboard").json()["user"]["policies"] == ["TEST"]
     res = owner.post(
         root + "/claims",
         data={

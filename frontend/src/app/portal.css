@@ -2569,3 +2569,18 @@
     animation: none !important;
   }
 }
+
+/* ---- Policies held by a customer (Accounts) ---- */
+.cs-policies {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cs-line);
+}
+.cs-policies h4 {
+  font-size: 14px;
+}
+.cs-policies-note {
+  margin: 4px 0 10px;
+  color: var(--cs-sub);
+  font-size: 12.5px;
+}

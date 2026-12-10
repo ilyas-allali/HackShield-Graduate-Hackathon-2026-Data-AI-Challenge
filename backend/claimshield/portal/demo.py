@@ -7,7 +7,7 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from ..db import PortalAccount, engine
+from ..db import PortalAccount, PortalPolicyHolder, engine
 from ..policy.documents import Schedule
 from ..policy.index import ingest
 from .auth import NewAccount, audit, hash_password
@@ -52,6 +52,13 @@ def seed_policies(db, folder: Path):
         except FileExistsError:
             db.rollback()
             results.append({"policy_id": schedule.policy_id, "skipped": "policy_version_conflict"})
+    # The demo customer holds the synthetic policies, so judges can claim on them.
+    if db.get(PortalAccount, "demo-customer"):
+        for item in results:
+            pid = item["policy_id"]
+            if not db.get(PortalPolicyHolder, pid):
+                db.add(PortalPolicyHolder(policy_id=pid, customer="demo-customer"))
+        db.commit()
     return results
 
 

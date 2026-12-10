@@ -17,6 +17,8 @@ export type User = {
   role: Role;
   active: boolean;
   manager: string | null;
+  /** Customers only: policy numbers recorded as theirs. */
+  policies?: string[];
 };
 export type Claim = {
   id: string;

@@ -9,7 +9,6 @@ import { DateField, localISODate } from "@/components/ui/date-field";
 import { SearchField } from "@/components/ui/search-field";
 import { stagger } from "@/components/ui/stagger";
 import { SelectField } from "@/components/ui/select-field";
-import { SuggestInput } from "@/components/ui/suggest-input";
 import { readDamage } from "@/lib/evidence";
 import {
   ActionForm,
@@ -119,10 +118,23 @@ export type DemoPolicy = { id: string; label: string };
 export function SubmitClaim({
   onDone,
   demoPolicies = [],
+  policies = [],
 }: {
   onDone: (id: string) => void;
   demoPolicies?: DemoPolicy[];
+  /** Policies recorded as this customer's; only these can be claimed on. */
+  policies?: string[];
 }) {
+  if (!policies.length)
+    return (
+      <Panel title="Incident details">
+        <Empty>
+          No policy is linked to your account yet, so a claim cannot be filed.
+          Ask your investigator to add your policy number to your account.
+        </Empty>
+      </Panel>
+    );
+  const labels = new Map(demoPolicies.map((p) => [p.id, p.label]));
   return (
     <Panel title="Incident details">
       <ActionForm
@@ -137,23 +149,15 @@ export function SubmitClaim({
       >
         <div className="cs-two">
           <Field name="Policy number">
-            {demoPolicies.length > 0 ? (
-              <SuggestInput
-                name="policy_id"
-                required
-                placeholder="Demo: POL-SYN-AUTO-001"
-                suggestions={demoPolicies.map((p) => ({
-                  value: p.id,
-                  label: p.label,
-                }))}
-              />
-            ) : (
-              <input
-                name="policy_id"
-                required
-                placeholder="As shown on your schedule"
-              />
-            )}
+            <SelectField
+              name="policy_id"
+              required
+              defaultValue={policies[0]}
+              options={policies.map((id) => ({
+                value: id,
+                label: labels.has(id) ? `${id} · ${labels.get(id)}` : id,
+              }))}
+            />
           </Field>
           <Field name="Incident date">
             <DateField name="incident_date" required max={localISODate()} />

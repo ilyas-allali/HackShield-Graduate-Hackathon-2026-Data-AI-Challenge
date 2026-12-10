@@ -39,6 +39,7 @@ from ..db import (
     PortalAccount,
     PortalAudit,
     PortalCase,
+    PortalPolicyHolder,
     PortalSession,
     ProcessingJob,
 )
@@ -195,12 +196,58 @@ def summary(db, cid):
     )
 
 
+def held_policies(db, username):
+    return list(
+        db.scalars(
+            select(PortalPolicyHolder.policy_id)
+            .where(PortalPolicyHolder.customer == username)
+            .order_by(PortalPolicyHolder.policy_id)
+        )
+    )
+
+
+PolicyId = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")]
+
+
+class Holdings(Model):
+    policies: list[PolicyId] = Field(max_length=50)
+
+
+@router.put("/accounts/{username}/policies")
+def set_policies(username: Username, body: Holdings, user: User, db: Database):
+    """Record which policies a customer holds; replaces the previous list."""
+    require(user, "admin", "investigator")
+    customer = db.get(PortalAccount, username, with_for_update=True)
+    if not customer or customer.role != "customer":
+        raise HTTPException(404, "customer_missing")
+    if user.role == "investigator" and customer.manager != user.username:
+        raise HTTPException(403, "permission_denied")
+    wanted = sorted(set(body.policies))
+    for pid in wanted:
+        current = db.get(PortalPolicyHolder, pid, with_for_update=True)
+        if current and current.customer != username:
+            raise HTTPException(409, "policy_held_by_another_customer")
+    db.execute(
+        delete(PortalPolicyHolder).where(
+            PortalPolicyHolder.customer == username,
+            PortalPolicyHolder.policy_id.not_in(wanted),
+        )
+    )
+    for pid in wanted:
+        if not db.get(PortalPolicyHolder, pid):
+            db.add(PortalPolicyHolder(policy_id=pid, customer=username))
+    audit(db, user.username, "account_policies_updated", username)
+    db.commit()
+    return {"username": username, "policies": wanted}
+
+
 @router.get("/dashboard")
 def dashboard(user: User, db: Database):
     ids = scoped(user, db)
     claims = [summary(db, cid) for cid in ids]
     result = {"claims": claims, "user": public(user)}
     if user.role == "customer":
+        result["user"]["policies"] = held_policies(db, user.username)
         return result
     accounts = select(PortalAccount).order_by(PortalAccount.username)
     if user.role == "investigator":
@@ -211,7 +258,12 @@ def dashboard(user: User, db: Database):
             (PortalAccount.manager == user.username)
             | (PortalAccount.username.in_(customers))
         )
-    result["accounts"] = [public(a) for a in db.scalars(accounts)]
+    result["accounts"] = [
+        {**public(a), "policies": held_policies(db, a.username)}
+        if a.role == "customer"
+        else public(a)
+        for a in db.scalars(accounts)
+    ]
     for item in claims:
         c = db.get(PortalCase, item["id"])
         item.update(
@@ -254,6 +306,12 @@ def submit(
     registration: Annotated[str | None, Form(max_length=40)] = None,
 ):
     require(user, "customer")
+    policy_id = policy_id.strip()
+    # A customer may only claim on a policy an investigator or administrator
+    # has recorded as theirs (security review H1).
+    holder = db.get(PortalPolicyHolder, policy_id)
+    if not holder or holder.customer != user.username:
+        raise HTTPException(403, "policy_not_held")
     cid = "CLM-" + uuid4().hex[:16].upper()
     db.add(Claim(claim_id=cid, domain="auto"))
     db.flush()

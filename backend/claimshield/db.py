@@ -185,6 +185,12 @@ class PortalAccount(Base):
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class PortalPolicyHolder(Base):
+    __tablename__ = "portal_policy_holders"
+    policy_id: Mapped[str] = mapped_column(primary_key=True)
+    customer: Mapped[str] = mapped_column(ForeignKey("portal_accounts.username"), index=True)
+
+
 class PortalSession(Base):
     __tablename__ = "portal_sessions"
     digest: Mapped[str] = mapped_column(primary_key=True)

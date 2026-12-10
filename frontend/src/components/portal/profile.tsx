@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   Clock3,
   Files,
+  FileText,
   KeyRound,
   LogOut,
   ShieldCheck,
@@ -159,6 +160,12 @@ export function ProfileView({
           {user.role === "customer" && (
             <Row icon={UserRoundCheck} name="Your investigator">
               {user.manager || "Not assigned yet"}
+            </Row>
+          )}
+          {user.role === "customer" && (
+            <Row icon={FileText} name="Your policies">
+              {user.policies?.length ? user.policies.join(", ") : "None linked yet"}
+              <small>You can file claims on these policy numbers only.</small>
             </Row>
           )}
           <Row icon={Clock3} name="Session ends">
