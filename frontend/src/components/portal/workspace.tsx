@@ -42,6 +42,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { stagger } from "@/components/ui/stagger";
 import { Button } from "@/components/ui/button";
 import { Accounts } from "./accounts";
 import { ProfileView } from "./profile";
@@ -898,7 +899,7 @@ export function Workspace({
               {error}
             </p>
           )}
-          <div key={view} className="cs-view">
+          <div key={view} className="cs-view" ref={stagger}>
             <PageSkeleton detail={view.startsWith("case/")} />
             <div className="cs-view-body">
               {!view.startsWith("case/") && (

@@ -2515,3 +2515,57 @@
     animation: none;
   }
 }
+
+/* ---- Slow, staggered page load (components/ui/stagger.tsx) ----
+   Blocks carry their order on the page in --i and rows their order inside
+   the block in --r; each piece rises in after the one before it. `backwards`
+   fill, so nothing keeps a transform once it has arrived. */
+@keyframes cs-piece-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes cs-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+.cs-progress::before {
+  animation-duration: 0.95s;
+}
+.cs-skeleton {
+  animation-duration: 0.7s;
+}
+/* the page itself only fades in as the skeleton leaves; its blocks rise
+   in one after another */
+.cs-view-body {
+  animation: cs-fade-in 0.35s 0.25s ease-out backwards;
+}
+@keyframes cs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.cs-view {
+  --stagger-base: 0.3s;
+}
+.cs-tab-body {
+  --stagger-base: 0.04s;
+}
+[data-stagger="block"] {
+  animation: cs-piece-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--stagger-base, 0.15s) + var(--i, 0) * 110ms);
+}
+[data-stagger="row"] {
+  animation: cs-row-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(
+    var(--stagger-base, 0.15s) + var(--i, 0) * 110ms + 280ms + var(--r, 0) * 60ms
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-stagger] {
+    animation: none !important;
+  }
+}

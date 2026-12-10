@@ -1,17 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Download,
-  FileText,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, FileText } from "lucide-react";
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { SupportingFiles } from "./supporting-files";
 import { DateField, localISODate } from "@/components/ui/date-field";
 import { SearchField } from "@/components/ui/search-field";
+import { stagger } from "@/components/ui/stagger";
 import { SelectField } from "@/components/ui/select-field";
 import { SuggestInput } from "@/components/ui/suggest-input";
 import { readDamage } from "@/lib/evidence";
@@ -279,360 +275,373 @@ export function CaseDesk({
           ))}
         </nav>
       )}
-      {tab === "Overview" && (
-        <>
-          <Panel title={front ? "Claim progress" : "Case summary"}>
-            <dl className="cs-kv">
-              <div>
-                <dt>Current status</dt>
-                <dd>
-                  <Status value={c.status} />
-                </dd>
-              </div>
-              <div>
-                <dt>Submitted</dt>
-                <dd>{dateLabel(c.created)}</dd>
-              </div>
-              {c.amount != null && (
+      {/* re-keyed per tab so each tab loads in with the same staggered entrance */}
+      <div key={tab} className="cs-tab-body" ref={stagger}>
+        {tab === "Overview" && (
+          <>
+            <Panel title={front ? "Claim progress" : "Case summary"}>
+              <dl className="cs-kv">
                 <div>
-                  <dt>Eligible compensation</dt>
-                  <dd>{eur(c.amount)}</dd>
+                  <dt>Current status</dt>
+                  <dd>
+                    <Status value={c.status} />
+                  </dd>
                 </div>
-              )}
-              {!front && c.decision && (
-                <>
+                <div>
+                  <dt>Submitted</dt>
+                  <dd>{dateLabel(c.created)}</dd>
+                </div>
+                {c.amount != null && (
                   <div>
-                    <dt>AI recommendation</dt>
-                    <dd>{words(c.decision.decision)}</dd>
+                    <dt>Eligible compensation</dt>
+                    <dd>{eur(c.amount)}</dd>
                   </div>
-                  <div>
-                    <dt>Fraud risk indicator</dt>
-                    <dd>
-                      {c.risk_band} · {c.decision.fraud_score ?? "Unassessed"}
-                    </dd>
-                  </div>
-                </>
-              )}
-            </dl>
-            {!front && c.decision && <p>{c.decision.explanation}</p>}
-            {!front &&
-              c.signals?.map((s) => (
-                <p key={s.signal_id}>
-                  {s.description} <small>{s.evidence_ids.join(", ")}</small>
-                </p>
-              ))}
-            {c.version &&
-              !["queued", "running", "failed"].includes(c.status) && (
-                <div className="cs-actions">
-                  <a className="cs-link" href={base + "/letter"} download>
-                    <Download size={16} /> Decision letter
-                  </a>
-                  {!front && (
-                    <a className="cs-link" href={base + "/report"} download>
-                      <Download size={16} /> Investigation report
+                )}
+                {!front && c.decision && (
+                  <>
+                    <div>
+                      <dt>AI recommendation</dt>
+                      <dd>{words(c.decision.decision)}</dd>
+                    </div>
+                    <div>
+                      <dt>Fraud risk indicator</dt>
+                      <dd>
+                        {c.risk_band} · {c.decision.fraud_score ?? "Unassessed"}
+                      </dd>
+                    </div>
+                  </>
+                )}
+              </dl>
+              {!front && c.decision && <p>{c.decision.explanation}</p>}
+              {!front &&
+                c.signals?.map((s) => (
+                  <p key={s.signal_id}>
+                    {s.description} <small>{s.evidence_ids.join(", ")}</small>
+                  </p>
+                ))}
+              {c.version &&
+                !["queued", "running", "failed"].includes(c.status) && (
+                  <div className="cs-actions">
+                    <a className="cs-link" href={base + "/letter"} download>
+                      <Download size={16} /> Decision letter
                     </a>
-                  )}
-                </div>
-              )}
-          </Panel>
-          {c.status === "missing" && (
-            <Panel title="Requested documents">
-              <p>
-                {c.requested.map(words).join(", ") ||
-                  "Additional supporting documents requested."}
-              </p>
-              {front && (
-                <ActionForm
-                  label="Send documents"
-                  success="Documents sent"
-                  successDetail="Your claim is being processed again with the new files."
-                  after={refresh}
-                  run={(f) => {
-                    if (!f.has("files")) throw new Error("Choose a file or take a photo first.");
-                    f.set("expected_version", String(c.version));
-                    return api(root + "/documents", "POST", f);
-                  }}
-                >
-                  <SupportingFiles required />
-                </ActionForm>
-              )}
+                    {!front && (
+                      <a className="cs-link" href={base + "/report"} download>
+                        <Download size={16} /> Investigation report
+                      </a>
+                    )}
+                  </div>
+                )}
             </Panel>
-          )}
-          {!front &&
-            c.version &&
-            !["queued", "running"].includes(c.status) &&
-            !!c.failed_extractions?.length && (
-              <Panel title="Failed extractions">
+            {c.status === "missing" && (
+              <Panel title="Requested documents">
                 <p>
-                  These files were received but could not be read, so the
-                  decision was made without them. Retrying reads the stored
-                  files again; no new upload is needed.
+                  {c.requested.map(words).join(", ") ||
+                    "Additional supporting documents requested."}
                 </p>
-                <ul>
-                  {c.failed_extractions.map((a) => (
-                    <li key={a.asset_id}>
-                      {a.filename ?? a.asset_id} · {a.errors.map(words).join(", ")}
-                    </li>
-                  ))}
-                </ul>
+                {front && (
+                  <ActionForm
+                    label="Send documents"
+                    success="Documents sent"
+                    successDetail="Your claim is being processed again with the new files."
+                    after={refresh}
+                    run={(f) => {
+                      if (!f.has("files"))
+                        throw new Error("Choose a file or take a photo first.");
+                      f.set("expected_version", String(c.version));
+                      return api(root + "/documents", "POST", f);
+                    }}
+                  >
+                    <SupportingFiles required />
+                  </ActionForm>
+                )}
+              </Panel>
+            )}
+            {!front &&
+              c.version &&
+              !["queued", "running"].includes(c.status) &&
+              !!c.failed_extractions?.length && (
+                <Panel title="Failed extractions">
+                  <p>
+                    These files were received but could not be read, so the
+                    decision was made without them. Retrying reads the stored
+                    files again; no new upload is needed.
+                  </p>
+                  <ul>
+                    {c.failed_extractions.map((a) => (
+                      <li key={a.asset_id}>
+                        {a.filename ?? a.asset_id} ·{" "}
+                        {a.errors.map(words).join(", ")}
+                      </li>
+                    ))}
+                  </ul>
+                  <ActionForm
+                    label="Retry failed extraction"
+                    success="Retry started"
+                    successDetail="The stored files are being read again."
+                    after={refresh}
+                    run={() =>
+                      api(root + "/retry-extraction", "POST", {
+                        expected_version: c.version,
+                      })
+                    }
+                  >
+                    {null}
+                  </ActionForm>
+                </Panel>
+              )}
+            {d.user.role === "admin" && (
+              <Panel title="Claim assignment">
                 <ActionForm
-                  label="Retry failed extraction"
-                  success="Retry started"
-                  successDetail="The stored files are being read again."
+                  label="Save assignment"
+                  success="Assignment saved"
                   after={refresh}
-                  run={() =>
-                    api(root + "/retry-extraction", "POST", {
-                      expected_version: c.version,
+                  run={(f) =>
+                    api(root + "/assignment", "PUT", {
+                      customer: f.get("customer") || null,
+                      investigator: f.get("investigator") || null,
                     })
                   }
                 >
-                  {null}
+                  <div className="cs-two">
+                    {(["customer", "investigator"] as const).map((role) => (
+                      <Field key={role} name={role}>
+                        <SelectField
+                          name={role}
+                          defaultValue={
+                            d.claims.find((x) => x.id === id)?.[role] || ""
+                          }
+                          options={[
+                            { value: "", label: "Unassigned" },
+                            ...(d.accounts ?? [])
+                              .filter((a) => a.active && a.role === role)
+                              .map((a) => ({
+                                value: a.username,
+                                label: a.username,
+                              })),
+                          ]}
+                        />
+                      </Field>
+                    ))}
+                  </div>
                 </ActionForm>
               </Panel>
             )}
-          {d.user.role === "admin" && (
-            <Panel title="Claim assignment">
+          </>
+        )}
+        {tab === "Evidence" && (
+          <>
+            <Panel title="Original attachments">
+              {files.length === 0 && <Empty>No attachments available.</Empty>}
+              {files.map((a) => {
+                const url = base + "/assets/" + encodeURIComponent(a.id);
+                const masks = ev.flatMap((e) => {
+                  const value = e.attributes?.value;
+                  if (
+                    e.attributes?.asset_id !== a.id ||
+                    e.attributes?.field !== "vehicle_damage" ||
+                    !value ||
+                    typeof value !== "object" ||
+                    Array.isArray(value) ||
+                    typeof value.mask_ref !== "string"
+                  )
+                    return [];
+                  const matches = files.filter(
+                    (f) =>
+                      f.id !== a.id &&
+                      f.type.startsWith("image/") &&
+                      (f.id === value.mask_ref || f.name === value.mask_ref),
+                  );
+                  return matches.length === 1 ? [matches[0]] : [];
+                });
+                const regions = ev
+                  .filter((e) => e.attributes?.asset_id === a.id)
+                  .map((e) =>
+                    readDamage(
+                      String(e.attributes?.field),
+                      e.attributes?.value,
+                    ),
+                  )
+                  .filter((v) => v !== null);
+                return (
+                  <div className="cs-asset" key={a.id}>
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <FileText size={16} />
+                      {a.name}
+                    </a>
+                    {a.type.startsWith("image/") && (
+                      <figure className="cs-photo">
+                        <Image
+                          unoptimized
+                          width={600}
+                          height={400}
+                          src={url}
+                          alt={a.name}
+                        />
+                        {regions.map((r, i) => (
+                          <span
+                            key={i}
+                            title={r.label}
+                            style={{
+                              left: r.bbox[0] * 100 + "%",
+                              top: r.bbox[1] * 100 + "%",
+                              width: (r.bbox[2] - r.bbox[0]) * 100 + "%",
+                              height: (r.bbox[3] - r.bbox[1]) * 100 + "%",
+                            }}
+                          />
+                        ))}
+                      </figure>
+                    )}
+                    {masks.map((m) => (
+                      <a
+                        key={m.id}
+                        href={base + "/assets/" + encodeURIComponent(m.id)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        View segmentation mask · {m.name}
+                      </a>
+                    ))}
+                    {regions.length > 0 && !masks.length && (
+                      <small>
+                        Detected regions shown. No segmentation mask supplied.
+                      </small>
+                    )}
+                    {a.type.startsWith("audio/") && (
+                      <audio controls src={url} />
+                    )}
+                  </div>
+                );
+              })}
+            </Panel>
+            <Panel title="Extracted observations and policy clauses">
+              <div className="cs-evidence">
+                {ev
+                  .filter((e) => e.attributes?.field !== "processing_receipt")
+                  .map((e) => (
+                    <EvidenceCard key={e.evidence_id} evidence={e} />
+                  ))}
+              </div>
+            </Panel>
+          </>
+        )}
+        {tab === "Graph" && (
+          <Panel title="Evidence relationships">
+            {c.graph ? (
+              <EvidenceGraph graph={c.graph} />
+            ) : (
+              <Empty>The graph becomes available after assessment.</Empty>
+            )}
+          </Panel>
+        )}
+        {tab === "Review" && (
+          <Panel title="Investigator decision">
+            {c.version ? (
               <ActionForm
-                label="Save assignment"
-                success="Assignment saved"
+                label="Record review"
+                success="Review recorded"
+                successDetail="A new decision version was published."
                 after={refresh}
                 run={(f) =>
-                  api(root + "/assignment", "PUT", {
-                    customer: f.get("customer") || null,
-                    investigator: f.get("investigator") || null,
+                  api(root + "/review", "POST", {
+                    expected_version: c.version,
+                    action: f.get("action"),
+                    justification: f.get("justification"),
+                    citations: f.getAll("citations"),
+                    requested_fields:
+                      action === "request_evidence" ? f.getAll("fields") : [],
                   })
                 }
               >
-                <div className="cs-two">
-                  {(["customer", "investigator"] as const).map((role) => (
-                    <Field key={role} name={role}>
-                      <SelectField
-                        name={role}
-                        defaultValue={
-                          d.claims.find((x) => x.id === id)?.[role] || ""
-                        }
-                        options={[
-                          { value: "", label: "Unassigned" },
-                          ...(d.accounts ?? [])
-                            .filter((a) => a.active && a.role === role)
-                            .map((a) => ({ value: a.username, label: a.username })),
-                        ]}
-                      />
-                    </Field>
-                  ))}
-                </div>
-              </ActionForm>
-            </Panel>
-          )}
-        </>
-      )}
-      {tab === "Evidence" && (
-        <>
-          <Panel title="Original attachments">
-            {files.length === 0 && <Empty>No attachments available.</Empty>}
-            {files.map((a) => {
-              const url = base + "/assets/" + encodeURIComponent(a.id);
-              const masks = ev.flatMap((e) => {
-                const value = e.attributes?.value;
-                if (
-                  e.attributes?.asset_id !== a.id ||
-                  e.attributes?.field !== "vehicle_damage" ||
-                  !value ||
-                  typeof value !== "object" ||
-                  Array.isArray(value) ||
-                  typeof value.mask_ref !== "string"
-                )
-                  return [];
-                const matches = files.filter(
-                  (f) =>
-                    f.id !== a.id &&
-                    f.type.startsWith("image/") &&
-                    (f.id === value.mask_ref || f.name === value.mask_ref),
-                );
-                return matches.length === 1 ? [matches[0]] : [];
-              });
-              const regions = ev
-                .filter((e) => e.attributes?.asset_id === a.id)
-                .map((e) =>
-                  readDamage(String(e.attributes?.field), e.attributes?.value),
-                )
-                .filter((v) => v !== null);
-              return (
-                <div className="cs-asset" key={a.id}>
-                  <a href={url} target="_blank" rel="noreferrer">
-                    <FileText size={16} />
-                    {a.name}
-                  </a>
-                  {a.type.startsWith("image/") && (
-                    <figure className="cs-photo">
-                      <Image
-                        unoptimized
-                        width={600}
-                        height={400}
-                        src={url}
-                        alt={a.name}
-                      />
-                      {regions.map((r, i) => (
-                        <span
-                          key={i}
-                          title={r.label}
-                          style={{
-                            left: r.bbox[0] * 100 + "%",
-                            top: r.bbox[1] * 100 + "%",
-                            width: (r.bbox[2] - r.bbox[0]) * 100 + "%",
-                            height: (r.bbox[3] - r.bbox[1]) * 100 + "%",
-                          }}
-                        />
-                      ))}
-                    </figure>
-                  )}
-                  {masks.map((m) => (
-                    <a
-                      key={m.id}
-                      href={base + "/assets/" + encodeURIComponent(m.id)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      View segmentation mask · {m.name}
-                    </a>
-                  ))}
-                  {regions.length > 0 && !masks.length && (
-                    <small>
-                      Detected regions shown. No segmentation mask supplied.
-                    </small>
-                  )}
-                  {a.type.startsWith("audio/") && <audio controls src={url} />}
-                </div>
-              );
-            })}
-          </Panel>
-          <Panel title="Extracted observations and policy clauses">
-            <div className="cs-evidence">
-              {ev
-                .filter((e) => e.attributes?.field !== "processing_receipt")
-                .map((e) => (
-                  <EvidenceCard key={e.evidence_id} evidence={e} />
-                ))}
-            </div>
-          </Panel>
-        </>
-      )}
-      {tab === "Graph" && (
-        <Panel title="Evidence relationships">
-          {c.graph ? (
-            <EvidenceGraph graph={c.graph} />
-          ) : (
-            <Empty>The graph becomes available after assessment.</Empty>
-          )}
-        </Panel>
-      )}
-      {tab === "Review" && (
-        <Panel title="Investigator decision">
-          {c.version ? (
-            <ActionForm
-              label="Record review"
-              success="Review recorded"
-              successDetail="A new decision version was published."
-              after={refresh}
-              run={(f) =>
-                api(root + "/review", "POST", {
-                  expected_version: c.version,
-                  action: f.get("action"),
-                  justification: f.get("justification"),
-                  citations: f.getAll("citations"),
-                  requested_fields:
-                    action === "request_evidence" ? f.getAll("fields") : [],
-                })
-              }
-            >
-              <Field name="Action">
-                <SelectField
-                  name="action"
-                  value={action}
-                  onValueChange={setAction}
-                  options={[
-                    "request_evidence",
-                    "approve",
-                    "decline",
-                    "escalate",
-                  ].map((v) => ({ value: v, label: words(v) }))}
-                />
-              </Field>
-              {action === "request_evidence" && (
-                <Field name="Document required">
+                <Field name="Action">
                   <SelectField
-                    name="fields"
+                    name="action"
+                    value={action}
+                    onValueChange={setAction}
                     options={[
-                      "repair_amount_eur",
-                      "vehicle_damage",
-                      "policy_clause",
-                      "incident_description",
-                      "incident_date",
-                      "policy_id",
+                      "request_evidence",
+                      "approve",
+                      "decline",
+                      "escalate",
                     ].map((v) => ({ value: v, label: words(v) }))}
                   />
                 </Field>
-              )}
-              <fieldset>
-                <legend>Supporting evidence</legend>
-                {ev.map((e) => (
-                  <label className="cs-check" key={e.evidence_id}>
-                    <input
-                      type="checkbox"
-                      name="citations"
-                      value={e.evidence_id}
+                {action === "request_evidence" && (
+                  <Field name="Document required">
+                    <SelectField
+                      name="fields"
+                      options={[
+                        "repair_amount_eur",
+                        "vehicle_damage",
+                        "policy_clause",
+                        "incident_description",
+                        "incident_date",
+                        "policy_id",
+                      ].map((v) => ({ value: v, label: words(v) }))}
                     />
-                    {e.claim}
-                  </label>
-                ))}
-              </fieldset>
-              <Field name="Justification">
-                <textarea name="justification" rows={3} required />
-              </Field>
-            </ActionForm>
-          ) : (
-            <Empty>The claim is awaiting an automated recommendation.</Empty>
-          )}
-        </Panel>
-      )}
-      {tab === "Assistant" && (
-        <Panel title="Claim investigation assistant">
-          {c.version ? (
-            <>
-              <ActionForm
-                label="Ask assistant"
-                success={false}
-                run={async (f) =>
-                  setAsk(
-                    await api(root + "/chat", "POST", {
-                      question: f.get("question"),
-                    }),
-                  )
-                }
-              >
-                <Field name="Question about this claim">
-                  <textarea
-                    required
-                    name="question"
-                    rows={2}
-                    placeholder="Which policy clauses apply?"
-                  />
+                  </Field>
+                )}
+                <fieldset>
+                  <legend>Supporting evidence</legend>
+                  {ev.map((e) => (
+                    <label className="cs-check" key={e.evidence_id}>
+                      <input
+                        type="checkbox"
+                        name="citations"
+                        value={e.evidence_id}
+                      />
+                      {e.claim}
+                    </label>
+                  ))}
+                </fieldset>
+                <Field name="Justification">
+                  <textarea name="justification" rows={3} required />
                 </Field>
               </ActionForm>
-              {ask && (
-                <div className="cs-answer">
-                  <p>{ask.answer}</p>
-                  <small>{ask.citations.join(" · ")}</small>
-                </div>
-              )}
-            </>
-          ) : (
-            <Empty>
-              Validated evidence is needed before asking a question.
-            </Empty>
-          )}
-        </Panel>
-      )}
+            ) : (
+              <Empty>The claim is awaiting an automated recommendation.</Empty>
+            )}
+          </Panel>
+        )}
+        {tab === "Assistant" && (
+          <Panel title="Claim investigation assistant">
+            {c.version ? (
+              <>
+                <ActionForm
+                  label="Ask assistant"
+                  success={false}
+                  run={async (f) =>
+                    setAsk(
+                      await api(root + "/chat", "POST", {
+                        question: f.get("question"),
+                      }),
+                    )
+                  }
+                >
+                  <Field name="Question about this claim">
+                    <textarea
+                      required
+                      name="question"
+                      rows={2}
+                      placeholder="Which policy clauses apply?"
+                    />
+                  </Field>
+                </ActionForm>
+                {ask && (
+                  <div className="cs-answer">
+                    <p>{ask.answer}</p>
+                    <small>{ask.citations.join(" · ")}</small>
+                  </div>
+                )}
+              </>
+            ) : (
+              <Empty>
+                Validated evidence is needed before asking a question.
+              </Empty>
+            )}
+          </Panel>
+        )}
+      </div>
     </div>
   );
 }
