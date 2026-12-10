@@ -588,3 +588,7 @@ Addendum (Step 43): the sign-in page now fits one screen on desktop without scro
 ## Step 44: The sign-in page's look across the whole site (Developer B)
 
 The depth and texture of the sign-in page now run through every page (CSS only, `portal.css`). Shared tokens `--cs-shadow` / `--cs-shadow-hover` give all white cards (portal panels and stat tiles, staff panels, shadcn cards on the claim pages) the same layered soft shadow; stat tiles lift slightly on hover. Navy surfaces carry the faint dot grid and the soft blue glow: the dashboard hero and the staff banner use clipped pseudo-elements with the slow drifting glow; the sidebar gets the same pattern as background layers, because its rail tooltips must stay visible outside its edge. Portal and staff pages sit on the sign-in page's soft radial backdrop, and the top bar is translucent with a blur. Dark mode has its own darker shadows and backdrop; the glow stops with reduced motion. Checked dashboard and review queue in light and dark and the collapsed rail tooltip; no page errors.
+
+## Step 45: Commit the Next.js agent notes (Developer B)
+
+`frontend/AGENTS.md` is written by `next dev` (Next 16) and was left untracked, so every run showed a dirty tree. It is committed unchanged: it tells coding agents that this Next.js version differs from older ones and to read the bundled docs in `node_modules/next/dist/docs/` first. No code changes.
