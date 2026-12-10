@@ -27,7 +27,6 @@ import {
   LogOut,
   Menu,
   PanelLeftClose,
-  PanelLeftOpen,
   RefreshCw,
   UsersRound,
   Wallet,
@@ -689,9 +688,9 @@ export function Workspace({
             aria-controls="workspace-sidebar"
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            data-tip={collapsed ? "Expand sidebar" : undefined}
           >
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            <PanelLeftClose size={18} className="cs-toggle-icon" />
           </button>
         </div>
         <button
@@ -712,7 +711,7 @@ export function Workspace({
               className={name === active ? "selected" : ""}
               aria-current={name === active ? "page" : undefined}
               onClick={() => go(name)}
-              title={collapsed ? name : undefined}
+              data-tip={name}
             >
               <Icon size={18} />
               <span className="cs-nav-label">{name}</span>
@@ -761,7 +760,7 @@ export function Workspace({
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+              <PanelLeftClose size={16} className="cs-toggle-icon" />
             </button>
             {roles[role]}
             <ChevronRight size={13} />
