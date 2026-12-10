@@ -39,7 +39,7 @@ img + em, p > em:only-child { display: block; text-align: center; font-size: 8.5
 """
 
 
-PLACEHOLDER = "given in the submitted copy"
+PLACEHOLDER = "omitted from the public fork"
 
 
 def with_emails(text: str, emails: dict[str, str]) -> str:

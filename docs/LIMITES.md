@@ -1,5 +1,8 @@
 # Mesures, coût, latence, limites et risques
 
+Le triage de couverture du 10 décembre obtient 4/4 sur les routes et décisions publiques, avec 42/42 citations résolues. Les mentions de 3/4 ci-dessous concernent le règlement avec contrôles de paiement. Les quatre niveaux de risque concordent aussi. Le dernier test fraude hors ligne, sur douze cas tenus à l’écart, donne un F1 de 0,8571, deux abstentions et un faux négatif ([mesures](evaluation/submission-fraud-offline.json)). Comparaison et mesures : [résultats](../results/README.md).
+
+
 Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/` et `results/`. Aucune n'est estimée.
 
 ## Ce qui a été mesuré

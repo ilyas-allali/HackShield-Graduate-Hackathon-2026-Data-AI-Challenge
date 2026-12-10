@@ -1,0 +1,192 @@
+[
+  {
+    "claim_id": "CLM-SYN-001",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [],
+    "confidence": 1.0,
+    "evidence_completeness": 1.0,
+    "needs_human_review": false,
+    "financials": {
+      "repair_amount_eur": 1850.0,
+      "deductible_eur": 300.0,
+      "eligible_amount_eur": 1550.0
+    },
+    "citations": [
+      "ev-processing-intake",
+      "ev-policy-schedule-f8d5090e83a1a7328156",
+      "ev-form-2d13370ac49546e6970c3dd2ae5e793c-policy-id",
+      "ev-form-2d13370ac49546e6970c3dd2ae5e793c-incident-date",
+      "ev-form-2d13370ac49546e6970c3dd2ae5e793c-incident-type",
+      "ev-form-2d13370ac49546e6970c3dd2ae5e793c-incident-description",
+      "ev-contract-432d3031",
+      "ev-image-84afa3a9737d43299fbb73220cd3299c-image-quality",
+      "ev-image-84afa3a9737d43299fbb73220cd3299c-image-hash",
+      "ev-pdf-24fd6ad1c00c42ba9a0609638fe74216-repair-amount-eur",
+      "ev-form-2d13370ac49546e6970c3dd2ae5e793c-estimated-amount-eur",
+      "ev-contract-432d3033",
+      "ev-contract-432d3035"
+    ],
+    "applicable_clauses": [
+      "C-01",
+      "C-03",
+      "C-05"
+    ],
+    "explanation": "Collision meets the reviewed terms and supporting evidence requirements. Coverage recommendation only; payment has not been authorized.",
+    "missing_documents": [],
+    "recommended_actions": [],
+    "counterfactuals": []
+  },
+  {
+    "claim_id": "CLM-SYN-002",
+    "decision": "undetermined",
+    "route": "human_review",
+    "fraud_score": null,
+    "fraud_signals": [],
+    "confidence": 0.4018,
+    "evidence_completeness": 0.7143,
+    "needs_human_review": true,
+    "financials": {
+      "repair_amount_eur": null,
+      "deductible_eur": null,
+      "eligible_amount_eur": null
+    },
+    "citations": [
+      "ev-processing-intake",
+      "ev-policy-schedule-f8d5090e83a1a7328156",
+      "ev-form-702272727951446dbf6e8d707a5795b9-policy-id",
+      "ev-form-702272727951446dbf6e8d707a5795b9-incident-date",
+      "ev-form-702272727951446dbf6e8d707a5795b9-incident-type",
+      "ev-form-702272727951446dbf6e8d707a5795b9-incident-description",
+      "ev-contract-432d3031",
+      "ev-contract-432d3033"
+    ],
+    "applicable_clauses": [
+      "C-01",
+      "C-03"
+    ],
+    "explanation": "The available evidence requires human review. Supporting observations are missing. Coverage recommendation only; payment has not been authorized.",
+    "missing_documents": [
+      "repair_amount_eur",
+      "vehicle_damage"
+    ],
+    "recommended_actions": [
+      "Request an itemized repair estimate.",
+      "Request a damage inspection or supporting photographs.",
+      "Complete the outstanding investigation checks."
+    ],
+    "counterfactuals": [
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Request an itemized repair estimate."
+      },
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Request a damage inspection or supporting photographs."
+      },
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Complete the outstanding investigation checks."
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-SYN-003",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 1.0,
+    "fraud_signals": [
+      "sig-399f1acca37c89f7f91b",
+      "sig-1ec4c2c9991bbe6bb3f9",
+      "sig-e8c1fea8b0d57479233b"
+    ],
+    "confidence": 0.4219,
+    "evidence_completeness": 1.0,
+    "needs_human_review": true,
+    "financials": {
+      "repair_amount_eur": null,
+      "deductible_eur": null,
+      "eligible_amount_eur": null
+    },
+    "citations": [
+      "ev-processing-intake",
+      "ev-policy-schedule-f8d5090e83a1a7328156",
+      "ev-form-c02a6dc6af6e499ea5e4e4fb140c9be7-policy-id",
+      "ev-form-c02a6dc6af6e499ea5e4e4fb140c9be7-incident-date",
+      "ev-form-c02a6dc6af6e499ea5e4e4fb140c9be7-incident-type",
+      "ev-form-c02a6dc6af6e499ea5e4e4fb140c9be7-incident-description",
+      "ev-contract-432d3031",
+      "ev-image-7a318def4c0f4383ade26a7b0150241e-image-quality",
+      "ev-image-7a318def4c0f4383ade26a7b0150241e-image-hash",
+      "ev-pdf-dafc98e6a17744cbaac24b55db9e2f29-repair-amount-eur",
+      "ev-form-c02a6dc6af6e499ea5e4e4fb140c9be7-estimated-amount-eur",
+      "ev-contract-432d3034",
+      "ev-pdf-dafc98e6a17744cbaac24b55db9e2f29-estimate-date"
+    ],
+    "applicable_clauses": [
+      "C-01",
+      "C-04"
+    ],
+    "explanation": "Cited indicators require investigation before settlement. Conflicting repair amounts. Coverage recommendation only; payment has not been authorized.",
+    "missing_documents": [],
+    "recommended_actions": [
+      "Request an itemized reconciliation of the two amounts.",
+      "Verify the origin of the photo and ask the claimant to explain its earlier use.",
+      "Check whether this repair record belongs to the current loss.",
+      "Reconcile the conflicting observations with independent records."
+    ],
+    "counterfactuals": [
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Request an itemized reconciliation of the two amounts."
+      },
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Verify the origin of the photo and ask the claimant to explain its earlier use."
+      },
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Check whether this repair record belongs to the current loss."
+      },
+      {
+        "effect": "Reassess the affected finding once independently verified.",
+        "verification": "Reconcile the conflicting observations with independent records."
+      }
+    ]
+  },
+  {
+    "claim_id": "CLM-SYN-004",
+    "decision": "not_covered",
+    "route": "automatic",
+    "fraud_score": 0.15,
+    "fraud_signals": [
+      "sig-8a08f4929b9a9ff1fe64"
+    ],
+    "confidence": 1.0,
+    "evidence_completeness": 1.0,
+    "needs_human_review": false,
+    "financials": {
+      "repair_amount_eur": null,
+      "deductible_eur": null,
+      "eligible_amount_eur": null
+    },
+    "citations": [
+      "ev-processing-intake",
+      "ev-policy-schedule-f8d5090e83a1a7328156",
+      "ev-form-97d32f1bf4684932aa9035ba8ce9cbfa-policy-id",
+      "ev-form-97d32f1bf4684932aa9035ba8ce9cbfa-incident-date",
+      "ev-form-97d32f1bf4684932aa9035ba8ce9cbfa-incident-type",
+      "ev-form-97d32f1bf4684932aa9035ba8ce9cbfa-incident-description",
+      "ev-contract-432d3032",
+      "ev-pdf-3d7d997ce7854be5a9957847fce81c25-estimate-date"
+    ],
+    "applicable_clauses": [
+      "C-02"
+    ],
+    "explanation": "Mechanical failure without an insured collision. Coverage recommendation only; payment has not been authorized.",
+    "missing_documents": [],
+    "recommended_actions": [],
+    "counterfactuals": []
+  }
+]

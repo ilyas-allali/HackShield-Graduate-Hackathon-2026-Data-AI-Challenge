@@ -1,13 +1,13 @@
 # ClaimShield AI: explainable and traceable motor claim decisions
 
-**HackShield Graduate Hackathon E2, Data & AI track. Final report, 9 December 2026.**
+**HackShield Graduate Hackathon E2, Data & AI track. Final report, 10 December 2026.**
 
 ## 1. Team
 
 | Team name | Member | Email |
 | --- | --- | --- |
-| **Ed and Eddy** | Mohammed El Baddi | given in the submitted copy |
-| | Ilyas Allali | given in the submitted copy |
+| **Ed and Eddy** | Mohammed El Baddi | omitted from the public fork |
+| | Ilyas Allali | omitted from the public fork |
 
 Repository: fork `ilyas-allali/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`, branch `BRANCH_Ed_and_eddy`.
 
@@ -19,10 +19,10 @@ ClaimShield takes a motor insurance claim (claim form, damage photos, repair est
 - **Fraud indicators are reasons for review, never verdicts.** The fraud score is the sum of named, cited indicators, each with a recommended action. A high score routes the claim to fraud review. The system never refuses a claim for fraud by itself.
 - **Uncertainty goes to a human.** A missing document, a failed extraction, an unresolved policy or contradictory sources lead to review or a request for documents. They never lead to an invented conclusion.
 
-The prototype has three web portals. The customer files a claim and follows it. The investigator sees the evidence, the graph and the decision, and asks questions in a cited chat. The administrator manages accounts and analytics.
+The prototype has three web portals. The customer files a claim and follows it. The investigator sees the evidence, the graph and the decision, and asks questions in a cited chat. The administrator manages accounts and analytics. The judge demo opens in French and offers English on every portal. Customers can read their letter on screen or download it in the selected language. For administrator access, use the credentials printed locally by `make setup`.
 
-![Customer portal](img/customer-portal.jpg)
-*Customer portal in the judge demo (synthetic data).*
+![Customer portal](img/customer-portal-french.jpg)
+*French customer dashboard on 10 December (synthetic demo account).*
 
 ## 3. Architecture and workflow
 
@@ -115,6 +115,14 @@ Protocol details:
 
 ### 8.1 Decision accuracy and human-review rate (public cases)
 
+**Official coverage-triage run, 10 December.** All four coverage decisions and routes matched. CLM-SYN-001 was covered automatically at EUR 1,550. CLM-SYN-002 required human review, CLM-SYN-003 required fraud review, and CLM-SYN-004 was excluded. All four risk bands matched, including unassessed risk on case 002. All 42 citations resolved and the required clauses were checked against cited contract text. Ten extraction jobs succeeded, with zero model calls and mean processing time of 1,674.8 ms. Run `make evaluate` to reproduce the isolated recommendation-only workflow. These recommendations do not authorize payment. This local timing was measured while the regression suite was running.
+
+**Final offline fraud regression.** On the twelve held-out fraud scenarios, the final run recorded 3 true positives, 6 true negatives, 1 false negative, 0 false positives and 2 abstentions (F1 0.8571 on assessed cases). A fingerprint search with no match, or a narrative-only graph link, cannot establish low risk. See `docs/evaluation/submission-fraud-offline.json`.
+
+**Separate held-out evidence.** A previously recorded benchmark on thirty synthetic cases scored 26/30 on the coverage decision alone and 15/30 on decision plus route. It was not rerun for this triage release. Four public cases do not establish general accuracy.
+
+**Separate settlement workflow.** The following table records the payment controls used by the standard deployment.
+
 | Case | Decision · route | Fraud score | Eligible amount | Clauses cited | Expected |
 | --- | --- | --- | --- | --- | --- |
 | CLM-SYN-001 | covered · human review (held: illustration only, above the EUR 1,000 automatic limit) | 0.00 | EUR 1,550 (1,850 − 300) | C-01, C-03, C-05 | coverage and amount match; route differs (expected automatic) |
@@ -123,7 +131,7 @@ Protocol details:
 | CLM-SYN-004 | not covered · automatic (mechanical failure without collision) | 0.15 | none | C-02 | matches |
 
 - **Decision and route accuracy: 3/4** offline, after the security fix of 10 December (before it: 4/4 offline and with Gemini; the Gemini run was not repeated). Every required clause was cited, and the coverage decision and amount are correct on all four.
-- **Why CLM-SYN-001 is no longer paid automatically.** Its evidence is the public sample SVG illustration and a typed `.txt` estimate. A security review showed that any customer could reuse exactly these files to obtain repeated automatic payouts (EUR 1,550, 8,700 and 11,500). Automatic settlement now requires a real photograph, a paged estimate and an amount at or below `AUTO_SETTLEMENT_LIMIT_EUR` (default EUR 1,000); otherwise the claim stays covered, with its amount, and waits for a reviewer. We chose this over matching the expected label (`docs/SECURITY-REVIEW.md`, C1).
+- **Why CLM-SYN-001 is no longer paid automatically.** Its evidence is the public sample SVG illustration and a typed `.txt` estimate. A security review showed that any customer could reuse exactly these files to obtain repeated automatic payouts (EUR 1,550, 8,700 and 11,500). Automatic settlement now requires a real photograph, a paged estimate and an amount at or below `AUTO_SETTLEMENT_LIMIT_EUR` (default EUR 1,000); otherwise the claim stays covered, with its amount, and waits for a reviewer. The standard installation and the published offline run use EUR 1,000. The judge demo defaults to EUR 2,000. Raising the ceiling alone leaves the illustration and plain-text holds in place. A separate replay with a photo and a supported itemized PDF yielded automatic coverage at EUR 1,820. We chose this over matching the expected label (`docs/SECURITY-REVIEW.md`, C1).
 - **Citations resolved in the EvidenceStore: 100 %** (42/42). The chat's citations resolved 26/26.
 - **Human or fraud review rate: 75 %** (3 of 4).
 - **Extraction agent failures: 0 %** on these cases.
@@ -160,7 +168,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 | --- | --- |
 | Audio, 10 FLEURS French clips | 9/10 transcribed. Mean WER 3.7 %, CER 2.2 %. Language correct 9/9. 4–9 s per clip. |
 | Audio, 20 DVOICE Darija clips | 20/20 transcribed. Language `ary` 19/20 (the other `ar`). Mean WER 99.6 %, CER 60.7 %; with unified Arabic spelling WER 89.5 %, CER 57.1 %. 9 s per clip. |
-| OCR, scanned estimate in the customer portal | Read EUR 1,850 and the estimate date. Claim covered at EUR 1,550 in 14–17 s end to end (measured before 10 December, when it settled automatically; above the EUR 1,000 limit it now waits for a reviewer). |
+| OCR, scanned estimate in the customer portal | Read EUR 1,850 and the estimate date. Claim covered at EUR 1,550 in 14–17 s end to end (measured before 10 December, when it settled automatically; the standard EUR 1,000 ceiling would hold this amount; the current judge demo ceiling is EUR 2,000). |
 | Real collision photo (team-supplied, not committed) | 6 damages reported, each checked by eye on the photo (parts and side correct). 17.8–18.5 s. |
 | Clause retrieval with Gemini embeddings | 5/5 queries ranked the right clause first. 450 ms mean. |
 | Degraded scenarios | 9/9 completed without blocking. Identical results on two runs. |
@@ -220,7 +228,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 **Limitations**
 
-- The four public cases are also the demo cases, so 3/4 (4/4 before the security fix) is a regression result, not an accuracy estimate.
+- The four public cases are also the demo cases, so the 4/4 coverage-triage result and 3/4 settlement result are regression measurements, not an accuracy estimate.
 - The fraud scenarios are synthetic and short. Precision and recall on real claims are unknown.
 - Darija transcription is measured but weak (CER 61 %). Standard Arabic speech, real spoken claim declarations and OCR beyond two scans are not measured. Old wear (rust, peeling paint) is reported as damage.
 - Damage is localised with boxes and not masks. Confidences are fixed per rule or reported by the model, and they are not calibrated.
@@ -252,6 +260,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 ## Appendix: reproducing the results
 
 ```sh
+make evaluate                   # fresh offline coverage-triage benchmark
 make setup                      # judge demo on http://127.0.0.1:3001 (Gemini settings from .env if present)
 ```
 

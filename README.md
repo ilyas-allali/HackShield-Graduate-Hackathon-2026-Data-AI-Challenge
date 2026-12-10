@@ -10,14 +10,20 @@ Prérequis : Docker Compose, Make et Python 3.
 make setup
 ```
 
-Ouvrir **http://127.0.0.1:3001**, choisir **Customer**, **Investigator** ou **Administrator**, puis **Sign in** (le mot de passe de démo est prérempli). Pour activer la détection des dommages, l'OCR des scans et l'audio, copier `.env.example` en `.env`, y renseigner `GEMINI_API_KEY` et `GEMINI_MODEL`, puis relancer `make setup` (seuls les réglages Gemini de `.env` sont repris ; les mots de passe de la démo restent ceux de `.env.judges`) ; sans clé, ces pièces produisent une revue humaine au lieu d'une décision. Détails : [docs/PORTALS.md](docs/PORTALS.md).
+Ouvrir **http://127.0.0.1:3001**. L’interface s’ouvre en français. Pour tester le parcours client ou enquêteur, choisir **Assuré** ou **Gestionnaire**, puis **Se connecter**. Ces deux comptes de démonstration sont préremplis. Pour le portail d’administration, choisir **Mon propre compte**, saisir `demo-admin` et le mot de passe affiché dans le terminal par `make setup`. Le sélecteur de langue permet de passer à l’anglais à tout moment.
+
+Pour activer la détection des dommages, l'OCR des scans et l'audio, copier `.env.example` en `.env`, y renseigner `GEMINI_API_KEY` et `GEMINI_MODEL`, puis relancer `make setup` (seuls les réglages Gemini de `.env` sont repris ; les mots de passe de la démo restent ceux de `.env.judges`) ; sans clé, ces pièces produisent une revue humaine au lieu d'une décision. Détails : [docs/PORTALS.md](docs/PORTALS.md).
+
+## Reproduire les résultats du jury
+
+Exécuter `make evaluate` dans ce dépôt avec Docker Compose, Make et Python 3. Cette commande utilise une base temporaire dédiée et les quatre dossiers officiels. Elle affiche les décisions, les routes, la validité des citations et les latences, puis ferme sa pile. Le premier dossier est couvert automatiquement à hauteur de 1 550 € en triage. Le portail de règlement exige des justificatifs supplémentaires avant tout paiement.
 
 ## Ce qu'il faut regarder
 
 | Sujet | Où |
 | --- | --- |
 | **Rapport final (PDF, anglais)** | [docs/report/ClaimShield-report.pdf](docs/report/ClaimShield-report.pdf) |
-| Exemple de décision et 4 cas publics (3/4 conformes ; CLM-SYN-001 mis en revue volontairement, voir [LIMITES](docs/LIMITES.md)) | [results/](results/) |
+| Résultats des 4 cas publics : 4/4 en triage de couverture ; 3/4 en mode règlement | [results/](results/) |
 | Protocole, mesures (VehiDE, audio, fraude), coût, latence, limites, risques, questions de soutenance | [docs/LIMITES.md](docs/LIMITES.md) |
 | Scénarios dégradés et répétition avec Gemini | [docs/evaluation/end-to-end.md](docs/evaluation/end-to-end.md) |
 | Présentation de soutenance (9 diapositives, notes de l'orateur) | [docs/presentation/ClaimShield-soutenance.pptx](docs/presentation/ClaimShield-soutenance.pptx) |

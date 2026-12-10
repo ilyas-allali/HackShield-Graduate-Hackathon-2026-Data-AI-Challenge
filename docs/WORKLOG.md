@@ -681,3 +681,12 @@ Checked: one new pipeline test and one new intake test (231 backend tests), one 
 - Verified the production Docker build and all 87 frontend tests, TypeScript and ESLint. Browser checks covered all three roles, every role’s sidebar views, the staff analytics and review queue, switching a customer letter between languages, and the missing-page screen.
 - Ran the backend regression suite without a dedicated test database. It reported 191 passes and 47 skips.
 - Included three fictional repair-estimate PDFs in `output/pdf/` for manual claim intake tests.
+
+## Submission check and public triage evaluation — 10 December 2026
+
+- Verified the fork parent and team branch. Corrected French sign-in instructions and the administrator login flow. Refreshed the PDF and presentation with the current customer dashboard.
+- Added a dedicated recommendation-only Compose project. Its API omits the customer portal, its worker records the assessment purpose in each validated packet, and its arbiter applies coverage, evidence, consistency and risk checks. Existing packets default to settlement. Payment holds still apply in the standard and judge portals.
+- Ran all four organizer cases through the isolated API, verified citations against each case’s EvidenceStore, and exported the actual decisions. The recorded run scored 4/4, 42/42 citations resolved, ten successful extractions, zero Gemini calls. Retained the separate 3/4 settlement results.
+- Rehearsed the browser walkthrough and timed the French speaker notes. Verified that the PDF opens and the nine-slide package contains its speaker notes. Completed the organizer checklist with links.
+
+- Corrected the distinction between an unmatched history lookup and a substantive comparison. A narrative-similarity link alone remains graph-only. Public case 002 now has unassessed risk. All four public risk bands matched. Verified required clauses using the original contract text and cited policy evidence. The separate offline held-out fraud benchmark recorded F1 0.8571 with two abstentions.
