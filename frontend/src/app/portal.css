@@ -166,6 +166,113 @@
 .cs-sidebar .cs-brand {
   padding: 0 9px;
 }
+/* Sidebar header: brand plus the collapse button, as in chat apps. */
+.cs-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.cs-sidebar-head .cs-brand {
+  min-width: 0;
+  gap: 8px;
+  font-size: 20px;
+  padding: 0 0 0 6px;
+}
+.cs-sidebar-head .cs-brand img {
+  width: 34px;
+  height: 34px;
+}
+@media (max-width: 950px) and (min-width: 701px) {
+  .cs-sidebar-head .cs-brand {
+    font-size: 17px;
+    gap: 6px;
+    padding: 0;
+  }
+  .cs-sidebar-head .cs-brand img {
+    width: 30px;
+    height: 30px;
+  }
+}
+.cs-collapse,
+.cs-crumb-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 8px;
+  transition: background 0.15s, color 0.15s;
+}
+.cs-collapse {
+  width: 30px;
+  height: 30px;
+  color: #c7d2ff;
+}
+.cs-collapse:hover {
+  background: #282878;
+  color: white;
+}
+.cs-crumb-toggle {
+  width: 28px;
+  height: 28px;
+  margin-left: -6px;
+  color: var(--cs-sub);
+}
+.cs-crumb-toggle:hover {
+  background: var(--cs-tint);
+  color: var(--cs-blue);
+}
+.cs-app {
+  transition: grid-template-columns 0.2s ease;
+}
+.cs-sidebar .cs-nav-label,
+.cs-sidebar .cs-brand-name,
+.cs-worklabel,
+.cs-profile-name {
+  white-space: nowrap;
+}
+/* Collapsed: a rail of icons. Labels stay in the accessibility tree and show as tooltips. */
+@media (min-width: 701px) {
+  .cs-app.cs-collapsed {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .cs-collapsed .cs-sidebar {
+    padding: 30px 12px 19px;
+    overflow: hidden;
+  }
+  .cs-collapsed .cs-sidebar-head {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cs-collapsed .cs-sidebar .cs-brand {
+    padding: 0;
+  }
+  .cs-collapsed .cs-brand-name,
+  .cs-collapsed .cs-nav-label,
+  .cs-collapsed .cs-profile-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cs-collapsed .cs-worklabel {
+    display: none;
+  }
+  .cs-collapsed .cs-sidebar nav {
+    margin-top: 28px;
+  }
+  .cs-collapsed .cs-sidebar nav button {
+    justify-content: center;
+    padding: 12px;
+  }
+  .cs-collapsed .cs-profile {
+    flex-direction: column;
+    padding: 16px 0 0;
+  }
+  .cs-collapsed .cs-profile button {
+    margin: 0;
+  }
+}
 .cs-worklabel {
   margin: 48px 8px 23px;
   padding-bottom: 18px;
@@ -861,6 +968,10 @@
   .cs-mobile {
     display: inline-flex;
   }
+  .cs-collapse,
+  .cs-crumb-toggle {
+    display: none;
+  }
   .cs-close {
     position: absolute;
     right: 12px;
@@ -928,7 +1039,8 @@
   .cs-login-form > div {
     animation: none;
   }
-  .cs-sidebar {
+  .cs-sidebar,
+  .cs-app {
     transition: none;
   }
 }

@@ -27,6 +27,7 @@ import {
   LogOut,
   Menu,
   PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   UsersRound,
   Wallet,
@@ -53,6 +54,8 @@ import {
   type User,
 } from "./shared";
 import { SelectField } from "@/components/ui/select-field";
+
+const SIDEBAR_KEY = "cs-sidebar-collapsed";
 
 const nav: Record<Role, [string, LucideIcon][]> = {
   admin: [
@@ -585,7 +588,18 @@ export function Workspace({
   const [d, set] = useState<Dashboard | null>(null),
     [loading, load] = useState(true),
     [error, fail] = useState(""),
-    [drawer, setDrawer] = useState(false);
+    [drawer, setDrawer] = useState(false),
+    // A per-browser preference. The server only renders the loading screen, which has no
+    // sidebar, so reading it on the first client render cannot cause a hydration mismatch.
+    [collapsed, setCollapsed] = useState(
+      () =>
+        typeof window !== "undefined" &&
+        localStorage.getItem(SIDEBAR_KEY) === "1",
+    );
+  function toggleSidebar() {
+    localStorage.setItem(SIDEBAR_KEY, collapsed ? "0" : "1");
+    setCollapsed(!collapsed);
+  }
   function refresh() {
     return api<Dashboard>("/dashboard")
       .then(
@@ -645,7 +659,7 @@ export function Workspace({
         ? view
         : "Overview";
   return (
-    <div className="cs-app">
+    <div className={"cs-app" + (collapsed ? " cs-collapsed" : "")}>
       <a
         className="cs-skip"
         href="#workspace-main"
@@ -663,8 +677,23 @@ export function Workspace({
           onClick={() => setDrawer(false)}
         />
       )}
-      <aside className={"cs-sidebar " + (drawer ? "cs-open" : "")}>
-        <Brand />
+      <aside
+        id="workspace-sidebar"
+        className={"cs-sidebar " + (drawer ? "cs-open" : "")}
+      >
+        <div className="cs-sidebar-head">
+          <Brand />
+          <button
+            className="cs-collapse"
+            onClick={toggleSidebar}
+            aria-controls="workspace-sidebar"
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+        </div>
         <button
           className="cs-close"
           onClick={() => setDrawer(false)}
@@ -683,9 +712,10 @@ export function Workspace({
               className={name === active ? "selected" : ""}
               aria-current={name === active ? "page" : undefined}
               onClick={() => go(name)}
+              title={collapsed ? name : undefined}
             >
               <Icon size={18} />
-              {name}
+              <span className="cs-nav-label">{name}</span>
             </button>
           ))}
         </nav>
@@ -693,7 +723,7 @@ export function Workspace({
           <span className="cs-avatar">
             {d.user.username.slice(0, 2).toUpperCase()}
           </span>
-          <span>
+          <span className="cs-profile-name">
             <b>{d.user.username}</b>
             <small>{role === "admin" ? "Administrator" : role}</small>
           </span>
@@ -723,7 +753,16 @@ export function Workspace({
             <Menu />
           </button>
           <span>
-            <PanelLeftClose size={16} />
+            <button
+              className="cs-crumb-toggle"
+              onClick={toggleSidebar}
+              aria-controls="workspace-sidebar"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            </button>
             {roles[role]}
             <ChevronRight size={13} />
             <b>{active}</b>

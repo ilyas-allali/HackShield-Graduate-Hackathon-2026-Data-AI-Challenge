@@ -97,7 +97,7 @@ export function Brand() {
   return (
     <span className="cs-brand">
       <Image src="/portal/axa.svg" alt="AXA" width={40} height={40} unoptimized />
-      ClaimShield
+      <span className="cs-brand-name">ClaimShield</span>
     </span>
   );
 }
