@@ -1445,3 +1445,176 @@
     transition: none;
   }
 }
+
+/* ---- Theme toggle placement ---- */
+.cs-top .ui-theme-toggle {
+  margin-left: 6px;
+}
+.cs-login-form {
+  position: relative;
+}
+.cs-login-theme {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+}
+.staff-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ---- Dark theme ----
+   The same layout with darker surfaces. Text blues get lighter so they stay
+   readable; filled buttons keep a deeper blue so white labels keep contrast. */
+.dark {
+  --cs-ink: #e6eaf5;
+  --cs-sub: #9aa7c0;
+  --cs-blue: #a5b1ff;
+  --cs-tint: #232d5c;
+  --cs-line: #263152;
+  --cs-bg: #0b1020;
+  --cs-surface: #131a2e;
+  --cs-surface-2: #1a2238;
+  --cs-fill: #3b4fd8;
+  --cs-fill-hover: #5064ec;
+}
+.dark .cs-app,
+.dark .cs-login,
+.dark .cs-loading,
+.dark .staff-shell {
+  background: var(--cs-bg);
+}
+.dark .cs-app :focus-visible,
+.dark .cs-login :focus-visible,
+.dark .staff-shell :focus-visible,
+.dark .cs-upload:focus-within {
+  outline-color: #8c9bff;
+}
+.dark .cs-top,
+.dark .cs-panel,
+.dark .cs-stat,
+.dark .cs-refresh,
+.dark .cs-search,
+.dark .cs-upload-icon,
+.dark .cs-skip:focus,
+.dark .staff-body [data-slot="card"],
+.dark .cs-form input:not([type="checkbox"]):not([type="file"]),
+.dark .cs-form textarea,
+.dark .cs-form select {
+  background: var(--cs-surface);
+}
+.dark .cs-search,
+.dark .staff-search input,
+.dark .cs-form input:not([type="checkbox"]):not([type="file"]),
+.dark .cs-form textarea,
+.dark .cs-form select {
+  border-color: #33405f;
+}
+.dark .staff-search input {
+  background: var(--cs-surface);
+  color: var(--cs-ink);
+}
+.dark .cs-app th,
+.dark .cs-empty,
+.dark .cs-answer,
+.dark .cs-upload,
+.dark .staff-clear,
+.dark .staff-body th {
+  background: var(--cs-surface-2);
+}
+.dark .cs-upload {
+  border-color: #46537a;
+}
+.dark .cs-upload:hover {
+  background: #1e2846;
+}
+.dark .cs-refresh:hover:not(:disabled) {
+  background: #1a2240;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
+}
+.dark .cs-refresh:disabled {
+  border-color: #3a4785;
+}
+.dark .cs-primary,
+.dark .cs-login .cs-primary,
+.dark .cs-upload-cta,
+.dark .staff-search button {
+  background: var(--cs-fill);
+  color: white;
+}
+.dark .cs-primary:hover {
+  background: var(--cs-fill-hover);
+}
+.dark .cs-hero button {
+  background: #e6ebff;
+  color: #00008f;
+}
+.dark .cs-sidebar,
+.dark .staff-banner {
+  background: #080c22;
+}
+.dark .cs-sidebar nav button:hover,
+.dark .cs-profile button:hover,
+.dark .cs-collapse:hover,
+.dark .cs-collapsed .cs-collapse {
+  background: #1c2350;
+}
+.dark .cs-sidebar nav .selected:hover {
+  background: #2c3870;
+}
+.dark .cs-avatar,
+.dark .cs-count,
+.dark .staff-title span {
+  background: #2a3566;
+  color: #dfe5ff;
+}
+.dark .cs-person {
+  border-top-color: var(--cs-line);
+}
+.dark .cs-bars i {
+  background: #6f80ff;
+}
+.dark .cs-sidebar [data-tip]::after {
+  background: #e6eaf5;
+  color: #10152a;
+}
+.dark .cs-error {
+  background: #3a1a16;
+  color: #ffb4a8 !important;
+}
+/* Badges: muted fills with light text keep the light theme's meaning. */
+.dark .cs-status {
+  background: #222b40;
+  color: #b8c4d6;
+}
+.dark .blue,
+.dark .staff-priority {
+  background: #1b2d45;
+  color: #9cc3e8;
+}
+.dark .amber,
+.dark .s-investigation,
+.dark .staff-priority.high {
+  background: #3a2c12;
+  color: #f0c47a;
+}
+.dark .green,
+.dark .s-completed {
+  background: #17331f;
+  color: #8fd6a4;
+}
+.dark .purple {
+  background: #2a2342;
+  color: #c3b0ec;
+}
+.dark .s-not_covered {
+  background: #3a1d1b;
+  color: #f0a59c;
+}
+.dark .staff-nav a:hover {
+  color: #7fd6a8;
+}
+.dark .staff-clear svg {
+  color: #7fd6a8;
+}

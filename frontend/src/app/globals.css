@@ -659,3 +659,135 @@ input[type="file"]::file-selector-button:hover {
     animation: none;
   }
 }
+
+/* ---- Theme toggle (sun/moon) ---- */
+.ui-theme-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: var(--ui-surface, white);
+  color: var(--ui-ink);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.12s;
+}
+.ui-theme-toggle:hover {
+  border-color: var(--ui-blue);
+  color: var(--ui-blue);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--ui-blue) 18%, transparent);
+}
+.ui-theme-toggle:active {
+  transform: scale(0.92);
+}
+.ui-theme-toggle:focus-visible {
+  outline: 3px solid var(--ui-blue);
+  outline-offset: 2px;
+}
+.ui-theme-toggle svg {
+  grid-area: 1 / 1;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s;
+}
+.ui-theme-moon {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+.dark .ui-theme-sun {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+.dark .ui-theme-moon {
+  opacity: 1;
+  transform: none;
+}
+/* On the navy staff banner the toggle stays light-on-dark in both themes. */
+.ui-theme-toggle.ui-theme-on-dark {
+  background: #ffffff14;
+  border-color: #ffffff33;
+  color: #f2f5ff;
+}
+.ui-theme-toggle.ui-theme-on-dark:hover {
+  background: #ffffff26;
+  border-color: #c7d2ff;
+  color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-theme-toggle svg {
+    transition: none;
+  }
+}
+
+/* ---- Dark theme for the shared controls ---- */
+.dark {
+  color-scheme: dark;
+  --ui-ink: #e6eaf5;
+  --ui-sub: #9aa7c0;
+  --ui-blue: #a5b1ff;
+  --ui-tint: #232d5c;
+  --ui-line: #33405f;
+  --ui-surface: #161d33;
+  --ui-fill: #3b4fd8;
+}
+.dark .ui-select,
+.dark .ui-pop,
+.dark input[type="checkbox"],
+.dark input[type="radio"],
+.dark .ui-toast {
+  background: var(--ui-surface);
+}
+.dark .ui-select:disabled,
+.dark .ui-select[data-disabled] {
+  background: #111729;
+}
+.dark .ui-pop {
+  border-color: var(--ui-line);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
+}
+.dark .ui-cal-selected,
+.dark .ui-cal-selected:hover:not(:disabled),
+.dark input[type="checkbox"]:checked,
+.dark input[type="radio"]:checked {
+  background: var(--ui-fill);
+  border-color: var(--ui-fill);
+  color: white;
+}
+.dark input[type="checkbox"],
+.dark input[type="radio"] {
+  border-color: #5a6787;
+}
+.dark input[type="file"]::file-selector-button {
+  background: var(--ui-surface);
+  border-color: var(--ui-line);
+}
+.dark .ui-toast {
+  --tone: #4cc58a;
+  --tone-soft: #143526;
+  border-color: var(--ui-line);
+  color: var(--ui-ink);
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 45%),
+    0 2px 6px rgb(0 0 0 / 30%);
+}
+.dark .ui-toast[data-type="error"] {
+  --tone: #ff7b6e;
+  --tone-soft: #3d1a17;
+}
+.dark .ui-toast-desc,
+.dark .ui-toast-close {
+  color: var(--ui-sub);
+}
+.dark .ui-toast-close:hover {
+  background: #232b45;
+  color: var(--ui-ink);
+}

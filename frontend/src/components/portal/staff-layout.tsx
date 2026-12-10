@@ -1,5 +1,6 @@
 import { Brand } from "./shared";
 import { StaffNavigation } from "./staff-navigation";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import "@/app/portal.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -32,11 +33,14 @@ export default async function StaffWorkspace({
           <Link href="/" aria-label="ClaimShield dashboard">
             <Brand />
           </Link>
-          <span className="staff-identity">
-            {account.username}
-            <small>
-              {account.role === "admin" ? "Administrator" : "Investigator"}
-            </small>
+          <span className="staff-tools">
+            <ThemeToggle className="ui-theme-on-dark" />
+            <span className="staff-identity">
+              {account.username}
+              <small>
+                {account.role === "admin" ? "Administrator" : "Investigator"}
+              </small>
+            </span>
           </span>
         </div>
       </header>

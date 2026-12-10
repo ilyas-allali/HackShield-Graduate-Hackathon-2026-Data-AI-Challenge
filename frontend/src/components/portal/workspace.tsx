@@ -34,6 +34,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Accounts } from "./accounts";
 import { CaseDesk, Claims, SubmitClaim, type DemoPolicy } from "./cases";
@@ -131,6 +132,7 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
         </div>
       </section>
       <section className="cs-login-form">
+        <ThemeToggle className="cs-login-theme" />
         <div>
           <span className="cs-overline">Account access</span>
           <h2>Welcome back.</h2>
@@ -790,6 +792,7 @@ export function Workspace({
           <span>
             <CalendarDays size={15} />
             {dateLabel(new Date().toISOString())}
+            <ThemeToggle />
           </span>
         </header>
         <main tabIndex={-1} id="workspace-main" className="cs-main">
