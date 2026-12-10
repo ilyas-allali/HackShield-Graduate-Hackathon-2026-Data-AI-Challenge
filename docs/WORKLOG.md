@@ -666,3 +666,10 @@ In the judge demo a customer sent a photo that was too small (300×200, under th
 The intake now refuses a file whose bytes are already in the same claim (`409 file_already_uploaded`, in one submission or a later one), and the portal says "You already sent this file for this claim. Choose a different photo or document." The same file in another claim is still accepted, because the `reused_image` rule must see it without warning the sender.
 
 Checked: one new pipeline test and one new intake test (231 backend tests), one new frontend test (83), TypeScript. Both stacks rebuilt. On the judge demo, a claim with a 300×200 photo, a good photo and an EUR 850 estimate was paid automatically (covered, EUR 550, fraud 0), and a claim with the same photo twice was refused with `file_already_uploaded`. `backend/claimshield` belongs to the teammate, so the change needs their review.
+
+## Scoped review of additional photographed damage
+
+1. Traced the demo collision review to inconclusive narrative/photo comparisons and identified the separate settlement ceiling.
+2. Bound single-page native PDF line prices to the extracted total. Added a distinct semantic verdict for incidental damage and deterministic checks against the quoted parts. Updated the fraud assessment cache signature.
+3. Configured a €2,000 default ceiling on the isolated judge worker. Standard installations retain the €1,000 default.
+4. Ran the regression suite against a newly migrated PostgreSQL database: 238 tests passed. Rebuilt the judge services. Replayed the original photo observations and newly parsed estimate in memory using the configured Gemini workflow. It confirmed three in-scope comparisons, returned no signals, and arbitration returned covered, automatic, €1,820. The replay did not publish a new claim decision.

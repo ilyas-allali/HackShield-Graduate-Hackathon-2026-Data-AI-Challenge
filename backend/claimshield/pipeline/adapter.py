@@ -21,6 +21,7 @@ from extractors.vision import VisionAgent
 from ..agents import AgentMetrics, AgentRequest, AgentResult, extract_for_request
 from ..db import engine
 from .fingerprints import Fingerprints
+from .estimate_lines import attach_estimate_lines
 
 
 def empty(agent, status, error):
@@ -80,6 +81,8 @@ async def extract(request, content):
         else:
             adapter = AudioAgent(loader)
         result = await extract_for_request(adapter, request)
+        if request.source_type == "pdf" and result.status == "success":
+            attach_estimate_lines(content, result)
         if any(e.evidence_id != expected_id(request, e) for e in result.evidences):
             return empty(result.agent, "failed", "schema_invalid")
         return result

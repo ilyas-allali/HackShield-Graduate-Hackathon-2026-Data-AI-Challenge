@@ -383,3 +383,18 @@ def test_usable_photo_supersedes_low_quality_photo():
     timeout = {"asset_id": "late", "source_type": "image", "status": "failed", "errors": ["timeout"]}
     mixed = {"asset_id": "odd", "source_type": "image", "status": "partial", "errors": ["low_quality", "invalid_input"]}
     assert unresolved_assets([small, good, unread, timeout, mixed], {"good"}) == ["pdf", "late", "odd"]
+
+
+@pytest.mark.parametrize("total,expected", [(480, ["Repair front bumper 480 EUR"]), (500, None)])
+def test_native_estimate_rows_must_reconcile(total, expected):
+    import pymupdf
+    from claimshield.agents import AgentRequest
+    from claimshield.pipeline.adapter import extract
+
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((40, 60), f"Repair estimate\nRepair front bumper 480 EUR\nTotal: {total} EUR")
+        raw = doc.tobytes()
+    req = AgentRequest(claim_id="scope", asset_id="estimate", source_type="pdf", source_ref="quote.pdf")
+    result = asyncio.run(extract(req, raw))
+    amount = next(e for e in result.evidences if e.attributes.field == "repair_amount_eur")
+    assert amount.attributes.model_dump().get("priced_repair_lines") == expected

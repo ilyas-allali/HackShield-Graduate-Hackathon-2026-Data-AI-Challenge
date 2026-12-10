@@ -58,7 +58,7 @@ def analyze(db, claim_id):
     if policy and policy.rule_digest != AUTO_RULE_DIGEST:
         clause = None
     signature = digest(
-        "investigation-v1",
+        "investigation-v2-priced-scope",
         digest(store.model_dump_json()),
         similarity_status,
         os.getenv("GEMINI_EMBEDDING_MODEL"),
@@ -97,7 +97,7 @@ def analyze(db, claim_id):
             prior[ref.claim_id].resolve([ref.evidence_id])
     risk, band, details = score(findings, checks + interpreted + historical_checks, cfg)
     assessment_status = (
-        "unassessed" if risk is None else "assessed" if status in {"complete", "not_needed"} else "partial"
+        "unassessed" if risk is None else "assessed" if status in {"complete", "complete_with_additional_damage", "not_needed"} else "partial"
     )
     report = RiskReport(
         claim_id=claim_id,

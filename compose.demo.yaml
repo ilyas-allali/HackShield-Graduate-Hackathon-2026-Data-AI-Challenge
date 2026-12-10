@@ -15,4 +15,5 @@ services:
   worker:
     environment:
       # A real damage photo takes 12-23 s with Gemini (docs/evaluation/vehide-val50.json); 15 s cut it off.
+      AUTO_SETTLEMENT_LIMIT_EUR: ${AUTO_SETTLEMENT_LIMIT_EUR:-2000}
       PIPELINE_LIMITS_JSON: '{"concurrency":3,"timeout":60,"retries":1}'

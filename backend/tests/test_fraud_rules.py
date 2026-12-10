@@ -178,3 +178,38 @@ def test_large_claims_are_compared_in_batches(monkeypatch):
     # An unreasonable number of pairs still goes to a reviewer (status is not complete).
     rows += [("image", "vehicle_part", f"Panel {n}") for n in range(80)]
     assert semantic.compare(snapshot(rows))[2] == "pair_limit"
+
+
+@pytest.mark.parametrize("variant,status", [
+    ("supported", "complete_with_additional_damage"),
+    ("unquoted_total", "insufficient"),
+    ("missing_quoted_part", "insufficient"),
+    ("same_part", "insufficient"),
+    ("unresolved", "insufficient"),
+])
+def test_scoped_photo_comparisons(monkeypatch, variant, status):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-only")
+    monkeypatch.setenv("GEMINI_MODEL", "mock")
+    extra = "rear_bumper" if variant == "same_part" else "hood"
+    verdict = "insufficient" if variant == "unresolved" else "additional_visual_damage"
+    class Chain:
+        def invoke(self, messages):
+            return {"comparisons": [
+                {**{k: pair[k] for k in ("left_id", "right_id")},
+                 "left_quote": pair["left"], "right_quote": pair["right"],
+                 "verdict": verdict if json.loads(pair["right"])["vehicle_part"] == extra else "consistent"}
+                for pair in json.loads(messages[-1].content)
+            ]}
+    monkeypatch.setattr(provider, "structured_workflow", lambda _: Chain())
+    store = snapshot([
+        ("form", "incident_description", "The front bumper was damaged."),
+        ("image", "vehicle_damage", {"vehicle_part": "front_bumper"}),
+        ("image", "vehicle_damage", {"vehicle_part": extra}),
+        ("pdf", "repair_amount_eur", 500),
+    ])
+    if variant != "unquoted_total":
+        store.evidences[-1].attributes["priced_repair_lines"] = [
+            "Replace front bumper 500 EUR" if variant != "missing_quoted_part" else "Replace headlight 500 EUR"
+        ]
+    checks, findings, actual, calls = semantic.compare(store)
+    assert (checks, findings, actual, calls) == (1, [], status, 1)
