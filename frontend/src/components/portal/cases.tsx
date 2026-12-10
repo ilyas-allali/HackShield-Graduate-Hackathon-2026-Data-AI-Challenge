@@ -203,6 +203,44 @@ export function SubmitClaim({
   );
 }
 
+function CustomerLetter({ href }: { href: string }) {
+  const [body, setBody] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(href, { cache: "no-store", signal: controller.signal });
+        if (!response.ok || !response.headers.get("content-type")?.startsWith("text/plain"))
+          throw new Error("Letter unavailable");
+        const text = await response.text();
+        if (!controller.signal.aborted) setBody(text);
+      } catch {
+        if (!controller.signal.aborted) setFailed(true);
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [href, attempt]);
+
+  return (
+    <Panel title="Decision letter" side={
+      <a className="cs-link" href={href} download><Download size={16} /> Download letter</a>
+    }>
+      {body ? <div className="cs-letter-text">{body}</div> : failed ? (
+        <p role="alert">The letter could not be loaded.{" "}
+          <button type="button" className="cs-link" onClick={() => {
+            setFailed(false);
+            setAttempt(n => n + 1);
+          }}>Try again</button>
+        </p>
+      ) : <p role="status">Loading your letter…</p>}
+    </Panel>
+  );
+}
+
 export function CaseDesk({
   id,
   d,
@@ -259,7 +297,8 @@ export function CaseDesk({
   if (!c) return <p role="status">Loading claim…</p>;
   const files = c.attachments || [],
     ev = c.evidence || [],
-    base = "/portal-api" + root;
+    base = "/portal-api" + root,
+    letterAvailable = c.id === id && !!c.version && !["queued", "running", "failed"].includes(c.status);
   return (
     <div className="cs-stack">
       <button className="cs-link" onClick={back}>
@@ -329,20 +368,20 @@ export function CaseDesk({
                     {s.description} <small>{s.evidence_ids.join(", ")}</small>
                   </p>
                 ))}
-              {c.version &&
-                !["queued", "running", "failed"].includes(c.status) && (
+              {!front && letterAvailable && (
                   <div className="cs-actions">
                     <a className="cs-link" href={base + "/letter"} download>
                       <Download size={16} /> Decision letter
                     </a>
-                    {!front && (
-                      <a className="cs-link" href={base + "/report"} download>
-                        <Download size={16} /> Investigation report
-                      </a>
-                    )}
+                    <a className="cs-link" href={base + "/report"} download>
+                      <Download size={16} /> Investigation report
+                    </a>
                   </div>
                 )}
             </Panel>
+            {front && letterAvailable && (
+              <CustomerLetter key={JSON.stringify([id, c.version, c.status])} href={base + "/letter"} />
+            )}
             {c.status === "missing" && (
               <Panel title="Requested documents">
                 <p>
