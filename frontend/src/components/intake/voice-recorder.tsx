@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Trash2 } from "lucide-react";
@@ -21,6 +22,7 @@ type State =
   | { kind: "error"; message: string };
 
 export function VoiceRecorder({ onChange, disabled }: { onChange: (file: File | null) => void; disabled?: boolean }) {
+  const { t: tr } = useI18n();
   const [state, setState] = useState<State>({ kind: "idle" });
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -92,11 +94,11 @@ export function VoiceRecorder({ onChange, disabled }: { onChange: (file: File | 
       <div className="flex flex-wrap items-center gap-3">
         {state.kind === "recording" ? (
           <Button type="button" variant="destructive" onClick={() => recorder.current?.stop()}>
-            <Square className="size-4" aria-hidden /> Stop ({mmss(state.seconds)} / {mmss(MAX_RECORDING_SECONDS)})
+            <Square className="size-4" aria-hidden />{" "}{tr("Stop (")}{mmss(state.seconds)} / {mmss(MAX_RECORDING_SECONDS)})
           </Button>
         ) : (
           <Button type="button" variant="outline" onClick={start} disabled={disabled}>
-            <Mic className="size-4" aria-hidden /> {state.kind === "done" ? "Record again" : "Record a voice declaration"}
+            <Mic className="size-4" aria-hidden /> {tr(state.kind === "done" ? "Record again" : "Record a voice declaration")}
           </Button>
         )}
         {state.kind === "done" && (
@@ -104,15 +106,14 @@ export function VoiceRecorder({ onChange, disabled }: { onChange: (file: File | 
             <audio controls src={state.url} className="h-9" />
             <span className="text-xs text-muted-foreground">{mmss(state.seconds)}</span>
             <Button type="button" variant="ghost" size="sm" onClick={discard}>
-              <Trash2 className="size-4" aria-hidden /> Discard
-            </Button>
+              <Trash2 className="size-4" aria-hidden />{" "}{tr("Discard")}</Button>
           </>
         )}
       </div>
       <p className="text-xs text-muted-foreground" role={state.kind === "error" ? "alert" : undefined}>
-        {state.kind === "error"
+        {tr(state.kind === "error"
           ? state.message
-          : "Optional. Speak in any language; the transcript keeps your words and the original language."}
+          : "Optional. Speak in any language; the transcript keeps your words and the original language.")}
       </p>
     </div>
   );

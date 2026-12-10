@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useState, useTransition } from "react";
 import { FlaskConical } from "lucide-react";
@@ -36,16 +37,17 @@ const EMPTY: ScenarioInput = {
 const DECISION_LABELS: Record<string, string> = { covered: "Covered", not_covered: "Not covered", undetermined: "Undetermined" };
 
 function Outcome({ title, a }: { title: string; a: CoverageAssessment }) {
+  const { t: tr } = useI18n();
   return (
     <div className="space-y-2 rounded-md border p-3">
-      <p className="text-xs text-muted-foreground">{title}</p>
+      <p className="text-xs text-muted-foreground">{tr(title)}</p>
       <p className="font-semibold">
-        {DECISION_LABELS[a.decision] ?? a.decision}
+        {tr(DECISION_LABELS[a.decision] ?? a.decision)}
         {a.route && <span className="font-normal text-muted-foreground"> · {a.route.replace(/_/g, " ")}</span>}
       </p>
       <p className="text-sm text-muted-foreground">{a.reason}</p>
-      {a.applicable_clauses.length > 0 && <p className="text-xs">Clauses: {a.applicable_clauses.join(", ")}</p>}
-      {a.missing.length > 0 && <p className="text-xs">Missing: {a.missing.join(", ").replace(/_/g, " ")}</p>}
+      {a.applicable_clauses.length > 0 && <p className="text-xs">{tr("Clauses:")}{" "}{a.applicable_clauses.join(", ")}</p>}
+      {a.missing.length > 0 && <p className="text-xs">{tr("Missing:")}{" "}{a.missing.join(", ").replace(/_/g, " ")}</p>}
     </div>
   );
 }
@@ -53,6 +55,7 @@ function Outcome({ title, a }: { title: string; a: CoverageAssessment }) {
 const show = (v: JsonValue) => (typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : JSON.stringify(v));
 
 function Result({ r }: { r: CounterfactualResult }) {
+  const { t: tr, locale } = useI18n();
   const rows = compareCalculations(r.baseline.calculation, r.hypothetical_coverage.calculation);
   const verified = new Set(Object.keys(r.verified_inputs));
   const b = r.blocking_conditions;
@@ -64,31 +67,29 @@ function Result({ r }: { r: CounterfactualResult }) {
   ];
   return (
     <div className="space-y-4">
-      <p role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-        Hypothetical result for decision v{r.version}. It does not change the claim and does not authorize settlement.
-      </p>
+      <p role="note" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{tr("Hypothetical result for decision v")}{r.version}{tr(". It does not change the claim and does not authorize settlement.")}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Outcome title="Recorded coverage" a={r.baseline} />
-        <Outcome title="With these inputs" a={r.hypothetical_coverage} />
+        <Outcome title={tr("Recorded coverage")} a={r.baseline} />
+        <Outcome title={tr("With these inputs")} a={r.hypothetical_coverage} />
       </div>
       {rows.length > 0 && (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Amount</TableHead>
-              <TableHead className="text-right">Recorded</TableHead>
-              <TableHead className="text-right">Hypothetical</TableHead>
-              <TableHead className="text-right">Change</TableHead>
+              <TableHead>{tr("Amount")}</TableHead>
+              <TableHead className="text-right">{tr("Recorded")}</TableHead>
+              <TableHead className="text-right">{tr("Hypothetical")}</TableHead>
+              <TableHead className="text-right">{tr("Change")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.key}>
                 <TableCell>{row.label}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatEur(row.baseline)}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatEur(row.hypothetical)}</TableCell>
+                <TableCell className="text-right tabular-nums">{formatEur(row.baseline, locale)}</TableCell>
+                <TableCell className="text-right tabular-nums">{formatEur(row.hypothetical, locale)}</TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {row.delta === null || row.delta === 0 ? "—" : `${row.delta > 0 ? "+" : "−"}${formatEur(Math.abs(row.delta))}`}
+                  {tr(row.delta === null || row.delta === 0 ? "—" : `${row.delta > 0 ? "+" : "−"}${formatEur(Math.abs(row.delta), locale)}`)}
                 </TableCell>
               </TableRow>
             ))}
@@ -96,28 +97,26 @@ function Result({ r }: { r: CounterfactualResult }) {
         </Table>
       )}
       <div className="space-y-1 text-sm">
-        <p className="font-semibold">Inputs</p>
+        <p className="font-semibold">{tr("Inputs")}</p>
         <ul className="space-y-1">
           {Object.entries(r.assumptions).map(([k, v]) => (
             <li key={k} className="flex flex-wrap items-center gap-2">
-              <Badge variant={verified.has(k) ? "outline" : "secondary"}>{verified.has(k) ? "Verified" : "Assumption"}</Badge>
-              {FIELD_LABELS[k as Correctable] ?? k}: <span className="font-mono">{show(v)}</span>
+              <Badge variant={verified.has(k) ? "outline" : "secondary"}>{tr(verified.has(k) ? "Verified" : "Assumption")}</Badge>
+              {tr(FIELD_LABELS[k as Correctable] ?? k)}: <span className="font-mono">{show(v)}</span>
               {verified.has(k) && <span className="break-all font-mono text-xs text-muted-foreground">{r.verified_inputs[k].join(", ")}</span>}
             </li>
           ))}
         </ul>
       </div>
       <div className="space-y-1 text-sm">
-        <p className="font-semibold">Still blocking automatic settlement</p>
+        <p className="font-semibold">{tr("Still blocking automatic settlement")}</p>
         {blockers.length === 0 ? (
-          <p className="text-muted-foreground">Nothing recorded.</p>
+          <p className="text-muted-foreground">{tr("Nothing recorded.")}</p>
         ) : (
           <ul className="list-disc pl-5">{blockers.map((x) => <li key={x}>{x}</li>)}</ul>
         )}
         {r.signal_support.length > 0 && (
-          <p className="text-xs text-muted-foreground">
-            Risk indicators stay in place: {r.signal_support.map((s) => s.type.replace(/_/g, " ")).join(", ")}. They call for review; they are not proof of fraud.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("Risk indicators stay in place:")}{" "}{r.signal_support.map((s) => s.type.replace(/_/g, " ")).join(", ")}{tr(". They call for review; they are not proof of fraud.")}</p>
         )}
       </div>
     </div>
@@ -135,6 +134,7 @@ export function SimulatorPanel({
   recorded: CounterfactualResult | null;
   readOnly: boolean;
 }) {
+  const { t: tr } = useI18n();
   const [input, setInput] = useState<ScenarioInput>(EMPTY);
   const [result, setResult] = useState<CounterfactualResult | null>(recorded);
   const [error, setError] = useState<string | null>(null);
@@ -145,12 +145,8 @@ export function SimulatorPanel({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <FlaskConical className="size-5" aria-hidden /> Coverage simulator
-        </CardTitle>
-        <CardDescription>
-          What would coverage be with different facts? Leave a field empty to keep the recorded value. Link a field to
-          evidence that states the new value to mark it verified; otherwise it is evaluated as an assumption.
-        </CardDescription>
+          <FlaskConical className="size-5" aria-hidden />{" "}{tr("Coverage simulator")}</CardTitle>
+        <CardDescription>{tr("What would coverage be with different facts? Leave a field empty to keep the recorded value. Link a field to evidence that states the new value to mark it verified; otherwise it is evaluated as an assumption.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <form
@@ -172,7 +168,7 @@ export function SimulatorPanel({
               return (
                 <div key={field} className="space-y-1">
                   <label htmlFor={`sim-${field}`} className="text-sm font-medium">
-                    {FIELD_LABELS[field]}
+                    {tr(FIELD_LABELS[field])}
                   </label>
                   {field === "incident_type" ? (
                     <SelectField
@@ -191,7 +187,7 @@ export function SimulatorPanel({
                       value={input[field]}
                       onValueChange={(v) => set({ [field]: v } as Partial<ScenarioInput>)}
                       disabled={readOnly || pending}
-                      placeholder="As recorded"
+                      placeholder={tr("As recorded")}
                     />
                   ) : (
                   <Input
@@ -206,7 +202,7 @@ export function SimulatorPanel({
                   )}
                   {options.length > 0 && (
                     <SelectField
-                      aria-label={`Evidence verifying ${FIELD_LABELS[field]}`}
+                      aria-label={tr("Evidence verifying {0}", String(FIELD_LABELS[field]))}
                       value={input.verify[field] ?? ""}
                       onValueChange={(v) => set({ verify: { ...input.verify, [field]: v || undefined } })}
                       disabled={readOnly || pending}
@@ -242,17 +238,15 @@ export function SimulatorPanel({
           </div>
           {error && (
             <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
+              {tr(error)}
             </p>
           )}
-          {readOnly && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">{simulatorError("read_only")}</p>}
+          {readOnly && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">{tr(simulatorError("read_only"))}</p>}
           <div className="flex gap-2">
             <Button type="submit" disabled={readOnly || pending}>
-              {pending ? "Simulating…" : "Simulate"}
+              {tr(pending ? "Simulating…" : "Simulate")}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => { setInput(EMPTY); setError(null); }} disabled={readOnly || pending}>
-              Reset
-            </Button>
+            <Button type="button" variant="ghost" onClick={() => { setInput(EMPTY); setError(null); }} disabled={readOnly || pending}>{tr("Reset")}</Button>
           </div>
         </form>
         {result && <Result r={result} />}

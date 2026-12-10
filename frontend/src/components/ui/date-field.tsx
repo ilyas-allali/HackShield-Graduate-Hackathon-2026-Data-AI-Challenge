@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 // Styled replacement for <input type="date">. The value is an ISO date (YYYY-MM-DD) like the
 // native input, submitted under `name`. A transparent input carries `required` so the browser
@@ -10,18 +11,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-const MONTH = new Intl.DateTimeFormat("en", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const LONG = new Intl.DateTimeFormat("en", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const parse = (s?: string) =>
   s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + "T00:00:00Z") : null;
@@ -62,6 +51,18 @@ export function DateField({
   className,
   "aria-invalid": invalid,
 }: Props) {
+  const { t: tr, locale } = useI18n();
+  const MONTH = new Intl.DateTimeFormat(locale, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const LONG = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   const [own, setOwn] = useState(defaultValue);
   const current = value ?? own;
   const selected = parse(current);
@@ -138,12 +139,12 @@ export function DateField({
           disabled={disabled}
           aria-invalid={invalid || undefined}
           className={cn("ui-select ui-date", className)}
-          aria-label={selected ? `Date, ${LONG.format(selected)}` : placeholder}
+          aria-label={tr(selected ? `Date, ${LONG.format(selected)}` : placeholder)}
         >
           <span
             className={cn("ui-select-value", !selected && "ui-placeholder")}
           >
-            {selected ? LONG.format(selected) : placeholder}
+            {tr(selected ? LONG.format(selected) : placeholder)}
           </span>
           <CalendarDays className="ui-select-icon" size={16} aria-hidden />
         </Popover.Trigger>
@@ -178,7 +179,7 @@ export function DateField({
               <button
                 type="button"
                 className="ui-cal-nav"
-                aria-label="Previous month"
+                aria-label={tr("Previous month")}
                 onClick={() => shiftMonth(-1)}
               >
                 <ChevronLeft size={16} aria-hidden />
@@ -189,7 +190,7 @@ export function DateField({
               <button
                 type="button"
                 className="ui-cal-nav"
-                aria-label="Next month"
+                aria-label={tr("Next month")}
                 onClick={() => shiftMonth(1)}
               >
                 <ChevronRight size={16} aria-hidden />
@@ -203,7 +204,7 @@ export function DateField({
             >
               {WEEKDAYS.map((w) => (
                 <span key={w} className="ui-cal-weekday" role="columnheader">
-                  {w}
+                  {tr(w)}
                 </span>
               ))}
               {days.map((d) => {
@@ -218,7 +219,7 @@ export function DateField({
                     tabIndex={key === iso(focus) ? 0 : -1}
                     disabled={blocked(d)}
                     aria-selected={key === current}
-                    aria-label={LONG.format(d)}
+                    aria-label={tr(LONG.format(d))}
                     className={cn(
                       "ui-cal-day",
                       outside && "ui-cal-outside",
@@ -238,9 +239,7 @@ export function DateField({
                   type="button"
                   className="ui-cal-link"
                   onClick={() => choose("")}
-                >
-                  Clear
-                </button>
+                >{tr("Clear")}</button>
               ) : (
                 <span />
               )}
@@ -249,9 +248,7 @@ export function DateField({
                 className="ui-cal-link"
                 disabled={blocked(localToday())}
                 onClick={() => choose(today)}
-              >
-                Today
-              </button>
+              >{tr("Today")}</button>
             </div>
           </Popover.Popup>
         </Popover.Positioner>

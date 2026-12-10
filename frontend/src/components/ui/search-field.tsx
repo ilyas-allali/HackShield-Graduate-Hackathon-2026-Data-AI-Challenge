@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
@@ -35,6 +36,7 @@ export function SearchField({
   children?: ReactNode;
   "aria-label"?: string;
 }) {
+  const { t: tr } = useI18n();
   const [own, setOwn] = useState(defaultValue);
   const text = value ?? own;
   const input = useRef<HTMLInputElement>(null);
@@ -75,10 +77,10 @@ export function SearchField({
             change("");
           }
         }}
-        placeholder={placeholder}
+        placeholder={tr(placeholder)}
         required={required}
         pattern={pattern}
-        aria-label={ariaLabel}
+        aria-label={tr(ariaLabel)}
         autoComplete="off"
         spellCheck={false}
       />
@@ -86,7 +88,7 @@ export function SearchField({
         <button
           type="button"
           className="ui-search-clear"
-          aria-label="Clear search"
+          aria-label={tr("Clear search")}
           onClick={() => {
             change("");
             input.current?.focus();

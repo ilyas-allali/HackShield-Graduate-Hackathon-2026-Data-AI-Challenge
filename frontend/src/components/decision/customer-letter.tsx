@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useState, useTransition } from "react";
 import { Copy, Download, Mail } from "lucide-react";
@@ -12,7 +13,8 @@ import { CATEGORY_LABELS, LETTER_LANGUAGES, letterFilename } from "@/lib/letter"
 import type { ChatLanguage, CustomerLetter as Letter } from "@/lib/types";
 
 export function CustomerLetter({ claimId }: { claimId: string }) {
-  const [language, setLanguage] = useState<ChatLanguage>("en");
+  const { t: tr, locale } = useI18n();
+  const [language, setLanguage] = useState<ChatLanguage>(locale);
   const [letter, setLetter] = useState<Letter | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -44,15 +46,11 @@ export function CustomerLetter({ claimId }: { claimId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Mail className="size-5" aria-hidden /> Customer letter
-        </CardTitle>
-        <CardDescription>
-          Generated from approved paragraphs for the effective disposition. It never includes reviewer notes, risk scores
-          or confidential indicators. Each rendering is recorded in the audit trail. Nothing is sent to the customer.
-        </CardDescription>
+          <Mail className="size-5" aria-hidden />{" "}{tr("Customer letter")}</CardTitle>
+        <CardDescription>{tr("Generated from approved paragraphs for the effective disposition. It never includes reviewer notes, risk scores or confidential indicators. Each rendering is recorded in the audit trail. Nothing is sent to the customer.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Letter language">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={tr("Letter language")}>
           {LETTER_LANGUAGES.map((l) => (
             <Button
               key={l.value}
@@ -62,22 +60,22 @@ export function CustomerLetter({ claimId }: { claimId: string }) {
               disabled={pending}
               onClick={() => render(l.value)}
             >
-              {l.label}
+              {tr(l.label)}
             </Button>
           ))}
         </div>
-        {pending && <p className="text-sm text-muted-foreground">Rendering…</p>}
+        {pending && <p className="text-sm text-muted-foreground">{tr("Rendering…")}</p>}
         {error && (
           <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
+            {tr(error)}
           </p>
         )}
         {letter && !pending && (
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <Badge variant="outline">{CATEGORY_LABELS[letter.category] ?? letter.category}</Badge>
-              <span>decision v{letter.version}</span>
-              <span>· {letter.mode === "gemini" ? `paragraph order by ${letter.model ?? "Gemini"}` : "template"}</span>
+              <Badge variant="outline">{tr(CATEGORY_LABELS[letter.category] ?? letter.category)}</Badge>
+              <span>{tr("decision v")}{letter.version}</span>
+              <span>· {tr(letter.mode === "gemini" ? `paragraph order by ${letter.model ?? "Gemini"}` : "template")}</span>
             </div>
             <pre
               dir={direction(language)}
@@ -96,11 +94,10 @@ export function CustomerLetter({ claimId }: { claimId: string }) {
                   setCopied(true);
                 }}
               >
-                <Copy className="size-4" aria-hidden /> {copied ? "Copied" : "Copy"}
+                <Copy className="size-4" aria-hidden /> {tr(copied ? "Copied" : "Copy")}
               </Button>
               <Button type="button" size="sm" variant="outline" onClick={download}>
-                <Download className="size-4" aria-hidden /> Download .txt
-              </Button>
+                <Download className="size-4" aria-hidden />{" "}{tr("Download .txt")}</Button>
             </div>
           </div>
         )}

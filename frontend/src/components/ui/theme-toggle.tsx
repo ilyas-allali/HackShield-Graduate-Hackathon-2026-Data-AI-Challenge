@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
@@ -20,6 +21,7 @@ function subscribe(change: () => void) {
 const isDark = () => document.documentElement.classList.contains("dark");
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
+  const { t: tr } = useI18n();
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
   const label = dark ? "Switch to light mode" : "Switch to dark mode";
 
@@ -38,9 +40,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       className={`ui-theme-toggle ${className}`}
       onClick={toggle}
-      aria-label={label}
+      aria-label={tr(label)}
       aria-pressed={dark}
-      title={label}
+      title={tr(label)}
     >
       <Sun size={16} className="ui-theme-sun" aria-hidden />
       <Moon size={16} className="ui-theme-moon" aria-hidden />

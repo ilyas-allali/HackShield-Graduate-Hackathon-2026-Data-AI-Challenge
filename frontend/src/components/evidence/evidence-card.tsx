@@ -1,3 +1,5 @@
+"use client";
+import { useI18n } from "@/i18n/client";
 import { FileText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +11,7 @@ import { DamageBox } from "./damage-box";
 import { SourceText } from "./source-text";
 
 export function EvidenceCard({ evidence }: { evidence: Evidence }) {
+  const { t: tr } = useI18n();
   const obs = readObservation(evidence);
   const ref = parseSourceRef(evidence.source_ref);
   const where = describeLocator(ref?.locator ?? null);
@@ -25,7 +28,7 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
       {obs.field && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{obs.field}</dt>
-          <dd className="break-all font-mono">{isTranscript ? "see below" : damage ? damage.label : formatValue(obs.value)}</dd>
+          <dd className="break-all font-mono">{isTranscript ? tr("see below") : damage ? damage.label : formatValue(obs.value)}</dd>
         </dl>
       )}
 
@@ -56,10 +59,10 @@ export function EvidenceCard({ evidence }: { evidence: Evidence }) {
           <span className="inline-flex items-center gap-1">
             <FileText className="size-3" aria-hidden />
             {ref.file}
-            {where && <span>· {where}</span>}
+            {where && <span>· {tr(where)}</span>}
           </span>
         ) : (
-          <span>No source reference</span>
+          <span>{tr("No source reference")}</span>
         )}
         {obs.method && <Badge variant="outline">{obs.method}</Badge>}
       </footer>

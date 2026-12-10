@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { startTransition, useActionState, useState } from "react";
 import { FilePlus2 } from "lucide-react";
@@ -12,6 +13,7 @@ import { ACCEPT_ATTRIBUTE, checkFiles, formatBytes } from "@/lib/intake";
 const INITIAL: EvidenceState = { status: "idle", message: "" };
 
 export function AddEvidence({ claimId, version, readOnly }: { claimId: string; version: number; readOnly: boolean }) {
+  const { t: tr } = useI18n();
   const [state, formAction, pending] = useActionState(addEvidence.bind(null, claimId), INITIAL);
   const [files, setFiles] = useState<File[]>([]);
   const problems = checkFiles(files);
@@ -21,12 +23,8 @@ export function AddEvidence({ claimId, version, readOnly }: { claimId: string; v
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <FilePlus2 className="size-5" aria-hidden /> Add evidence
-        </CardTitle>
-        <CardDescription>
-          New files join the sealed record; earlier evidence and decisions stay available by version. Only the new files
-          are extracted, then coverage, history, risk and arbitration are evaluated again.
-        </CardDescription>
+          <FilePlus2 className="size-5" aria-hidden />{" "}{tr("Add evidence")}</CardTitle>
+        <CardDescription>{tr("New files join the sealed record; earlier evidence and decisions stay available by version. Only the new files are extracted, then coverage, history, risk and arbitration are evaluated again.")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form
@@ -44,7 +42,7 @@ export function AddEvidence({ claimId, version, readOnly }: { claimId: string; v
             multiple
             accept={ACCEPT_ATTRIBUTE}
             disabled={disabled}
-            aria-label="Additional files"
+            aria-label={tr("Additional files")}
             onChange={(e) => setFiles([...(e.currentTarget.files ?? [])])}
           />
           {files.length > 0 && (
@@ -61,12 +59,12 @@ export function AddEvidence({ claimId, version, readOnly }: { claimId: string; v
           )}
           {state.status === "error" && (
             <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-              {state.message}
+              {tr(state.message)}
             </p>
           )}
-          {readOnly && <p className="text-sm text-muted-foreground">Mock mode is read-only.</p>}
+          {readOnly && <p className="text-sm text-muted-foreground">{tr("Mock mode is read-only.")}</p>}
           <Button type="submit" size="sm" disabled={disabled || files.length === 0 || problems.length > 0}>
-            {pending ? "Uploading…" : `Add and reprocess (from v${version})`}
+            {tr(pending ? "Uploading…" : `Add and reprocess (from v${version})`)}
           </Button>
         </form>
       </CardContent>

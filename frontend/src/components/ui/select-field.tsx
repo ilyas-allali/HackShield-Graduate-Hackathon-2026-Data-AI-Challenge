@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 // Styled replacement for <select>. It still submits through forms: base-ui renders a hidden
 // input with `name`, so FormData and server actions see the same value as before.
@@ -42,6 +43,7 @@ export function SelectField({
   className,
   "aria-label": ariaLabel,
 }: Props) {
+  const { t: tr } = useI18n();
   return (
     <Select.Root
       items={options}
@@ -58,7 +60,7 @@ export function SelectField({
     >
       <Select.Trigger
         id={id}
-        aria-label={ariaLabel}
+        aria-label={tr(ariaLabel)}
         className={cn("ui-select", size === "sm" && "ui-select-sm", className)}
       >
         {/* Render the label ourselves: an option whose value is "" (e.g. "Unassigned") would
@@ -67,9 +69,9 @@ export function SelectField({
           {(v: string | null) => {
             const hit = options.find((o) => o.value === (v ?? ""));
             return hit ? (
-              hit.label
+              tr(hit.label)
             ) : (
-              <span className="ui-placeholder">{placeholder}</span>
+              <span className="ui-placeholder">{tr(placeholder)}</span>
             );
           }}
         </Select.Value>
@@ -92,7 +94,7 @@ export function SelectField({
                   className="ui-option"
                 >
                   <Select.ItemText className="ui-option-text">
-                    {o.label}
+                    {tr(o.label)}
                   </Select.ItemText>
                   <Select.ItemIndicator className="ui-option-check">
                     <Check size={15} aria-hidden />

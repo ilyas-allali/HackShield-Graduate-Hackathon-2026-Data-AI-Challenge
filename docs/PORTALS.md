@@ -66,3 +66,7 @@ Customers can choose multiple files or use **Take a photo** on a camera-capable 
 The judge worker defaults to a €2,000 ceiling on eligible compensation after the deductible. Set `AUTO_SETTLEMENT_LIMIT_EUR` to override it. Standard installations default to €1,000.
 
 For a single-page text PDF, the adapter records priced repair lines when they add up to the extracted total. The semantic check can identify an additional photographed part outside the written claim. The system accepts that distinction only when every recognized quoted repair part has a verified matching narrative/photo comparison and the extra part is separate. In this path the parser recognizes simple English repair operations and EUR line prices. Ambiguous items, conflicting sides, model failures and unresolved comparisons retain human review. Additional photo observations remain in evidence and add no compensation.
+
+### Interface language
+
+A new browser opens ClaimShield in French. Select **English** or **Français** on the sign-in page or in the workspace header to switch languages. The browser remembers the preference across sign-ins. Portal decision-letter previews, their downloads and new investigation questions use the selected language. Source documents, cited observations and investigators’ notes retain their recorded wording.

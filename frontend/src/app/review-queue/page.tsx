@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -10,35 +11,31 @@ import { SearchField } from "@/components/ui/search-field";
 import { getReviewQueue, listClaims, dataMode, isMockClaim } from "@/lib/api";
 
 export default async function ReviewQueue() {
+  const { t: tr } = await getI18n();
   const [claims, result] = await Promise.all([listClaims(), getReviewQueue()]);
   const queue = result.ok ? result.data : [],
     live = dataMode() === "live";
   return (
     <div className="cs-stack">
       <section className="staff-heading">
-        <div className="staff-kicker">Investigation</div>
-        <h1>Review queue</h1>
-        <p>
-          Open a claim to inspect its evidence, recommendation and decision
-          history.
-        </p>
+        <div className="staff-kicker">{tr("Investigation")}</div>
+        <h1>{tr("Review queue")}</h1>
+        <p>{tr("Open a claim to inspect its evidence, recommendation and decision history.")}</p>
       </section>
       <div className="staff-columns">
         <section className="staff-panel">
           <div className="staff-title">
             <ClipboardList size={20} />
-            <h2>Awaiting review</h2>
+            <h2>{tr("Awaiting review")}</h2>
             {result.ok && <span>{queue.length}</span>}
           </div>
           {!result.ok ? (
-            <p role="alert" className="cs-error">
-              The review queue could not be loaded. Refresh to retry.
-            </p>
+            <p role="alert" className="cs-error">{tr("The review queue could not be loaded. Refresh to retry.")}</p>
           ) : !queue.length ? (
             <div className="staff-clear">
               <CircleCheck />
-              <strong>Queue clear</strong>
-              <p>No open reviews in your assignment.</p>
+              <strong>{tr("Queue clear")}</strong>
+              <p>{tr("No open reviews in your assignment.")}</p>
             </div>
           ) : (
             <ul>
@@ -47,9 +44,8 @@ export default async function ReviewQueue() {
                   <div>
                     <div className="staff-casehead">
                       <span className={"staff-priority " + item.priority}>
-                        {item.priority} priority
-                      </span>
-                      <small>Version {item.version}</small>
+                        {item.priority}{" "}{tr("priority")}</span>
+                      <small>{tr("Version")}{" "}{item.version}</small>
                     </div>
                     <strong>
                       {live || isMockClaim(item.claim_id) ? (
@@ -76,21 +72,19 @@ export default async function ReviewQueue() {
         <section className="staff-panel">
           <div className="staff-title">
             <FileSearch size={20} />
-            <h2>Find a claim</h2>
+            <h2>{tr("Find a claim")}</h2>
           </div>
           <form action="/claims" className="staff-search">
-            <label htmlFor="find-claim">Claim reference</label>
+            <label htmlFor="find-claim">{tr("Claim reference")}</label>
             <SearchField
               id="find-claim"
               name="id"
               required
-              placeholder="Enter claim ID, e.g. CLM-…"
+              placeholder={tr("Enter claim ID, e.g. CLM-…")}
               pattern="[A-Za-z0-9_\-]{1,128}"
               shortcut
             >
-              <button className="ui-search-go" aria-label="Open claim">
-                Open
-                <ArrowRight size={15} />
+              <button className="ui-search-go" aria-label={tr("Open claim")}>{tr("Open")}<ArrowRight size={15} />
               </button>
             </SearchField>
           </form>
@@ -98,7 +92,7 @@ export default async function ReviewQueue() {
       </div>
       <section className="staff-panel">
         <div className="staff-title">
-          <h2>Claim register</h2>
+          <h2>{tr("Claim register")}</h2>
           <span>{claims.length}</span>
         </div>
         {claims.length ? (
@@ -119,7 +113,7 @@ export default async function ReviewQueue() {
             ))}
           </ul>
         ) : (
-          <p className="cs-empty">There are no claims to display.</p>
+          <p className="cs-empty">{tr("There are no claims to display.")}</p>
         )}
       </section>
     </div>

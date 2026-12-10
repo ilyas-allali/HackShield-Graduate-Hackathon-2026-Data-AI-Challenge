@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { startTransition, useActionState, useState } from "react";
 
@@ -29,6 +30,7 @@ export function ReviewForm({
   preselected: string[];
   readOnly: boolean;
 }) {
+  const { t: tr } = useI18n();
   const [state, formAction, pending] = useActionState(reviewClaim.bind(null, claimId), INITIAL);
   const [action, setAction] = useState<ReviewAction>("escalate");
   const disabled = readOnly || pending;
@@ -37,11 +39,8 @@ export function ReviewForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Reviewer action</CardTitle>
-        <CardDescription>
-          Recorded as version {version + 1}. The backend checks the citations and rejects the action if
-          the evidence does not support it.
-        </CardDescription>
+        <CardTitle>{tr("Reviewer action")}</CardTitle>
+        <CardDescription>{tr("Recorded as version")}{" "}{version + 1}{tr(". The backend checks the citations and rejects the action if the evidence does not support it.")}</CardDescription>
       </CardHeader>
       <CardContent>
         {readOnly && (
@@ -62,7 +61,7 @@ export function ReviewForm({
           <input type="hidden" name="expected_version" value={version} />
 
           <fieldset className="space-y-2" disabled={disabled}>
-            <legend className="text-sm font-semibold">Action</legend>
+            <legend className="text-sm font-semibold">{tr("Action")}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {ACTIONS.map((a) => (
                 <label
@@ -80,17 +79,17 @@ export function ReviewForm({
                 </label>
               ))}
             </div>
-            {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+            {hint && <p className="text-xs text-muted-foreground">{tr(hint)}</p>}
           </fieldset>
 
           {action === "request_evidence" && (
             <fieldset className="space-y-2" disabled={disabled}>
-              <legend className="text-sm font-semibold">Documents to request</legend>
+              <legend className="text-sm font-semibold">{tr("Documents to request")}</legend>
               <div className="grid gap-1 sm:grid-cols-2">
                 {REQUESTABLE_FIELDS.map((f) => (
                   <label key={f} className="flex items-center gap-2 text-sm">
                     <input type="checkbox" name="requested_fields" value={f} />
-                    {FIELD_LABELS[f]}
+                    {tr(FIELD_LABELS[f])}
                   </label>
                 ))}
               </div>
@@ -98,9 +97,7 @@ export function ReviewForm({
           )}
 
           <div className="space-y-1">
-            <label htmlFor="justification" className="text-sm font-semibold">
-              Justification
-            </label>
+            <label htmlFor="justification" className="text-sm font-semibold">{tr("Justification")}</label>
             <textarea
               id="justification"
               name="justification"
@@ -109,12 +106,12 @@ export function ReviewForm({
               rows={4}
               disabled={disabled}
               className="w-full rounded-md border bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              placeholder="Explain the decision using the cited evidence."
+              placeholder={tr("Explain the decision using the cited evidence.")}
             />
           </div>
 
           <fieldset className="space-y-2" disabled={disabled}>
-            <legend className="text-sm font-semibold">Supporting evidence ({options.length})</legend>
+            <legend className="text-sm font-semibold">{tr("Supporting evidence (")}{options.length})</legend>
             <div className="max-h-72 space-y-1 overflow-y-auto rounded-md border p-2">
               {options.map((o) => (
                 <label key={o.id} className="flex items-start gap-2 rounded px-1 py-1 text-sm hover:bg-muted/50">
@@ -123,7 +120,7 @@ export function ReviewForm({
                     <span className="block break-all font-mono text-xs">{o.id}</span>
                     {o.label && (
                       <span className="block text-muted-foreground">
-                        {o.label} {o.source && <span className="text-xs">({o.source})</span>}
+                        {tr(o.label)} {o.source && <span className="text-xs">({o.source})</span>}
                       </span>
                     )}
                   </span>
@@ -141,12 +138,12 @@ export function ReviewForm({
                   : "rounded-md border p-3 text-sm"
               }
             >
-              {state.message}
+              {tr(state.message)}
             </p>
           )}
 
           <Button type="submit" disabled={disabled}>
-            {pending ? "Submitting…" : "Submit review"}
+            {tr(pending ? "Submitting…" : "Submit review")}
           </Button>
         </form>
       </CardContent>

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import {
   AtSign,
@@ -46,9 +47,9 @@ const ROLE_NOTE = {
 
 const OPEN = new Set(["queued", "running", "investigation", "missing", "failed"]);
 
-function timeLabel(v: string | null) {
+function timeLabel(v: string | null, locale: string) {
   if (!v) return "Not available";
-  return new Date(v).toLocaleString(undefined, {
+  return new Date(v).toLocaleString(locale, {
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
@@ -64,12 +65,13 @@ function Row({
   name: string;
   children: React.ReactNode;
 }) {
+  const { t: tr } = useI18n();
   return (
     <div className="cs-profile-row">
       <span className="cs-profile-row-icon">
         <Icon size={16} />
       </span>
-      <span className="cs-profile-row-name">{name}</span>
+      <span className="cs-profile-row-name">{tr(name)}</span>
       <span className="cs-profile-row-value">{children}</span>
     </div>
   );
@@ -82,6 +84,7 @@ export function ProfileView({
   d: Dashboard;
   signOut: () => void;
 }) {
+  const { t: tr, locale } = useI18n();
   const user = d.user;
   // Starts from the dashboard's copy; the profile call adds the session end
   // and whether this account may change its own password.
@@ -115,8 +118,7 @@ export function ProfileView({
         </span>
         <div className="cs-profile-id">
           <span className="cs-overline">
-            <i /> {roles[user.role]} workspace
-          </span>
+            <i /> {tr(roles[user.role])}{" "}{tr("workspace")}</span>
           <h2>{user.username}</h2>
           <p>
             <AtSign size={15} /> {user.email}
@@ -126,13 +128,12 @@ export function ProfileView({
               <ShieldCheck size={14} /> {ROLE_NAME[user.role]}
             </span>
             <span className={"cs-profile-tag " + (user.active ? "is-on" : "is-off")}>
-              <i /> {user.active ? "Active" : "Inactive"}
+              <i /> {tr(user.active ? "Active" : "Inactive")}
             </span>
           </div>
         </div>
         <button className="cs-profile-signout" onClick={signOut}>
-          <LogOut size={16} /> Sign out
-        </button>
+          <LogOut size={16} />{" "}{tr("Sign out")}</button>
       </section>
 
       <div className="cs-profile-stats">
@@ -140,13 +141,13 @@ export function ProfileView({
           <div className="cs-profile-stat" key={name}>
             <Icon size={18} />
             <strong>{value}</strong>
-            <span>{name}</span>
+            <span>{tr(name)}</span>
           </div>
         ))}
       </div>
 
       <div className="cs-split">
-        <Panel title="Account details">
+        <Panel title={tr("Account details")}>
           <Row icon={UserRound} name="Username">
             {user.username}
           </Row>
@@ -159,27 +160,27 @@ export function ProfileView({
           </Row>
           {user.role === "customer" && (
             <Row icon={UserRoundCheck} name="Your investigator">
-              {user.manager || "Not assigned yet"}
+              {tr(user.manager || "Not assigned yet")}
             </Row>
           )}
           {user.role === "customer" && (
             <Row icon={FileText} name="Your policies">
-              {user.policies?.length ? user.policies.join(", ") : "None linked yet"}
-              <small>You can file claims on these policy numbers only.</small>
+              {tr(user.policies?.length ? user.policies.join(", ") : "None linked yet")}
+              <small>{tr("You can file claims on these policy numbers only.")}</small>
             </Row>
           )}
           <Row icon={Clock3} name="Session ends">
-            {info ? timeLabel(info.session_expires) : "…"}
-            <small>Sessions last 8 hours, then you sign in again.</small>
+            {tr(info ? timeLabel(info.session_expires, locale) : "…")}
+            <small>{tr("Sessions last 8 hours, then you sign in again.")}</small>
           </Row>
           {mine.length > 0 && (
             <div className="cs-profile-activity">
-              <h4>Your recent activity</h4>
+              <h4>{tr("Your recent activity")}</h4>
               {mine.map((a, i) => (
                 <div key={i}>
-                  <span>{words(a.action)}</span>
+                  <span>{tr(words(a.action))}</span>
                   <small>
-                    {a.subject} · {dateLabel(a.at)}
+                    {a.subject} · {dateLabel(a.at, locale)}
                   </small>
                 </div>
               ))}
@@ -187,22 +188,16 @@ export function ProfileView({
           )}
         </Panel>
 
-        <Panel title="Security">
+        <Panel title={tr("Security")}>
           <p className="cs-profile-note">
-            <KeyRound size={16} />
-            Changing your password signs out your other browsers. This one stays
-            signed in.
-          </p>
+            <KeyRound size={16} />{tr("Changing your password signs out your other browsers. This one stays signed in.")}</p>
           {info && !info.password_change ? (
-            <p className="cs-profile-locked">
-              This is a shared demo account: its password stays the one the
-              sign-in page fills in, so other judges can still use it.
-            </p>
+            <p className="cs-profile-locked">{tr("This is a shared demo account: its password stays the one the sign-in page fills in, so other judges can still use it.")}</p>
           ) : (
             <ActionForm
-              label="Change password"
-              success="Password changed"
-              successDetail="Other browsers were signed out."
+              label={tr("Change password")}
+              success={tr("Password changed")}
+              successDetail={tr("Other browsers were signed out.")}
               run={(form) => {
                 const next = String(form.get("new_password") || "");
                 if (next !== form.get("confirm"))
@@ -213,7 +208,7 @@ export function ProfileView({
                 });
               }}
             >
-              <Field name="Current password">
+              <Field name={tr("Current password")}>
                 <input
                   name="current_password"
                   type="password"
@@ -221,7 +216,7 @@ export function ProfileView({
                   required
                 />
               </Field>
-              <Field name="New password (12 characters or more)">
+              <Field name={tr("New password (12 characters or more)")}>
                 <input
                   name="new_password"
                   type="password"
@@ -230,7 +225,7 @@ export function ProfileView({
                   required
                 />
               </Field>
-              <Field name="Repeat the new password">
+              <Field name={tr("Repeat the new password")}>
                 <input
                   name="confirm"
                   type="password"

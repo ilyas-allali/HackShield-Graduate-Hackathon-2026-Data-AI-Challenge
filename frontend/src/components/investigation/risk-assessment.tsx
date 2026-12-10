@@ -1,3 +1,5 @@
+"use client";
+import { useI18n } from "@/i18n/client";
 import { History, ListChecks } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,33 +15,29 @@ const BAND = {
 // Renders GET /fraud as docs/PHASE3.md asks: null score = "Unassessed",
 // partial status shown, and each indicator's recommended action.
 export function RiskAssessment({ assessment }: { assessment: FraudAssessment }) {
+  const { t: tr } = useI18n();
   const { score, band } = assessment;
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Risk indicators</CardTitle>
-        <CardDescription>
-          Ranks what to reconcile first. An indicator is not proof of fraud, and the score is not a payment decision.
-        </CardDescription>
+        <CardTitle>{tr("Risk indicators")}</CardTitle>
+        <CardDescription>{tr("Ranks what to reconcile first. An indicator is not proof of fraud, and the score is not a payment decision.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-baseline gap-3">
-          <span className="text-3xl font-semibold tabular-nums">{score === null ? "Unassessed" : score.toFixed(2)}</span>
+          <span className="text-3xl font-semibold tabular-nums">{tr(score === null ? "Unassessed" : score.toFixed(2))}</span>
           {band && <span className={`rounded px-2 py-0.5 text-xs font-medium ${BAND[band]}`}>{band}</span>}
           {assessment.assessment_status !== "assessed" && (
-            <Badge variant="outline">status: {assessment.assessment_status}</Badge>
+            <Badge variant="outline">{tr("status:")}{" "}{assessment.assessment_status}</Badge>
           )}
         </div>
         {assessment.thresholds && (
-          <p className="text-xs text-muted-foreground">
-            Elevated from {assessment.thresholds.elevated}, high from {assessment.thresholds.high}
-            {assessment.rule_version && <> · rules {assessment.rule_version}</>}. Weights are investigator priorities, not
-            calibrated probabilities.
-          </p>
+          <p className="text-xs text-muted-foreground">{tr("Elevated from")}{" "}{assessment.thresholds.elevated}{tr(", high from")}{" "}{assessment.thresholds.high}
+            {assessment.rule_version && <>{" "}{tr("· rules")}{" "}{assessment.rule_version}</>}{tr(". Weights are investigator priorities, not calibrated probabilities.")}</p>
         )}
 
         {assessment.signal_details.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No indicators recorded.</p>
+          <p className="text-sm text-muted-foreground">{tr("No indicators recorded.")}</p>
         ) : (
           <ul className="space-y-3">
             {assessment.signal_details.map((s) => (
@@ -59,8 +57,7 @@ export function RiskAssessment({ assessment }: { assessment: FraudAssessment }) 
                     {s.recommended_action}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground">
-                  Evidence:{" "}
+                <p className="text-xs text-muted-foreground">{tr("Evidence:")}{" "}
                   {s.evidence_ids.map((id, i) => (
                     <span key={id}>
                       {i > 0 && ", "}
@@ -70,8 +67,7 @@ export function RiskAssessment({ assessment }: { assessment: FraudAssessment }) 
                 </p>
                 {s.historical_evidence && s.historical_evidence.length > 0 && (
                   <p className="flex gap-1 text-xs text-muted-foreground">
-                    <History className="size-3.5 shrink-0" aria-hidden />
-                    Earlier claim{" "}
+                    <History className="size-3.5 shrink-0" aria-hidden />{tr("Earlier claim")}{" "}
                     {[...new Set(s.historical_evidence.map((h) => h.claim_id))].map((cid) => (
                       <a key={cid} className="font-mono underline" href={`/claims/${encodeURIComponent(cid)}`}>
                         {cid}

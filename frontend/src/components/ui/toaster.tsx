@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 // Small notifications in the top-right corner: green for a success, red for an error. Each one
 // shows a bar that empties until it closes itself; hovering the stack pauses the timers and the
@@ -37,6 +38,7 @@ export function Toaster({ children }: { children: ReactNode }) {
 }
 
 function ToastList() {
+  const { t: tr } = useI18n();
   const { toasts } = Toast.useToastManager();
   return toasts.map((t) => (
     <Toast.Root
@@ -50,10 +52,10 @@ function ToastList() {
         {t.type === "error" ? <CircleAlert size={20} /> : <CircleCheck size={20} />}
       </span>
       <div className="ui-toast-text">
-        <Toast.Title className="ui-toast-title" />
-        {t.description ? <Toast.Description className="ui-toast-desc" /> : null}
+        <Toast.Title className="ui-toast-title">{tr(t.title)}</Toast.Title>
+        {t.description ? <Toast.Description className="ui-toast-desc">{tr(t.description)}</Toast.Description> : null}
       </div>
-      <Toast.Close className="ui-toast-close" aria-label="Dismiss notification">
+      <Toast.Close className="ui-toast-close" aria-label={tr("Dismiss notification")}>
         <X size={15} aria-hidden />
       </Toast.Close>
       <span className="ui-toast-timer" aria-hidden />

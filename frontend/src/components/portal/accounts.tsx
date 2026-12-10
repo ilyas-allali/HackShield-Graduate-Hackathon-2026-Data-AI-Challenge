@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useState } from "react";
 import {
   ActionForm,
@@ -13,6 +14,7 @@ import {
 import { SearchField } from "@/components/ui/search-field";
 import { SelectField } from "@/components/ui/select-field";
 export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
+  const { t: tr } = useI18n();
   const admin = d.user.role === "admin",
     rows = d.accounts || [];
   const [selected, set] = useState<User | null>(null);
@@ -24,19 +26,19 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
   );
   return (
     <div className="cs-split">
-      <Panel title={admin ? "Account directory" : "Assigned customers"}>
+      <Panel title={tr(admin ? "Account directory" : "Assigned customers")}>
         {rows.length > 0 && (
           <div className="cs-searchbar">
             <SearchField
-              aria-label="Search accounts"
-              placeholder="Search by name, email or role"
+              aria-label={tr("Search accounts")}
+              placeholder={tr("Search by name, email or role")}
               value={q}
               onValueChange={setQ}
               shortcut
             />
             {q && (
               <span className="cs-search-count" aria-live="polite">
-                {shown.length} of {rows.length}
+                {shown.length}{" "}{tr("of")}{" "}{rows.length}
               </span>
             )}
           </div>
@@ -50,28 +52,26 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
               <strong>{a.username}</strong>
               <small>{a.email}</small>
             </span>
-            <em>{a.active ? roles[a.role] : "Inactive"}</em>
+            <em>{tr(a.active ? roles[a.role] : "Inactive")}</em>
           </button>
         ))}
         {rows.length > 0 && !shown.length && (
-          <Empty>No account matches “{q}”.</Empty>
+          <Empty>{tr("No account matches “")}{q}”.</Empty>
         )}
         {!rows.length && (
-          <Empty>
-            Customers you create or receive by assignment appear here.
-          </Empty>
+          <Empty>{tr("Customers you create or receive by assignment appear here.")}</Empty>
         )}
       </Panel>
       <div className="cs-stack">
-        <Panel title="Create account">
+        <Panel title={tr("Create account")}>
           <ActionForm
             run={(f) => api("/accounts", "POST", Object.fromEntries(f))}
-            label="Create account"
-            success="Account created"
-            successDetail="The person can now sign in with the initial password."
+            label={tr("Create account")}
+            success={tr("Account created")}
+            successDetail={tr("The person can now sign in with the initial password.")}
             after={reload}
           >
-            <Field name="Username">
+            <Field name={tr("Username")}>
               <input
                 name="username"
                 required
@@ -79,20 +79,20 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                 autoComplete="off"
               />
             </Field>
-            <Field name="Email address">
+            <Field name={tr("Email address")}>
               <input name="email" type="email" required />
             </Field>
-            <Field name="Initial password">
+            <Field name={tr("Initial password")}>
               <input
                 name="password"
                 type="password"
                 minLength={12}
                 required
                 autoComplete="new-password"
-                placeholder="At least 12 characters"
+                placeholder={tr("At least 12 characters")}
               />
             </Field>
-            <Field name="Role">
+            <Field name={tr("Role")}>
               <SelectField
                 name="role"
                 options={[
@@ -109,12 +109,12 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
           </ActionForm>
         </Panel>
         {selected && (
-          <Panel title={selected.username}>
+          <Panel title={tr(selected.username)}>
             {admin ? (
               <ActionForm
                 key={selected.username}
-                label="Save account"
-                success="Account updated"
+                label={tr("Save account")}
+                success={tr("Account updated")}
                 after={() => {
                   set(null);
                   reload();
@@ -132,7 +132,7 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                   })
                 }
               >
-                <Field name="Role">
+                <Field name={tr("Role")}>
                   <SelectField
                     key={selected.username + "-role"}
                     name="role"
@@ -143,7 +143,7 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                     }))}
                   />
                 </Field>
-                <Field name="Customer’s investigator">
+                <Field name={tr("Customer’s investigator")}>
                   <SelectField
                     key={selected.username + "-manager"}
                     name="manager"
@@ -156,12 +156,12 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                     ]}
                   />
                 </Field>
-                <Field name="Reset password">
+                <Field name={tr("Reset password")}>
                   <input
                     name="password"
                     type="password"
                     minLength={12}
-                    placeholder="Leave blank to keep password"
+                    placeholder={tr("Leave blank to keep password")}
                     autoComplete="new-password"
                   />
                 </Field>
@@ -170,9 +170,7 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                     type="checkbox"
                     name="active"
                     defaultChecked={selected.active}
-                  />{" "}
-                  Active account
-                </label>
+                  />{" "}{tr("Active account")}</label>
               </ActionForm>
             ) : (
               <p>
@@ -180,22 +178,17 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                 {
                   d.claims.filter((c) => c.customer === selected.username)
                     .length
-                }{" "}
-                assigned claims
-              </p>
+                }{" "}{tr("assigned claims")}</p>
             )}
             {selected.role === "customer" &&
               (admin || selected.manager === d.user.username) && (
                 <div className="cs-policies">
-                  <h4>Policies held</h4>
-                  <p className="cs-policies-note">
-                    A customer can only file claims on these policy numbers.
-                    Separate several with commas.
-                  </p>
+                  <h4>{tr("Policies held")}</h4>
+                  <p className="cs-policies-note">{tr("A customer can only file claims on these policy numbers. Separate several with commas.")}</p>
                   <ActionForm
                     key={selected.username + "-policies"}
-                    label="Save policies"
-                    success="Policies updated"
+                    label={tr("Save policies")}
+                    success={tr("Policies updated")}
                     after={() => {
                       set(null);
                       reload();
@@ -209,11 +202,11 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                       })
                     }
                   >
-                    <Field name="Policy numbers">
+                    <Field name={tr("Policy numbers")}>
                       <input
                         name="policies"
                         defaultValue={(selected.policies || []).join(", ")}
-                        placeholder="POL-SYN-AUTO-001, POL-SYN-AUTO-002"
+                        placeholder={tr("POL-SYN-AUTO-001, POL-SYN-AUTO-002")}
                         spellCheck={false}
                       />
                     </Field>

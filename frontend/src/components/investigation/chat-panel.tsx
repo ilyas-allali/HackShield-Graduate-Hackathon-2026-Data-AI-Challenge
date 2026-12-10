@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useState, useTransition } from "react";
 import { Send } from "lucide-react";
@@ -12,6 +13,7 @@ import type { ChatTurn } from "@/lib/types";
 import { SelectField } from "@/components/ui/select-field";
 
 function Answer({ turn }: { turn: ChatTurn }) {
+  const { t: tr } = useI18n();
   const r = turn.response;
   const dir = direction(r.language);
   return (
@@ -27,13 +29,13 @@ function Answer({ turn }: { turn: ChatTurn }) {
               <span className="font-medium text-foreground">{c.clause_id}</span> {clauseText(c.text)}
             </blockquote>
           ))}
-          <p className="text-xs text-muted-foreground">Clause text is quoted in the contract&apos;s original language.</p>
+          <p className="text-xs text-muted-foreground">{tr("Clause text is quoted in the contract's original language.")}</p>
         </div>
       )}
       {r.sources.length > 0 && (
         <details className="text-xs">
           <summary className="cursor-pointer text-muted-foreground">
-            {r.sources.length} cited source{r.sources.length === 1 ? "" : "s"}
+            {r.sources.length}{" "}{tr("cited source")}{tr(r.sources.length === 1 ? "" : "s")}
           </summary>
           <ul className="mt-2 space-y-1">
             {r.sources.map((s) => (
@@ -47,9 +49,9 @@ function Answer({ turn }: { turn: ChatTurn }) {
         </details>
       )}
       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-        {abstained(r) && <Badge variant="secondary">No supported answer</Badge>}
-        <span>{modeLabel(r.mode)}</span>
-        <span>· decision v{r.version}</span>
+        {abstained(r) && <Badge variant="secondary">{tr("No supported answer")}</Badge>}
+        <span>{tr(modeLabel(r.mode))}</span>
+        <span>{tr("· decision v")}{r.version}</span>
         {turn.validation && turn.validation !== "validated" && <span>· {turn.validation.replace(/_/g, " ")}</span>}
       </div>
     </div>
@@ -57,9 +59,10 @@ function Answer({ turn }: { turn: ChatTurn }) {
 }
 
 export function ChatPanel({ claimId, initial, readOnly }: { claimId: string; initial: ChatTurn[]; readOnly: boolean }) {
+  const { t: tr, locale } = useI18n();
   const [turns, setTurns] = useState<ChatTurn[]>(initial);
   const [question, setQuestion] = useState("");
-  const [language, setLanguage] = useState<string>("");
+  const [language, setLanguage] = useState<string>(locale);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const followUps = turns.at(-1)?.response.follow_ups ?? [];
@@ -82,14 +85,11 @@ export function ChatPanel({ claimId, initial, readOnly }: { claimId: string; ini
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ask about this claim</CardTitle>
-        <CardDescription>
-          Answers come only from this claim&apos;s audited evidence and policy clauses, with their sources. The assistant
-          abstains when the evidence does not answer the question. English, French and Arabic.
-        </CardDescription>
+        <CardTitle>{tr("Ask about this claim")}</CardTitle>
+        <CardDescription>{tr("Answers come only from this claim's audited evidence and policy clauses, with their sources. The assistant abstains when the evidence does not answer the question. English, French and Arabic.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {turns.length === 0 && <p className="text-sm text-muted-foreground">No question asked yet.</p>}
+        {turns.length === 0 && <p className="text-sm text-muted-foreground">{tr("No question asked yet.")}</p>}
         <ol className="space-y-4">
           {turns.map((t, i) => (
             <li key={i} className="space-y-2">
@@ -113,10 +113,10 @@ export function ChatPanel({ claimId, initial, readOnly }: { claimId: string; ini
 
         {error && (
           <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
+            {tr(error)}
           </p>
         )}
-        {readOnly && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">{chatError("read_only")}</p>}
+        {readOnly && <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">{tr(chatError("read_only"))}</p>}
 
         <form
           onSubmit={(e) => {
@@ -131,21 +131,21 @@ export function ChatPanel({ claimId, initial, readOnly }: { claimId: string; ini
             maxLength={1000}
             dir="auto"
             disabled={readOnly || pending}
-            placeholder="How was compensation calculated?"
-            aria-label="Question"
+            placeholder={tr("How was compensation calculated?")}
+            aria-label={tr("Question")}
             className="h-9 min-w-0 flex-1 rounded-md border bg-transparent px-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
           <SelectField
             value={language}
             onValueChange={setLanguage}
             disabled={readOnly || pending}
-            aria-label="Answer language"
+            aria-label={tr("Answer language")}
             size="sm"
             className="h-9 w-auto min-w-32"
             options={CHAT_LANGUAGES.map((l) => ({ value: l.value, label: l.label }))}
           />
           <Button type="submit" disabled={readOnly || pending || !question.trim()}>
-            <Send className="size-4" aria-hidden /> {pending ? "Asking…" : "Ask"}
+            <Send className="size-4" aria-hidden /> {tr(pending ? "Asking…" : "Ask")}
           </Button>
         </form>
       </CardContent>

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useMemo, useState } from "react";
 import { Background, Controls, MiniMap, Position, ReactFlow } from "@xyflow/react";
@@ -10,15 +11,16 @@ import { EDGE_KINDS, describeSelection, kindCounts, kindStyle, nodeDetails, toFl
 import type { GraphEdge, InvestigationGraph } from "@/lib/types";
 
 export function EvidenceGraph({ graph }: { graph: InvestigationGraph }) {
+  const { t: tr } = useI18n();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const flow = useMemo(() => {
     const { nodes, edges } = toFlow(graph, selectedId);
     // The backend lays kinds out in columns, so links run left to right.
     return {
       nodes: nodes.map((n) => ({ ...n, sourcePosition: Position.Right, targetPosition: Position.Left })),
-      edges,
+      edges: edges.map(edge => ({ ...edge, label: tr(edge.label) })),
     };
-  }, [graph, selectedId]);
+  }, [graph, selectedId, tr]);
   const selection = describeSelection(graph, selectedId);
 
   return (
@@ -54,9 +56,7 @@ export function EvidenceGraph({ graph }: { graph: InvestigationGraph }) {
       </div>
       <aside className="min-h-24 rounded-lg border bg-card p-4 text-sm" aria-live="polite">
         {selection ? <SelectionDetails selection={selection} onSelect={setSelectedId} /> : (
-          <p className="text-muted-foreground">
-            Select a node or a link to see why it is part of the investigation. Each link carries its basis.
-          </p>
+          <p className="text-muted-foreground">{tr("Select a node or a link to see why it is part of the investigation. Each link carries its basis.")}</p>
         )}
       </aside>
     </div>
@@ -64,18 +64,19 @@ export function EvidenceGraph({ graph }: { graph: InvestigationGraph }) {
 }
 
 function Legend({ graph }: { graph: InvestigationGraph }) {
+  const { t: tr } = useI18n();
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
       {kindCounts(graph).map(([kind, count]) => (
         <span key={kind} className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm" style={{ background: kindStyle(kind).color }} />
-          {kindStyle(kind).label} ({count})
+          {tr(kindStyle(kind).label)} ({count})
         </span>
       ))}
       {Object.entries(EDGE_KINDS).map(([kind, s]) => (
         <span key={kind} className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4" style={{ background: s.color, opacity: s.dashed ? 0.6 : 1 }} />
-          {s.label}
+          {tr(s.label)}
         </span>
       ))}
     </div>
@@ -98,16 +99,17 @@ function SelectionDetails({
   selection: NonNullable<ReturnType<typeof describeSelection>>;
   onSelect: (id: string) => void;
 }) {
+  const { t: tr } = useI18n();
   if (selection.type === "edge") {
     const { edge, source, target } = selection;
     return (
       <div className="space-y-3">
-        <Badge variant="outline">Link · {edge.data.kind}</Badge>
+        <Badge variant="outline">{tr("Link ·")}{" "}{edge.data.kind}</Badge>
         <p className="text-xs text-muted-foreground">
           {source?.data.label} → {target?.data.label}
         </p>
         <div>
-          <h3 className="text-xs font-semibold uppercase text-muted-foreground">Basis</h3>
+          <h3 className="text-xs font-semibold uppercase text-muted-foreground">{tr("Basis")}</h3>
           <p>{edge.data.basis}</p>
         </div>
       </div>
@@ -119,7 +121,7 @@ function SelectionDetails({
   return (
     <div className="space-y-3">
       <span className="inline-block rounded px-2 py-0.5 text-xs font-medium" style={{ background: style.background, color: style.color }}>
-        {style.label}
+        {tr(style.label)}
       </span>
       <p className="break-words font-medium">{node.data.label}</p>
       <dl className="space-y-1">
@@ -138,7 +140,7 @@ function SelectionDetails({
       </dl>
       {incoming.length + outgoing.length > 0 && (
         <div className="space-y-1">
-          <h3 className="text-xs font-semibold uppercase text-muted-foreground">Links ({incoming.length + outgoing.length})</h3>
+          <h3 className="text-xs font-semibold uppercase text-muted-foreground">{tr("Links (")}{incoming.length + outgoing.length})</h3>
           {[...incoming, ...outgoing].map((e) => (
             <EdgeLink key={e.id} edge={e} onSelect={onSelect} />
           ))}

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -35,6 +36,7 @@ const ERRORS: Record<string, string> = {
 const ms = (v: number | null | undefined) => (v === null || v === undefined ? null : v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${Math.round(v)} ms`);
 
 export function ProcessingTimeline({ claimId, recorded }: { claimId: string; recorded: ProcessingEvent[] | null }) {
+  const { t: tr } = useI18n();
   const router = useRouter();
   const [events, setEvents] = useState<ProcessingEvent[]>(recorded ?? []);
   const [problem, setProblem] = useState<string | null>(null);
@@ -102,30 +104,30 @@ export function ProcessingTimeline({ claimId, recorded }: { claimId: string; rec
 
   const badge =
     summary.state === "completed" ? (
-      <Badge variant="outline">Completed</Badge>
+      <Badge variant="outline">{tr("Completed")}</Badge>
     ) : summary.state === "failed" ? (
-      <Badge variant="destructive">Failed</Badge>
+      <Badge variant="destructive">{tr("Failed")}</Badge>
     ) : summary.state === "running" ? (
-      <Badge>Processing</Badge>
+      <Badge>{tr("Processing")}</Badge>
     ) : (
-      <Badge variant="secondary">Waiting</Badge>
+      <Badge variant="secondary">{tr("Waiting")}</Badge>
     );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">Processing {badge}</CardTitle>
+          <CardTitle className="flex items-center gap-2">{tr("Processing")}{" "}{badge}</CardTitle>
           <CardDescription>
-            {recorded
+            {tr(recorded
               ? "Recorded Phase 4 run (mock mode)."
-              : "Live from the processing worker. Other tabs refresh when the run ends."}
+              : "Live from the processing worker. Other tabs refresh when the run ends.")}
             {summary.runs > 1 && ` Showing run ${summary.runs} of this job.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center gap-3">
-            <Progress value={summary.progress} className="flex-1" aria-label="Processing progress" />
+            <Progress value={summary.progress} className="flex-1" aria-label={tr("Processing progress")} />
             <span className="w-10 text-right text-sm tabular-nums">{summary.progress}%</span>
           </div>
           {(problem || summary.error) && (
@@ -150,19 +152,19 @@ export function ProcessingTimeline({ claimId, recorded }: { claimId: string; rec
 
       <Card>
         <CardHeader>
-          <CardTitle>Extraction agents</CardTitle>
-          <CardDescription>One receipt per attachment. A failed agent never blocks the others.</CardDescription>
+          <CardTitle>{tr("Extraction agents")}</CardTitle>
+          <CardDescription>{tr("One receipt per attachment. A failed agent never blocks the others.")}</CardDescription>
         </CardHeader>
         <CardContent>
           {summary.agents.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No receipt yet.</p>
+            <p className="text-sm text-muted-foreground">{tr("No receipt yet.")}</p>
           ) : (
             <ul className="space-y-2">
               {summary.agents.map((a, i) => (
                 <li key={a.asset_id ?? i} className="space-y-1 rounded-md border px-3 py-2 text-sm">
                   <div className="flex items-center gap-2">
-                    {RECEIPT_ICONS[a.status ?? ""] ?? ICONS.pending}
-                    <span className="min-w-0 flex-1 truncate font-mono text-xs" title={a.filename}>
+                    {tr(RECEIPT_ICONS[a.status ?? ""] ?? ICONS.pending)}
+                    <span className="min-w-0 flex-1 truncate font-mono text-xs" title={tr(a.filename)}>
                       {a.filename ?? a.asset_id}
                     </span>
                     <Badge variant="outline">{a.source_type}</Badge>
@@ -172,8 +174,8 @@ export function ProcessingTimeline({ claimId, recorded }: { claimId: string; rec
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {ms(a.duration_ms)}
-                    {a.attempts && a.attempts > 1 ? ` · ${a.attempts} attempts` : ""}
-                    {a.errors && a.errors.length > 0 ? ` · ${a.errors.join(", ")}` : ""}
+                    {tr(a.attempts && a.attempts > 1 ? ` · ${a.attempts} attempts` : "")}
+                    {tr(a.errors && a.errors.length > 0 ? ` · ${a.errors.join(", ")}` : "")}
                   </p>
                 </li>
               ))}

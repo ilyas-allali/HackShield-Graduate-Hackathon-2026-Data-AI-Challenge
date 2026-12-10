@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import {
   useEffect,
@@ -41,6 +42,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { LanguageSwitch } from "@/i18n/client";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { stagger } from "@/components/ui/stagger";
 import { Button } from "@/components/ui/button";
@@ -118,6 +120,7 @@ function PageSkeleton({ detail }: { detail: boolean }) {
 }
 type DemoAccount = { role: string; username: string; password: string };
 function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
+  const { t: tr } = useI18n();
   const [role, setRole] = useState(demos[0]?.role || "");
   const [identifier, setIdentifier] = useState(demos[0]?.username || "");
   const [password, setPassword] = useState(demos[0]?.password || "");
@@ -156,38 +159,28 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
         <Brand />
         <div className="cs-login-caption">
           <span className="cs-overline">
-            <i /> Motor insurance
-          </span>
-          <h1>
-            Your claims, <br />
-            in one place.
-          </h1>
-          <p>Submit evidence, track a claim and find your decision.</p>
+            <i />{" "}{tr("Motor insurance")}</span>
+          <h1>{tr("Your claims,")}{" "}<br />{tr("in one place.")}</h1>
+          <p>{tr("Submit evidence, track a claim and find your decision.")}</p>
           <ul className="cs-login-points">
             <li>
-              <FileSearch size={16} />
-              Every finding linked to its source
-            </li>
+              <FileSearch size={16} />{tr("Every finding linked to its source")}</li>
             <li>
-              <ShieldCheck size={16} />
-              Fraud signals flagged for human review
-            </li>
+              <ShieldCheck size={16} />{tr("Fraud signals flagged for human review")}</li>
             <li>
-              <FileText size={16} />
-              Decision letter and report on demand
-            </li>
+              <FileText size={16} />{tr("Decision letter and report on demand")}</li>
           </ul>
         </div>
       </section>
       <section className="cs-login-form">
-        <ThemeToggle className="cs-login-theme" />
+        <div className="cs-login-controls"><LanguageSwitch /><ThemeToggle /></div>
         <div className="cs-login-card">
-          <span className="cs-overline">Account access</span>
-          <h2>Welcome back.</h2>
-          <p>Sign in to your ClaimShield workspace.</p>
+          <span className="cs-overline">{tr("Account access")}</span>
+          <h2>{tr("Welcome back.")}</h2>
+          <p>{tr("Sign in to your ClaimShield workspace.")}</p>
           <form className="cs-form" onSubmit={submit}>
             {demos.length > 0 && (
-              <Field name="Hackathon demo access">
+              <Field name={tr("Hackathon demo access")}>
                 <SelectField
                   value={role}
                   onValueChange={(next) => {
@@ -212,7 +205,7 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
                 />
               </Field>
             )}
-            <Field name="Username or email">
+            <Field name={tr("Username or email")}>
               <span className="cs-input-icon">
                 <UserRound size={17} aria-hidden />
                 <input
@@ -222,11 +215,11 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
                   autoComplete="username"
                   required
                   autoFocus
-                  placeholder="Enter your username or email"
+                  placeholder={tr("Enter your username or email")}
                 />
               </span>
             </Field>
-            <Field name="Password">
+            <Field name={tr("Password")}>
               <span className="cs-pass cs-input-icon">
                 <LockKeyhole size={17} aria-hidden />
                 <input
@@ -236,11 +229,11 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
                   type={show ? "text" : "password"}
                   required
                   autoComplete="current-password"
-                  placeholder="Enter your password"
+                  placeholder={tr("Enter your password")}
                 />
                 <button
                   type="button"
-                  aria-label={show ? "Hide password" : "Show password"}
+                  aria-label={tr(show ? "Hide password" : "Show password")}
                   onClick={() => setShow((v) => !v)}
                 >
                   {show ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -249,7 +242,7 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
             </Field>
             {error && (
               <p role="alert" className="cs-error">
-                {error}
+                {tr(error)}
               </p>
             )}
             <Button
@@ -258,7 +251,7 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
               disabled={busy}
               aria-busy={busy}
             >
-              {busy ? "Signing in…" : "Sign in"}
+              {tr(busy ? "Signing in…" : "Sign in")}
               {busy ? (
                 <LoaderCircle size={17} className="cs-spin" />
               ) : (
@@ -267,9 +260,7 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
             </Button>
           </form>
           <div className="cs-login-help">
-            <LifeBuoy size={15} aria-hidden />
-            Need access? Contact your investigator or administrator.
-          </div>
+            <LifeBuoy size={15} aria-hidden />{tr("Need access? Contact your investigator or administrator.")}</div>
         </div>
       </section>
     </main>
@@ -286,13 +277,14 @@ function Stat({
   icon: LucideIcon;
   tone: string;
 }) {
+  const { t: tr } = useI18n();
   return (
     <div className="cs-stat">
       <span className={"cs-ico " + tone}>
         <Icon size={18} />
       </span>
       <strong>{value}</strong>
-      <small>{name}</small>
+      <small>{tr(name)}</small>
     </div>
   );
 }
@@ -346,6 +338,7 @@ function Stats({ d }: { d: Dashboard }) {
   );
 }
 function Analytics({ d }: { d: Dashboard }) {
+  const { t: tr, locale } = useI18n();
   const m = d.analytics!;
   const series = Object.entries(m.daily_first_completions).sort().slice(-14);
   const peak = Math.max(1, ...series.map((v) => v[1]));
@@ -358,7 +351,7 @@ function Analytics({ d }: { d: Dashboard }) {
     <div className="cs-stack">
       <Stats d={d} />
       <div className="cs-split">
-        <Panel title="Daily claim completions">
+        <Panel title={tr("Daily claim completions")}>
           {series.length ? (
             <div className="cs-bars">
               {series.map(([day, n]) => (
@@ -370,18 +363,18 @@ function Analytics({ d }: { d: Dashboard }) {
               ))}
             </div>
           ) : (
-            <Empty>Completed claims will populate this chart.</Empty>
+            <Empty>{tr("Completed claims will populate this chart.")}</Empty>
           )}
         </Panel>
-        <Panel title="Review workload">
+        <Panel title={tr("Review workload")}>
           {Object.entries(m.review_workload).length ? (
             Object.entries(m.review_workload).map(([k, n]) => (
               <div className="cs-row" key={k}>
-                {words(k)} priority <strong>{n}</strong>
+                {tr(words(k))}{" "}{tr("priority")}{" "}<strong>{n}</strong>
               </div>
             ))
           ) : (
-            <Empty>No outstanding reviews.</Empty>
+            <Empty>{tr("No outstanding reviews.")}</Empty>
           )}
           {d.user.role === "admin" &&
             d.accounts
@@ -393,50 +386,43 @@ function Analytics({ d }: { d: Dashboard }) {
                     {
                       d.claims.filter((c) => c.investigator === a.username)
                         .length
-                    }{" "}
-                    assigned
-                  </strong>
+                    }{" "}{tr("assigned")}</strong>
                 </div>
               ))}
         </Panel>
       </div>
-      <Panel title="Decision distribution">
+      <Panel title={tr("Decision distribution")}>
         {Object.entries(m.decision_distribution).map(([k, n]) => (
           <div className="cs-row" key={k}>
-            {words(k)}
+            {tr(words(k))}
             <b>{n}</b>
           </div>
         ))}
-        {!m.processed_claims && <Empty>Awaiting the first decision.</Empty>}
+        {!m.processed_claims && <Empty>{tr("Awaiting the first decision.")}</Empty>}
       </Panel>
       <Panel
-        title="Model usage"
+        title={tr("Model usage")}
         side={
-          <Link className="cs-link" href="/analytics">
-            Detailed analytics ↗
-          </Link>
+          <Link className="cs-link" href="/analytics">{tr("Detailed analytics ↗")}</Link>
         }
       >
         <div className="cs-row">
           <span>
-            <Wallet size={15} /> Estimated processing cost
-          </span>
+            <Wallet size={15} />{" "}{tr("Estimated processing cost")}</span>
           <strong>
-            {m.estimated_processing_usd == null
+            {tr(m.estimated_processing_usd == null
               ? "Unknown"
-              : new Intl.NumberFormat("en", {
+              : new Intl.NumberFormat(locale, {
                   style: "currency",
                   currency: "USD",
                   maximumFractionDigits: 6,
-                }).format(Number(m.estimated_processing_usd))}
+                }).format(Number(m.estimated_processing_usd)))}
           </strong>
         </div>
-        <div className="cs-row">
-          p95 processing latency
-          <strong>
-            {m.p95_processing_ms == null
+        <div className="cs-row">{tr("p95 processing latency")}<strong>
+            {tr(m.p95_processing_ms == null
               ? "—"
-              : (m.p95_processing_ms / 1000).toFixed(2) + " s"}
+              : (m.p95_processing_ms / 1000).toFixed(2) + " s")}
           </strong>
         </div>
         {usages.length > 0 && (
@@ -452,7 +438,7 @@ function Analytics({ d }: { d: Dashboard }) {
                     "Output tokens¹",
                     "Failures",
                   ].map((h) => (
-                    <th key={h}>{h}</th>
+                    <th key={h}>{tr(h)}</th>
                   ))}
                 </tr>
               </thead>
@@ -472,7 +458,7 @@ function Analytics({ d }: { d: Dashboard }) {
                 ))}
               </tbody>
             </table>
-            <small>¹ Totals reported by the provider.</small>
+            <small>{tr("¹ Totals reported by the provider.")}</small>
           </div>
         )}
       </Panel>
@@ -490,6 +476,7 @@ type Evaluation = {
   accuracy: number;
 };
 function EvaluationView() {
+  const { t: tr } = useI18n();
   const [rows, set] = useState<Evaluation[] | null>(null),
     [error, fail] = useState("");
   useEffect(() => {
@@ -498,11 +485,8 @@ function EvaluationView() {
       .catch((e) => fail(e.message));
   }, []);
   return (
-    <Panel title="Provider availability study">
-      <p>
-        Recorded Phase 6 synthetic benchmark. Both runs use the same held-out
-        scenarios.
-      </p>
+    <Panel title={tr("Provider availability study")}>
+      <p>{tr("Recorded Phase 6 synthetic benchmark. Both runs use the same held-out scenarios.")}</p>
       {rows?.length ? (
         <div className="cs-tablewrap">
           <table>
@@ -517,7 +501,7 @@ function EvaluationView() {
                   "F1",
                   "Decision accuracy",
                 ].map((x) => (
-                  <th key={x}>{x}</th>
+                  <th key={x}>{tr(x)}</th>
                 ))}
               </tr>
             </thead>
@@ -525,9 +509,9 @@ function EvaluationView() {
               {rows.map((r) => (
                 <tr key={r.mode}>
                   <td>
-                    {r.mode === "provider"
+                    {tr(r.mode === "provider"
                       ? "Gemini enabled"
-                      : "Offline fallback"}
+                      : "Offline fallback")}
                   </td>
                   <td>{r.cases}</td>
                   <td>{r.abstained}</td>
@@ -542,13 +526,14 @@ function EvaluationView() {
         </div>
       ) : (
         <Empty>
-          {error || (!rows ? "Loading results…" : "No benchmark published.")}
+          {tr(error || (!rows ? "Loading results…" : "No benchmark published."))}
         </Empty>
       )}
     </Panel>
   );
 }
 function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
+  const { t: tr } = useI18n();
   const role = d.user.role,
     action =
       role === "customer"
@@ -564,28 +549,27 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
       <div className="cs-hero">
         <div>
           <span className="cs-overline">
-            <i /> Motor insurance
-          </span>
+            <i />{" "}{tr("Motor insurance")}</span>
           <h2>
-            {role === "customer"
+            {tr(role === "customer"
               ? "Your motor claims"
               : role === "admin"
                 ? "Operations overview"
-                : "Investigation desk"}
+                : "Investigation desk")}
           </h2>
           <p>
-            {role === "customer"
+            {tr(role === "customer"
               ? "Report an incident and follow its progress."
               : role === "admin"
                 ? "Manage access, assignments and claim performance."
-                : "Review assigned claims and the evidence behind each decision."}
+                : "Review assigned claims and the evidence behind each decision.")}
           </p>
           <button onClick={() => go(action)}>
-            {role === "admin"
+            {tr(role === "admin"
               ? "Manage accounts"
               : role === "investigator"
                 ? "Open claim register"
-                : "Submit a claim"}
+                : "Submit a claim")}
             <ArrowUpRight size={15} />
           </button>
         </div>
@@ -593,8 +577,8 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
       <Stats d={d} />
       <div className="cs-split">
         <Panel
-          title="Recent claims"
-          side={<Jump onClick={() => go("Claims")}>View all</Jump>}
+          title={tr("Recent claims")}
+          side={<Jump onClick={() => go("Claims")}>{tr("View all")}</Jump>}
         >
           {recent.length ? (
             recent.map((c) => (
@@ -607,35 +591,35 @@ function Overview({ d, go }: { d: Dashboard; go: (s: string) => void }) {
                   <CarFront size={17} />
                 </span>
                 <span>
-                  <strong>{c.title}</strong>
+                  <strong>{tr(c.title)}</strong>
                   <small>{c.id}</small>
                 </span>
                 <Status value={c.status} />
               </button>
             ))
           ) : (
-            <Empty>Your claim register is empty.</Empty>
+            <Empty>{tr("Your claim register is empty.")}</Empty>
           )}
         </Panel>
-        <Panel title={role === "admin" ? "Management tools" : "Quick access"}>
+        <Panel title={tr(role === "admin" ? "Management tools" : "Quick access")}>
           {role === "admin" && (
             <Link className="cs-tool" href="/intake">
               <FilePlus2 size={18} />
-              <strong>New claim intake</strong>
+              <strong>{tr("New claim intake")}</strong>
               <ChevronRight size={16} />
             </Link>
           )}
           {role !== "customer" && (
             <Link className="cs-tool" href="/review-queue">
               <ClipboardList size={18} />
-              <strong>Review queue</strong>
+              <strong>{tr("Review queue")}</strong>
               <ChevronRight size={16} />
             </Link>
           )}
           {nav[role].slice(1, 4).map(([name, Icon]) => (
             <button key={name} className="cs-tool" onClick={() => go(name)}>
               <Icon size={18} />
-              <strong>{name}</strong>
+              <strong>{tr(name)}</strong>
               <ChevronRight size={16} />
             </button>
           ))}
@@ -666,6 +650,7 @@ export function Workspace({
   demos?: DemoAccount[];
   demoPolicies?: DemoPolicy[];
 }) {
+  const { t: tr, locale } = useI18n();
   const view = useSyncExternalStore(
     subscribeToView,
     currentView,
@@ -729,15 +714,15 @@ export function Workspace({
     return (
       <main className="cs-loading">
         <Brand />
-        <p role="status">Opening workspace…</p>
+        <p role="status">{tr("Opening workspace…")}</p>
       </main>
     );
   if (!d && error)
     return (
       <main className="cs-loading">
         <Brand />
-        <p role="alert">{error}</p>
-        <button onClick={refresh}>Retry connection</button>
+        <p role="alert">{tr(error)}</p>
+        <button onClick={refresh}>{tr("Retry connection")}</button>
       </main>
     );
   if (!d)
@@ -777,13 +762,11 @@ export function Workspace({
           e.preventDefault();
           document.getElementById("workspace-main")?.focus();
         }}
-      >
-        Skip to content
-      </a>
+      >{tr("Skip to content")}</a>
       {drawer && (
         <button
           className="cs-scrim"
-          aria-label="Close navigation"
+          aria-label={tr("Close navigation")}
           onClick={() => setDrawer(false)}
         />
       )}
@@ -798,7 +781,7 @@ export function Workspace({
             onClick={toggleSidebar}
             aria-controls="workspace-sidebar"
             aria-expanded={!collapsed}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={tr(collapsed ? "Expand sidebar" : "Collapse sidebar")}
             data-tip={collapsed ? "Expand sidebar" : undefined}
           >
             <PanelLeftClose size={18} className="cs-toggle-icon" />
@@ -807,25 +790,25 @@ export function Workspace({
         <button
           className="cs-close"
           onClick={() => setDrawer(false)}
-          aria-label="Close menu"
+          aria-label={tr("Close menu")}
         >
           <X />
         </button>
         <div className="cs-worklabel">
-          <span className="cs-overline">Workspace</span>
-          <b>{roles[role]} portal</b>
+          <span className="cs-overline">{tr("Workspace")}</span>
+          <b>{tr(`${roles[role]} portal`)}</b>
         </div>
-        <nav aria-label="Workspace">
+        <nav aria-label={tr("Workspace")}>
           {links.map(([name, Icon]) => (
             <button
               key={name}
               className={name === active ? "selected" : ""}
               aria-current={name === active ? "page" : undefined}
               onClick={() => go(name)}
-              data-tip={name}
+              data-tip={tr(name)}
             >
               <Icon size={18} />
-              <span className="cs-nav-label">{name}</span>
+              <span className="cs-nav-label">{tr(name)}</span>
             </button>
           ))}
         </nav>
@@ -839,21 +822,21 @@ export function Workspace({
               setDrawer(false);
             }}
             aria-current={view === "Profile" ? "page" : undefined}
-            aria-label="Open your profile"
-            data-tip="Profile"
+            aria-label={tr("Open your profile")}
+            data-tip={tr("Profile")}
           >
             <span className="cs-avatar">
               {d.user.username.slice(0, 2).toUpperCase()}
             </span>
             <span className="cs-profile-name">
               <b>{d.user.username}</b>
-              <small>{role === "admin" ? "Administrator" : role}</small>
+              <small>{tr(role === "admin" ? "Administrator" : role)}</small>
             </span>
           </button>
           <button
             className="cs-signout"
-            aria-label="Sign out"
-            data-tip="Sign out"
+            aria-label={tr("Sign out")}
+            data-tip={tr("Sign out")}
             onClick={signOut}
           >
             <LogOut size={17} />
@@ -865,7 +848,7 @@ export function Workspace({
           <button
             className="cs-mobile"
             onClick={() => setDrawer(true)}
-            aria-label="Open menu"
+            aria-label={tr("Open menu")}
           >
             <Menu />
           </button>
@@ -875,18 +858,19 @@ export function Workspace({
               onClick={toggleSidebar}
               aria-controls="workspace-sidebar"
               aria-expanded={!collapsed}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={tr(collapsed ? "Expand sidebar" : "Collapse sidebar")}
+              title={tr(collapsed ? "Expand sidebar" : "Collapse sidebar")}
             >
               <PanelLeftClose size={16} className="cs-toggle-icon" />
             </button>
-            {roles[role]}
+            {tr(roles[role])}
             <ChevronRight size={13} />
-            <b>{active}</b>
+            <b>{tr(active)}</b>
           </span>
           <span>
             <CalendarDays size={15} />
-            {dateLabel(new Date().toISOString())}
+            {dateLabel(new Date().toISOString(), locale)}
+            <LanguageSwitch />
             <ThemeToggle />
           </span>
         </header>
@@ -896,7 +880,7 @@ export function Workspace({
         <main tabIndex={-1} id="workspace-main" className="cs-main">
           {error && (
             <p role="alert" className="cs-error">
-              {error}
+              {tr(error)}
             </p>
           )}
           <div key={view} className="cs-view" ref={stagger}>
@@ -905,10 +889,9 @@ export function Workspace({
               {!view.startsWith("case/") && (
                 <div className="cs-pagehead">
                   <div>
-                    <small className="cs-overline">
-                      ClaimShield / {roles[role]}
+                    <small className="cs-overline">{tr("ClaimShield /")}{" "}{tr(roles[role])}
                     </small>
-                    <h1>{active === "Overview" ? "Dashboard" : active}</h1>
+                    <h1>{tr(active === "Overview" ? "Dashboard" : active)}</h1>
                   </div>
                   <button
                     className="cs-refresh"
@@ -936,7 +919,7 @@ export function Workspace({
                     }}
                   >
                     <RefreshCw size={15} className="cs-refresh-icon" />
-                    {refreshing ? "Refreshing…" : "Refresh"}
+                    {tr(refreshing ? "Refreshing…" : "Refresh")}
                   </button>
                 </div>
               )}
@@ -968,17 +951,17 @@ export function Workspace({
               ) : active === "Evaluation" ? (
                 <EvaluationView />
               ) : active === "Audit log" ? (
-                <Panel title="Recent account and claim activity">
+                <Panel title={tr("Recent account and claim activity")}>
                   {d.audit?.map((r, i) => (
                     <div className="cs-row" key={i}>
                       <span>
                         <Activity size={15} />
-                        {words(r.action)}
+                        {tr(words(r.action))}
                         <small>
                           {r.actor} · {r.subject}
                         </small>
                       </span>
-                      <time>{new Date(r.at).toLocaleString()}</time>
+                      <time>{new Date(r.at).toLocaleString(locale)}</time>
                     </div>
                   ))}
                 </Panel>

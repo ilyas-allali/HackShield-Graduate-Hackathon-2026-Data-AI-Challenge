@@ -1,3 +1,5 @@
+"use client";
+import { useI18n } from "@/i18n/client";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DISPOSITION_LABELS, FIELD_LABELS, ROUTE_LABELS, describeSignals, formatEur } from "@/lib/review";
@@ -22,7 +24,8 @@ function when(at: string | null): string {
 }
 
 function List({ items, empty }: { items: string[]; empty: string }) {
-  if (items.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>;
+  const { t: tr } = useI18n();
+  if (items.length === 0) return <p className="text-sm text-muted-foreground">{tr(empty)}</p>;
   return (
     <ul className="list-disc space-y-1 pl-5 text-sm">
       {items.map((item) => (
@@ -41,6 +44,7 @@ export function DecisionSummary({
   packet: Map<string, Evidence>;
   signals?: FraudSignalDetail[];
 }) {
+  const { t: tr, locale } = useI18n();
   const d = review.automated_recommendation;
   const human = review.action !== "automated";
   const requested = (review.detail?.requested_fields ?? []) as RequestableField[];
@@ -49,44 +53,42 @@ export function DecisionSummary({
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardDescription>Effective disposition · version {review.version}</CardDescription>
+          <CardDescription>{tr("Effective disposition · version")}{" "}{review.version}</CardDescription>
           <CardTitle className="flex flex-wrap items-center gap-2 text-xl">
-            {DISPOSITION_LABELS[review.disposition] ?? review.disposition}
+            {tr(DISPOSITION_LABELS[review.disposition] ?? review.disposition)}
             {review.disposition === "covered" && review.eligible_amount_eur !== null && (
-              <span className="font-mono text-base font-normal">{formatEur(review.eligible_amount_eur)}</span>
+              <span className="font-mono text-base font-normal">{formatEur(review.eligible_amount_eur, locale)}</span>
             )}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm">
           <p>
-            <span className="font-medium">{ACTION_LABELS[review.action]}</span>
-            {human && <> by {review.actor ?? "a reviewer"}</>}, {when(review.at)}.
+            <span className="font-medium">{tr(ACTION_LABELS[review.action])}</span>
+            {human && <>{" "}{tr("by")}{" "}{tr(review.actor ?? "a reviewer")}</>}, {tr(when(review.at))}.
           </p>
           {human && review.detail?.justification && (
             <blockquote className="border-l-2 pl-3 text-muted-foreground">{review.detail.justification}</blockquote>
           )}
           {requested.length > 0 && (
-            <p>Requested: {requested.map((f) => FIELD_LABELS[f] ?? f).join(", ")}</p>
+            <p>{tr("Requested:")}{" "}{requested.map((f) => tr(FIELD_LABELS[f] ?? f)).join(", ")}</p>
           )}
           {human && (
-            <p className="text-xs text-muted-foreground">
-              The automated recommendation below is kept unchanged for comparison.
-            </p>
+            <p className="text-xs text-muted-foreground">{tr("The automated recommendation below is kept unchanged for comparison.")}</p>
           )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Automated recommendation</CardTitle>
-          <CardDescription>{d.explanation}</CardDescription>
+          <CardTitle>{tr("Automated recommendation")}</CardTitle>
+          <CardDescription>{d.explanation.split(/(?<=\.)\s+/).map(sentence => tr(sentence)).join(" ")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="flex flex-wrap gap-2">
-            <Badge variant="outline">Decision: {d.decision.replace("_", " ")}</Badge>
-            <Badge variant={d.route === "automatic" ? "outline" : "secondary"}>Route: {ROUTE_LABELS[d.route]}</Badge>
-            <Badge variant="outline">Confidence: {percent(d.confidence)}</Badge>
-            <Badge variant="outline">Evidence completeness: {percent(d.evidence_completeness)}</Badge>
+            <Badge variant="outline">{tr("Decision:")}{" "}{tr(d.decision.replace("_", " "))}</Badge>
+            <Badge variant={d.route === "automatic" ? "outline" : "secondary"}>{tr("Route:")}{" "}{tr(ROUTE_LABELS[d.route])}</Badge>
+            <Badge variant="outline">{tr("Confidence:")}{" "}{percent(d.confidence)}</Badge>
+            <Badge variant="outline">{tr("Evidence completeness:")}{" "}{percent(d.evidence_completeness)}</Badge>
           </div>
 
           <dl className="grid grid-cols-3 gap-3 text-sm">
@@ -98,36 +100,36 @@ export function DecisionSummary({
               ] as const
             ).map(([label, value]) => (
               <div key={label} className="rounded-md border p-3">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="font-mono">{formatEur(value)}</dd>
+                <dt className="text-xs text-muted-foreground">{tr(label)}</dt>
+                <dd className="font-mono">{formatEur(value, locale)}</dd>
               </div>
             ))}
           </dl>
 
           <section className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold">Applicable clauses</h3>
-              <List items={d.applicable_clauses} empty="None cited." />
+              <h3 className="text-sm font-semibold">{tr("Applicable clauses")}</h3>
+              <List items={d.applicable_clauses} empty={tr("None cited.")} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold">Missing documents</h3>
-              <List items={d.missing_documents} empty="None." />
+              <h3 className="text-sm font-semibold">{tr("Missing documents")}</h3>
+              <List items={d.missing_documents} empty={tr("None.")} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold">Recommended actions</h3>
-              <List items={d.recommended_actions} empty="None." />
+              <h3 className="text-sm font-semibold">{tr("Recommended actions")}</h3>
+              <List items={d.recommended_actions} empty={tr("None.")} />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold">Risk indicators raised</h3>
-              <List items={describeSignals(d.fraud_signals, signals)} empty="No risk indicator raised." />
+              <h3 className="text-sm font-semibold">{tr("Risk indicators raised")}</h3>
+              <List items={describeSignals(d.fraud_signals, signals)} empty={tr("No risk indicator raised.")} />
               {d.fraud_signals.length > 0 && (
-                <p className="text-xs text-muted-foreground">Indicators call for review; they are not proof of fraud.</p>
+                <p className="text-xs text-muted-foreground">{tr("Indicators call for review; they are not proof of fraud.")}</p>
               )}
             </div>
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold">Cited evidence ({d.citations.length})</h3>
+            <h3 className="text-sm font-semibold">{tr("Cited evidence (")}{d.citations.length})</h3>
             <ul className="space-y-1 text-sm">
               {d.citations.map((id) => {
                 const ev = packet.get(id);
@@ -139,7 +141,7 @@ export function DecisionSummary({
                         {ev.claim} <span className="text-xs">({ev.source_type}, {Math.round(ev.confidence * 100)}%)</span>
                       </span>
                     ) : (
-                      <span className="text-xs text-muted-foreground">Evidence text not loaded for this version.</span>
+                      <span className="text-xs text-muted-foreground">{tr("Evidence text not loaded for this version.")}</span>
                     )}
                   </li>
                 );

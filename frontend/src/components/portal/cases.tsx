@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Download, FileText } from "lucide-react";
@@ -32,6 +33,7 @@ export function Claims({
   rows: Claim[];
   open: (id: string) => void;
 }) {
+  const { t: tr, locale } = useI18n();
   const [q, setQ] = useState("");
   const filtered = rows.filter((c) =>
     (
@@ -50,20 +52,20 @@ export function Claims({
   );
   return (
     <Panel
-      title="Claim register"
+      title={tr("Claim register")}
       side={<span className="cs-count">{rows.length}</span>}
     >
       <div className="cs-searchbar">
         <SearchField
-          aria-label="Search claims"
-          placeholder="Search by claim, customer or status"
+          aria-label={tr("Search claims")}
+          placeholder={tr("Search by claim, customer or status")}
           value={q}
           onValueChange={setQ}
           shortcut
         />
         {q && (
           <span className="cs-search-count" aria-live="polite">
-            {filtered.length} of {rows.length}
+            {filtered.length}{" "}{tr("of")}{" "}{rows.length}
           </span>
         )}
       </div>
@@ -72,9 +74,9 @@ export function Claims({
           <table>
             <thead>
               <tr>
-                <th>Claim</th>
-                <th>Submitted</th>
-                <th>Status</th>
+                <th>{tr("Claim")}</th>
+                <th>{tr("Submitted")}</th>
+                <th>{tr("Status")}</th>
                 <th></th>
               </tr>
             </thead>
@@ -83,17 +85,17 @@ export function Claims({
                 <tr key={c.id}>
                   <td>
                     <button className="cs-name" onClick={() => open(c.id)}>
-                      {c.title}
+                      {tr(c.title)}
                       <small>{c.id}</small>
                     </button>
                   </td>
-                  <td>{dateLabel(c.created)}</td>
+                  <td>{dateLabel(c.created, locale)}</td>
                   <td>
                     <Status value={c.status} />
                   </td>
                   <td>
                     <button
-                      aria-label={"Open " + c.id}
+                      aria-label={tr("Open " + c.id)}
                       onClick={() => open(c.id)}
                     >
                       <ArrowRight size={17} />
@@ -106,9 +108,9 @@ export function Claims({
         </div>
       ) : (
         <Empty>
-          {q
+          {tr(q
             ? "No matching claims."
-            : "Claims will appear here when submitted or assigned."}
+            : "Claims will appear here when submitted or assigned.")}
         </Empty>
       )}
     </Panel>
@@ -125,22 +127,20 @@ export function SubmitClaim({
   /** Policies recorded as this customer's; only these can be claimed on. */
   policies?: string[];
 }) {
+  const { t: tr } = useI18n();
   if (!policies.length)
     return (
-      <Panel title="Incident details">
-        <Empty>
-          No policy is linked to your account yet, so a claim cannot be filed.
-          Ask your investigator to add your policy number to your account.
-        </Empty>
+      <Panel title={tr("Incident details")}>
+        <Empty>{tr("No policy is linked to your account yet, so a claim cannot be filed. Ask your investigator to add your policy number to your account.")}</Empty>
       </Panel>
     );
   const labels = new Map(demoPolicies.map((p) => [p.id, p.label]));
   return (
-    <Panel title="Incident details">
+    <Panel title={tr("Incident details")}>
       <ActionForm
-        label="Submit claim"
-        success="Claim submitted"
-        successDetail="Processing has started. Follow it on the claim page."
+        label={tr("Submit claim")}
+        success={tr("Claim submitted")}
+        successDetail={tr("Processing has started. Follow it on the claim page.")}
         run={async (f) => {
           if (!f.get("estimated_amount_eur")) f.delete("estimated_amount_eur");
           const r = await api<{ id: string }>("/claims", "POST", f);
@@ -148,18 +148,18 @@ export function SubmitClaim({
         }}
       >
         <div className="cs-two">
-          <Field name="Policy number">
+          <Field name={tr("Policy number")}>
             <SelectField
               name="policy_id"
               required
               defaultValue={policies[0]}
               options={policies.map((id) => ({
                 value: id,
-                label: labels.has(id) ? `${id} · ${labels.get(id)}` : id,
+                label: labels.has(id) ? `${id} · ${tr(labels.get(id))}` : id,
               }))}
             />
           </Field>
-          <Field name="Incident date">
+          <Field name={tr("Incident date")}>
             <DateField
               name="incident_date"
               required
@@ -168,7 +168,7 @@ export function SubmitClaim({
             />
           </Field>
         </div>
-        <Field name="Incident type">
+        <Field name={tr("Incident type")}>
           <SelectField
             name="incident_type"
             options={[
@@ -181,10 +181,10 @@ export function SubmitClaim({
           />
         </Field>
         <div className="cs-two">
-          <Field name="Vehicle registration (optional)">
+          <Field name={tr("Vehicle registration (optional)")}>
             <input name="registration" maxLength={40} />
           </Field>
-          <Field name="Estimated loss in EUR (optional)">
+          <Field name={tr("Estimated loss in EUR (optional)")}>
             <input
               type="number"
               min="0"
@@ -194,7 +194,7 @@ export function SubmitClaim({
             />
           </Field>
         </div>
-        <Field name="What happened?">
+        <Field name={tr("What happened?")}>
           <textarea name="description" required maxLength={1500} rows={4} />
         </Field>
         <SupportingFiles />
@@ -204,6 +204,7 @@ export function SubmitClaim({
 }
 
 function CustomerLetter({ href }: { href: string }) {
+  const { t: tr } = useI18n();
   const [body, setBody] = useState("");
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -226,17 +227,17 @@ function CustomerLetter({ href }: { href: string }) {
   }, [href, attempt]);
 
   return (
-    <Panel title="Decision letter" side={
-      <a className="cs-link" href={href} download><Download size={16} /> Download letter</a>
+    <Panel title={tr("Decision letter")} side={
+      <a className="cs-link" href={href} download><Download size={16} />{" "}{tr("Download letter")}</a>
     }>
       {body ? <div className="cs-letter-text">{body}</div> : failed ? (
-        <p role="alert">The letter could not be loaded.{" "}
+        <p role="alert">{tr("The letter could not be loaded.")}{" "}
           <button type="button" className="cs-link" onClick={() => {
             setFailed(false);
             setAttempt(n => n + 1);
-          }}>Try again</button>
+          }}>{tr("Try again")}</button>
         </p>
-      ) : <p role="status">Loading your letter…</p>}
+      ) : <p role="status">{tr("Loading your letter…")}</p>}
     </Panel>
   );
 }
@@ -252,6 +253,7 @@ export function CaseDesk({
   back: () => void;
   reload: () => void;
 }) {
+  const { t: tr, locale } = useI18n();
   const [c, set] = useState<Detail | null>(null),
     [error, setError] = useState(""),
     [tick, bump] = useState(0),
@@ -291,10 +293,10 @@ export function CaseDesk({
   if (error)
     return (
       <div role="alert">
-        {error} <button onClick={back}>Back to claims</button>
+        {tr(error)} <button onClick={back}>{tr("Back to claims")}</button>
       </div>
     );
-  if (!c) return <p role="status">Loading claim…</p>;
+  if (!c) return <p role="status">{tr("Loading claim…")}</p>;
   const files = c.attachments || [],
     ev = c.evidence || [],
     base = "/portal-api" + root,
@@ -302,24 +304,23 @@ export function CaseDesk({
   return (
     <div className="cs-stack">
       <button className="cs-link" onClick={back}>
-        <ArrowLeft size={15} /> Claims
-      </button>
+        <ArrowLeft size={15} />{" "}{tr("Claims")}</button>
       <div className="cs-detailhead">
         <div>
           <small className="cs-mono">{c.id}</small>
-          <h1>{c.title}</h1>
+          <h1>{tr(c.title)}</h1>
         </div>
         <Status value={c.status} />
       </div>
       {!front && (
-        <nav className="cs-tabs" aria-label="Claim views">
+        <nav className="cs-tabs" aria-label={tr("Claim views")}>
           {["Overview", "Evidence", "Graph", "Review", "Assistant"].map((t) => (
             <button
               key={t}
               aria-current={t === tab ? "page" : undefined}
               onClick={() => setTab(t)}
             >
-              {t}
+              {tr(t)}
             </button>
           ))}
         </nav>
@@ -328,40 +329,40 @@ export function CaseDesk({
       <div key={tab} className="cs-tab-body" ref={stagger}>
         {tab === "Overview" && (
           <>
-            <Panel title={front ? "Claim progress" : "Case summary"}>
+            <Panel title={tr(front ? "Claim progress" : "Case summary")}>
               <dl className="cs-kv">
                 <div>
-                  <dt>Current status</dt>
+                  <dt>{tr("Current status")}</dt>
                   <dd>
                     <Status value={c.status} />
                   </dd>
                 </div>
                 <div>
-                  <dt>Submitted</dt>
-                  <dd>{dateLabel(c.created)}</dd>
+                  <dt>{tr("Submitted")}</dt>
+                  <dd>{dateLabel(c.created, locale)}</dd>
                 </div>
                 {c.amount != null && (
                   <div>
-                    <dt>Eligible compensation</dt>
-                    <dd>{eur(c.amount)}</dd>
+                    <dt>{tr("Eligible compensation")}</dt>
+                    <dd>{eur(c.amount, locale)}</dd>
                   </div>
                 )}
                 {!front && c.decision && (
                   <>
                     <div>
-                      <dt>AI recommendation</dt>
-                      <dd>{words(c.decision.decision)}</dd>
+                      <dt>{tr("AI recommendation")}</dt>
+                      <dd>{tr(words(c.decision.decision))}</dd>
                     </div>
                     <div>
-                      <dt>Fraud risk indicator</dt>
+                      <dt>{tr("Fraud risk indicator")}</dt>
                       <dd>
-                        {c.risk_band} · {c.decision.fraud_score ?? "Unassessed"}
+                        {tr(c.risk_band)} · {tr(c.decision.fraud_score ?? "Unassessed")}
                       </dd>
                     </div>
                   </>
                 )}
               </dl>
-              {!front && c.decision && <p>{c.decision.explanation}</p>}
+              {!front && c.decision && <p>{c.decision.explanation.split(/(?<=\.)\s+/).map(sentence => tr(sentence)).join(" ")}</p>}
               {!front &&
                 c.signals?.map((s) => (
                   <p key={s.signal_id}>
@@ -370,29 +371,27 @@ export function CaseDesk({
                 ))}
               {!front && letterAvailable && (
                   <div className="cs-actions">
-                    <a className="cs-link" href={base + "/letter"} download>
-                      <Download size={16} /> Decision letter
-                    </a>
+                    <a className="cs-link" href={base + "/letter?language=" + locale} download>
+                      <Download size={16} />{" "}{tr("Decision letter")}</a>
                     <a className="cs-link" href={base + "/report"} download>
-                      <Download size={16} /> Investigation report
-                    </a>
+                      <Download size={16} />{" "}{tr("Investigation report")}</a>
                   </div>
                 )}
             </Panel>
             {front && letterAvailable && (
-              <CustomerLetter key={JSON.stringify([id, c.version, c.status])} href={base + "/letter"} />
+              <CustomerLetter key={JSON.stringify([id, c.version, c.status, locale])} href={base + "/letter?language=" + locale} />
             )}
             {c.status === "missing" && (
-              <Panel title="Requested documents">
+              <Panel title={tr("Requested documents")}>
                 <p>
-                  {c.requested.map(words).join(", ") ||
-                    "Additional supporting documents requested."}
+                  {tr(c.requested.map(field => tr(words(field))).join(", ") ||
+                    "Additional supporting documents requested.")}
                 </p>
                 {front && (
                   <ActionForm
-                    label="Send documents"
-                    success="Documents sent"
-                    successDetail="Your claim is being processed again with the new files."
+                    label={tr("Send documents")}
+                    success={tr("Documents sent")}
+                    successDetail={tr("Your claim is being processed again with the new files.")}
                     after={refresh}
                     run={(f) => {
                       if (!f.has("files"))
@@ -410,24 +409,20 @@ export function CaseDesk({
               c.version &&
               !["queued", "running"].includes(c.status) &&
               !!c.failed_extractions?.length && (
-                <Panel title="Failed extractions">
-                  <p>
-                    These files were received but could not be read, so the
-                    decision was made without them. Retrying reads the stored
-                    files again; no new upload is needed.
-                  </p>
+                <Panel title={tr("Failed extractions")}>
+                  <p>{tr("These files were received but could not be read, so the decision was made without them. Retrying reads the stored files again; no new upload is needed.")}</p>
                   <ul>
                     {c.failed_extractions.map((a) => (
                       <li key={a.asset_id}>
                         {a.filename ?? a.asset_id} ·{" "}
-                        {a.errors.map(words).join(", ")}
+                        {a.errors.map(code => tr(words(code))).join(", ")}
                       </li>
                     ))}
                   </ul>
                   <ActionForm
-                    label="Retry failed extraction"
-                    success="Retry started"
-                    successDetail="The stored files are being read again."
+                    label={tr("Retry failed extraction")}
+                    success={tr("Retry started")}
+                    successDetail={tr("The stored files are being read again.")}
                     after={refresh}
                     run={() =>
                       api(root + "/retry-extraction", "POST", {
@@ -440,10 +435,10 @@ export function CaseDesk({
                 </Panel>
               )}
             {d.user.role === "admin" && (
-              <Panel title="Claim assignment">
+              <Panel title={tr("Claim assignment")}>
                 <ActionForm
-                  label="Save assignment"
-                  success="Assignment saved"
+                  label={tr("Save assignment")}
+                  success={tr("Assignment saved")}
                   after={refresh}
                   run={(f) =>
                     api(root + "/assignment", "PUT", {
@@ -454,7 +449,7 @@ export function CaseDesk({
                 >
                   <div className="cs-two">
                     {(["customer", "investigator"] as const).map((role) => (
-                      <Field key={role} name={role}>
+                      <Field key={role} name={tr(role)}>
                         <SelectField
                           name={role}
                           defaultValue={
@@ -480,8 +475,8 @@ export function CaseDesk({
         )}
         {tab === "Evidence" && (
           <>
-            <Panel title="Original attachments">
-              {files.length === 0 && <Empty>No attachments available.</Empty>}
+            <Panel title={tr("Original attachments")}>
+              {files.length === 0 && <Empty>{tr("No attachments available.")}</Empty>}
               {files.map((a) => {
                 const url = base + "/assets/" + encodeURIComponent(a.id);
                 const masks = ev.flatMap((e) => {
@@ -530,7 +525,7 @@ export function CaseDesk({
                         {regions.map((r, i) => (
                           <span
                             key={i}
-                            title={r.label}
+                            title={tr(r.label)}
                             style={{
                               left: r.bbox[0] * 100 + "%",
                               top: r.bbox[1] * 100 + "%",
@@ -547,14 +542,11 @@ export function CaseDesk({
                         href={base + "/assets/" + encodeURIComponent(m.id)}
                         target="_blank"
                         rel="noreferrer"
-                      >
-                        View segmentation mask · {m.name}
+                      >{tr("View segmentation mask ·")}{" "}{m.name}
                       </a>
                     ))}
                     {regions.length > 0 && !masks.length && (
-                      <small>
-                        Detected regions shown. No segmentation mask supplied.
-                      </small>
+                      <small>{tr("Detected regions shown. No segmentation mask supplied.")}</small>
                     )}
                     {a.type.startsWith("audio/") && (
                       <audio controls src={url} />
@@ -563,7 +555,7 @@ export function CaseDesk({
                 );
               })}
             </Panel>
-            <Panel title="Extracted observations and policy clauses">
+            <Panel title={tr("Extracted observations and policy clauses")}>
               <div className="cs-evidence">
                 {ev
                   .filter((e) => e.attributes?.field !== "processing_receipt")
@@ -575,21 +567,21 @@ export function CaseDesk({
           </>
         )}
         {tab === "Graph" && (
-          <Panel title="Evidence relationships">
+          <Panel title={tr("Evidence relationships")}>
             {c.graph ? (
               <EvidenceGraph graph={c.graph} />
             ) : (
-              <Empty>The graph becomes available after assessment.</Empty>
+              <Empty>{tr("The graph becomes available after assessment.")}</Empty>
             )}
           </Panel>
         )}
         {tab === "Review" && (
-          <Panel title="Investigator decision">
+          <Panel title={tr("Investigator decision")}>
             {c.version ? (
               <ActionForm
-                label="Record review"
-                success="Review recorded"
-                successDetail="A new decision version was published."
+                label={tr("Record review")}
+                success={tr("Review recorded")}
+                successDetail={tr("A new decision version was published.")}
                 after={refresh}
                 run={(f) =>
                   api(root + "/review", "POST", {
@@ -602,7 +594,7 @@ export function CaseDesk({
                   })
                 }
               >
-                <Field name="Action">
+                <Field name={tr("Action")}>
                   <SelectField
                     name="action"
                     value={action}
@@ -616,7 +608,7 @@ export function CaseDesk({
                   />
                 </Field>
                 {action === "request_evidence" && (
-                  <Field name="Document required">
+                  <Field name={tr("Document required")}>
                     <SelectField
                       name="fields"
                       options={[
@@ -631,7 +623,7 @@ export function CaseDesk({
                   </Field>
                 )}
                 <fieldset>
-                  <legend>Supporting evidence</legend>
+                  <legend>{tr("Supporting evidence")}</legend>
                   {ev.map((e) => (
                     <label className="cs-check" key={e.evidence_id}>
                       <input
@@ -643,36 +635,37 @@ export function CaseDesk({
                     </label>
                   ))}
                 </fieldset>
-                <Field name="Justification">
+                <Field name={tr("Justification")}>
                   <textarea name="justification" rows={3} required />
                 </Field>
               </ActionForm>
             ) : (
-              <Empty>The claim is awaiting an automated recommendation.</Empty>
+              <Empty>{tr("The claim is awaiting an automated recommendation.")}</Empty>
             )}
           </Panel>
         )}
         {tab === "Assistant" && (
-          <Panel title="Claim investigation assistant">
+          <Panel title={tr("Claim investigation assistant")}>
             {c.version ? (
               <>
                 <ActionForm
-                  label="Ask assistant"
+                  label={tr("Ask assistant")}
                   success={false}
                   run={async (f) =>
                     setAsk(
                       await api(root + "/chat", "POST", {
                         question: f.get("question"),
+                        language: locale,
                       }),
                     )
                   }
                 >
-                  <Field name="Question about this claim">
+                  <Field name={tr("Question about this claim")}>
                     <textarea
                       required
                       name="question"
                       rows={2}
-                      placeholder="Which policy clauses apply?"
+                      placeholder={tr("Which policy clauses apply?")}
                     />
                   </Field>
                 </ActionForm>
@@ -684,9 +677,7 @@ export function CaseDesk({
                 )}
               </>
             ) : (
-              <Empty>
-                Validated evidence is needed before asking a question.
-              </Empty>
+              <Empty>{tr("Validated evidence is needed before asking a question.")}</Empty>
             )}
           </Panel>
         )}

@@ -976,3 +976,9 @@ input[type="file"]::file-selector-button:hover {
     animation: none;
   }
 }
+
+.cs-language { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; color: inherit; }
+.cs-language select { color: inherit; font: inherit; font-size: .85rem; cursor: pointer; max-width: 6rem; }
+.cs-language option { color: CanvasText; background: Canvas; }
+.cs-login-controls { position: absolute; top: 18px; right: 20px; display: flex; gap: 12px; align-items: center; }
+@media print { .cs-language { display: none; } }

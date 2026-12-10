@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { ArrowLeft, FileText } from "lucide-react";
 
@@ -48,6 +49,7 @@ export default async function ClaimPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string }>;
 }) {
+  const { t: tr } = await getI18n();
   const { id } = await params;
   const { tab } = await searchParams;
   const claimId = decodeURIComponent(id);
@@ -66,8 +68,7 @@ export default async function ClaimPage({
 
   const back = (
     <Link href="/review-queue" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-      <ArrowLeft className="size-4" aria-hidden /> All claims
-    </Link>
+      <ArrowLeft className="size-4" aria-hidden />{" "}{tr("All claims")}</Link>
   );
 
   // A claim still being processed has no evidence yet: show its timeline instead of an error.
@@ -77,7 +78,7 @@ export default async function ClaimPage({
       <div className="space-y-4">
         {back}
         <h1 className="font-mono text-xl">{claimId}</h1>
-        <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">{REASONS[result.reason]}</p>
+        <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">{tr(REASONS[result.reason])}</p>
       </div>
     );
   }
@@ -106,22 +107,21 @@ export default async function ClaimPage({
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="break-all font-mono text-2xl font-semibold">{claimId}</h1>
         {store && <Badge variant="outline">{store.domain}</Badge>}
-        {store && <span className="text-sm text-muted-foreground">{store.evidences.length} evidence items</span>}
+        {store && <span className="text-sm text-muted-foreground">{store.evidences.length}{" "}{tr("evidence items")}</span>}
         <Link
           href={`/claims/${encodeURIComponent(claimId)}/report`}
           className="ml-auto inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
         >
-          <FileText className="size-4" aria-hidden /> Report
-        </Link>
+          <FileText className="size-4" aria-hidden />{" "}{tr("Report")}</Link>
       </header>
 
       <Tabs defaultValue={initialTab} className="space-y-4">
         <TabsList>
-          {hasTimeline && <TabsTrigger value="timeline">Processing</TabsTrigger>}
-          <TabsTrigger value="evidence">Evidence</TabsTrigger>
-          <TabsTrigger value="decision">Decision &amp; review</TabsTrigger>
-          {review.ok && <TabsTrigger value="chat">Ask</TabsTrigger>}
-          <TabsTrigger value="graph">Investigation graph</TabsTrigger>
+          {hasTimeline && <TabsTrigger value="timeline">{tr("Processing")}</TabsTrigger>}
+          <TabsTrigger value="evidence">{tr("Evidence")}</TabsTrigger>
+          <TabsTrigger value="decision">{tr("Decision & review")}</TabsTrigger>
+          {review.ok && <TabsTrigger value="chat">{tr("Ask")}</TabsTrigger>}
+          <TabsTrigger value="graph">{tr("Investigation graph")}</TabsTrigger>
         </TabsList>
 
         {hasTimeline && (
@@ -132,19 +132,18 @@ export default async function ClaimPage({
 
         <TabsContent value="evidence">
           {!result.ok || !store ? (
-            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-              Evidence: {REASONS[result.ok ? "not_found" : result.reason]}
+            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">{tr("Evidence:")}{" "}{tr(REASONS[result.ok ? "not_found" : result.reason])}
             </p>
           ) : (
           <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="space-y-6">
               {groups.length === 0 && (
-                <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">No evidence recorded.</p>
+                <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">{tr("No evidence recorded.")}</p>
               )}
               {groups.map(([source, items]) => (
                 <section key={source} className="space-y-3">
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    {SOURCE_LABELS[source]} <span className="font-normal">({items.length})</span>
+                    {tr(SOURCE_LABELS[source])} <span className="font-normal">({items.length})</span>
                   </h2>
                   {items.map((ev) => (
                     <EvidenceCard key={ev.evidence_id} evidence={ev} />
@@ -158,12 +157,10 @@ export default async function ClaimPage({
               ) : (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Risk indicators</CardTitle>
-                    <CardDescription>{REASONS[fraud.reason]}</CardDescription>
+                    <CardTitle>{tr("Risk indicators")}</CardTitle>
+                    <CardDescription>{tr(REASONS[fraud.reason])}</CardDescription>
                   </CardHeader>
-                  <CardContent className="text-xs text-muted-foreground">
-                    The snapshot&apos;s own fraud field is not shown: it can hold a placeholder score.
-                  </CardContent>
+                  <CardContent className="text-xs text-muted-foreground">{tr("The snapshot's own fraud field is not shown: it can hold a placeholder score.")}</CardContent>
                 </Card>
               )}
               <ConsistencyPanel consistency={store.consistency} />
@@ -202,8 +199,7 @@ export default async function ClaimPage({
               </aside>
             </div>
           ) : (
-            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-              Decision: {REASONS[review.reason]}
+            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">{tr("Decision:")}{" "}{tr(REASONS[review.reason])}
             </p>
           )}
         </TabsContent>
@@ -220,8 +216,7 @@ export default async function ClaimPage({
           {graph.ok ? (
             <EvidenceGraph graph={graph.data} />
           ) : (
-            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
-              Investigation graph: {REASONS[graph.reason]}
+            <p className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">{tr("Investigation graph:")}{" "}{tr(REASONS[graph.reason])}
             </p>
           )}
         </TabsContent>

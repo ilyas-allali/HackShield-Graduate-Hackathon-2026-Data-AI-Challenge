@@ -132,11 +132,11 @@ export function reviewError(reason: string): string {
   return REVIEW_ERRORS[reason] ?? `The review was rejected (${reason}).`;
 }
 
-export function formatEur(value: string | number | null | undefined): string {
+export function formatEur(value: string | number | null | undefined, locale = "en-IE"): string {
   if (value === null || value === undefined || value === "") return "—";
   const n = typeof value === "number" ? value : Number(value);
   if (!Number.isFinite(n)) return String(value);
-  return new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(n);
+  return new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(n);
 }
 
 // Decision snapshots cite risk indicators by ID only. Describe each one from the

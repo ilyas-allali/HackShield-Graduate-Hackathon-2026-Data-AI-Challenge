@@ -673,3 +673,11 @@ Checked: one new pipeline test and one new intake test (231 backend tests), one 
 2. Bound single-page native PDF line prices to the extracted total. Added a distinct semantic verdict for incidental damage and deterministic checks against the quoted parts. Updated the fraud assessment cache signature.
 3. Configured a €2,000 default ceiling on the isolated judge worker. Standard installations retain the €1,000 default.
 4. Ran the regression suite against a newly migrated PostgreSQL database: 238 tests passed. Rebuilt the judge services. Replayed the original photo observations and newly parsed estimate in memory using the configured Gemini workflow. It confirmed three in-scope comparisons, returned no signals, and arbitration returned covered, automatic, €1,820. The replay did not publish a new claim decision.
+
+## French and English portals — 2026-12-10
+
+- Added a shared French translation catalog and a persistent language selector on sign-in, portal and staff pages. French is the default for new browsers.
+- Connected the selected language to the customer letter preview and download, investigation questions, calendar and currency displays. Source quotations retain their original wording.
+- Verified the production Docker build and all 87 frontend tests, TypeScript and ESLint. Browser checks covered all three roles, every role’s sidebar views, the staff analytics and review queue, switching a customer letter between languages, and the missing-page screen.
+- Ran the backend regression suite without a dedicated test database. It reported 191 passes and 47 skips.
+- Included three fictional repair-estimate PDFs in `output/pdf/` for manual claim intake tests.

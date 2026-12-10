@@ -1,3 +1,5 @@
+"use client";
+import { useI18n } from "@/i18n/client";
 import { AlertTriangle, CheckCircle2, HelpCircle } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,12 +12,13 @@ const STATUS = {
 } as const;
 
 export function ConsistencyPanel({ consistency }: { consistency: EvidenceStore["consistency"] }) {
+  const { t: tr } = useI18n();
   const s = STATUS[consistency.status];
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Consistency</CardTitle>
-        <CardDescription>Cross-checks between sources.</CardDescription>
+        <CardTitle>{tr("Consistency")}</CardTitle>
+        <CardDescription>{tr("Cross-checks between sources.")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         <p className={`flex items-center gap-2 font-medium ${s.className}`}>
