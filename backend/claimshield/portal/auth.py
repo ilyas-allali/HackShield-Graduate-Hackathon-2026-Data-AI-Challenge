@@ -152,6 +152,70 @@ def logout(request: Request, response: Response, db: Database):
     return {"signed_out": True}
 
 
+@router.get("/me/profile")
+def profile(request: Request, user: User, db: Database):
+    """The signed-in account plus when this browser session ends."""
+    expires = db.scalar(
+        select(PortalSession.expires).where(
+            PortalSession.digest == digest(request.cookies.get(COOKIE, ""))
+        )
+    )
+    return {
+        **public(user),
+        "session_expires": expires.isoformat() if expires else None,
+        "password_change": not demo_account(user),
+    }
+
+
+def demo_account(user):
+    # The judge demo prefills these passwords on the sign-in page, so changing
+    # one would lock every other judge out.
+    return bool(os.getenv(f"DEMO_{user.role.upper()}_PASSWORD")) and (
+        user.username == f"demo-{user.role}"
+    )
+
+
+class PasswordChange(Model):
+    current_password: str = Field(min_length=1, max_length=256)
+    new_password: Password
+
+
+@router.post("/me/password")
+def change_password(
+    body: PasswordChange, request: Request, user: User, db: Database
+):
+    if demo_account(user):
+        raise HTTPException(403, "demo_account_locked")
+    a = db.get(PortalAccount, user.username, with_for_update=True)
+    if a.locked_until and a.locked_until > datetime.now(timezone.utc):
+        raise HTTPException(429, "try_again_later")
+    salt, expected = a.password_hash.split(".")
+    if not hmac.compare_digest(
+        expected, derive(body.current_password, bytes.fromhex(salt))
+    ):
+        # Same lockout as sign-in, so this cannot be used to guess passwords.
+        a.failed += 1
+        if a.failed >= 8:
+            a.failed = 0
+            a.locked_until = datetime.now(timezone.utc) + timedelta(minutes=10)
+        db.commit()
+        raise HTTPException(403, "current_password_incorrect")
+    if body.new_password == body.current_password:
+        raise HTTPException(422, "password_unchanged")
+    a.password_hash = hash_password(body.new_password)
+    a.failed, a.locked_until = 0, None
+    # Sign out every other browser; this one stays signed in.
+    db.execute(
+        delete(PortalSession).where(
+            PortalSession.username == a.username,
+            PortalSession.digest != digest(request.cookies.get(COOKIE, "")),
+        )
+    )
+    audit(db, a.username, "own_password_changed", a.username)
+    db.commit()
+    return {"changed": True}
+
+
 class NewAccount(Model):
     username: Username
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)

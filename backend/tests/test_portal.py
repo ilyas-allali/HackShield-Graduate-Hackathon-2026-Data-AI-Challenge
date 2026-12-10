@@ -160,3 +160,77 @@ def test_browser_roles_and_claim_lifecycle(stack):
         admin.post(root + "/logout").status_code == 200
         and admin.get(root + "/me").status_code == 401
     )
+
+
+def test_own_profile_and_password_change(stack, monkeypatch):
+    _, bind = stack
+    root = "/portal-api"
+    password = "isolated-test-password"
+
+    def client():
+        return TestClient(app, headers={"x-portal-request": "1"})
+
+    def login(c, name, secret=password):
+        return c.post(root + "/login", json={"identifier": name, "password": secret})
+
+    with Session(bind) as db:
+        for name, role in (("selfserve", "customer"), ("demo-customer", "customer")):
+            create(
+                db,
+                NewAccount(
+                    username=name,
+                    email=name + "@example.test",
+                    role=role,
+                    password=password,
+                ),
+                "test",
+            )
+    first, second = client(), client()
+    assert login(first, "selfserve").status_code == login(second, "selfserve").status_code == 200
+    profile = first.get(root + "/me/profile").json()
+    assert profile["username"] == "selfserve" and profile["session_expires"]
+    assert profile["password_change"] is True
+    change = root + "/me/password"
+    assert (
+        first.post(
+            change,
+            json={"current_password": "wrong-password", "new_password": "a-new-password-1"},
+        ).status_code
+        == 403
+    )
+    assert (
+        first.post(
+            change, json={"current_password": password, "new_password": "short"}
+        ).status_code
+        == 422
+    )
+    assert (
+        first.post(
+            change, json={"current_password": password, "new_password": password}
+        ).status_code
+        == 422
+    )
+    assert (
+        first.post(
+            change,
+            json={"current_password": password, "new_password": "a-new-password-1"},
+        ).status_code
+        == 200
+    )
+    # this browser stays signed in, the other one is signed out
+    assert first.get(root + "/me").status_code == 200
+    assert second.get(root + "/me").status_code == 401
+    assert login(client(), "selfserve").status_code == 401
+    assert login(client(), "selfserve", "a-new-password-1").status_code == 200
+    # demo accounts keep the password the sign-in page prefills
+    monkeypatch.setenv("DEMO_CUSTOMER_PASSWORD", password)
+    demo = client()
+    assert login(demo, "demo-customer").status_code == 200
+    assert demo.get(root + "/me/profile").json()["password_change"] is False
+    assert (
+        demo.post(
+            change,
+            json={"current_password": password, "new_password": "a-new-password-1"},
+        ).status_code
+        == 403
+    )

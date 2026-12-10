@@ -44,6 +44,7 @@ import {
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Accounts } from "./accounts";
+import { ProfileView } from "./profile";
 import { CaseDesk, Claims, SubmitClaim, type DemoPolicy } from "./cases";
 import {
   ApiError,
@@ -752,9 +753,20 @@ export function Workspace({
     links = nav[role],
     active = view.startsWith("case/")
       ? "Claims"
-      : links.some((v) => v[0] === view)
+      : view === "Profile" || links.some((v) => v[0] === view)
         ? view
         : "Overview";
+  async function signOut() {
+    try {
+      await api("/logout", "POST");
+      set(null);
+      go("Overview");
+      notify.success("Signed out", "See you soon.");
+    } catch (e) {
+      fail((e as Error).message);
+      notify.error("Sign-out failed", (e as Error).message);
+    }
+  }
   return (
     <div className={"cs-app" + (collapsed ? " cs-collapsed" : "")}>
       <a
@@ -817,26 +829,31 @@ export function Workspace({
           ))}
         </nav>
         <div className="cs-profile">
-          <span className="cs-avatar">
-            {d.user.username.slice(0, 2).toUpperCase()}
-          </span>
-          <span className="cs-profile-name">
-            <b>{d.user.username}</b>
-            <small>{role === "admin" ? "Administrator" : role}</small>
-          </span>
           <button
-            aria-label="Sign out"
-            onClick={async () => {
-              try {
-                await api("/logout", "POST");
-                set(null);
-                go("Overview");
-                notify.success("Signed out", "See you soon.");
-              } catch (e) {
-                fail((e as Error).message);
-                notify.error("Sign-out failed", (e as Error).message);
-              }
+            className={
+              "cs-profile-link" + (view === "Profile" ? " selected" : "")
+            }
+            onClick={() => {
+              go("Profile");
+              setDrawer(false);
             }}
+            aria-current={view === "Profile" ? "page" : undefined}
+            aria-label="Open your profile"
+            data-tip="Profile"
+          >
+            <span className="cs-avatar">
+              {d.user.username.slice(0, 2).toUpperCase()}
+            </span>
+            <span className="cs-profile-name">
+              <b>{d.user.username}</b>
+              <small>{role === "admin" ? "Administrator" : role}</small>
+            </span>
+          </button>
+          <button
+            className="cs-signout"
+            aria-label="Sign out"
+            data-tip="Sign out"
+            onClick={signOut}
           >
             <LogOut size={17} />
           </button>
@@ -942,7 +959,9 @@ export function Workspace({
                     go("case/" + id);
                   }}
                 />
-              ) : active === "Analytics" ? (
+              ) : active === "Profile" ? (
+            <ProfileView d={d} signOut={signOut} />
+          ) : active === "Analytics" ? (
                 <Analytics d={d} />
               ) : active === "Evaluation" ? (
                 <EvaluationView />
