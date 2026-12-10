@@ -518,3 +518,15 @@ Goal: raise box recall (29 % on the validation sample) by asking Gemini for one 
 3. **Decision:** no variant helped, so `backend/extractors/damage.py` is unchanged and val50 was not re-run. The prompts and figures are in `docs/evaluation/vehide-prompt-trial.json`; LIMITES and the report say so.
 
 What it shows: the gap is not only merged boxes. The detector proposes fewer boxes than the annotators (30 against 50) and fewer than half of its boxes reach IoU 0.5. Better boxes would need a trained detector, not a prompt.
+
+## Step 37: Retry a failed extraction from the investigator portal (Developer B, backend part approved for Developer A's area)
+
+Goal: a file that failed for a transient reason (timeout, provider unavailable) could only be fixed by uploading a new file.
+
+1. **Backend** (`investigation/api.py`): `POST /api/v1/claims/{id}/retry-extraction` with `expected_version`, reviewer permission and the same version lock as reprocessing. It forgets the failed results (status `failed` with `timeout`, `model_unavailable`, `extraction_failed` or `schema_invalid`), so the worker extracts only those stored files again; other observations stay. It records `extraction_retry` in the audit trail and `retry_queued` on the timeline. `invalid_input` is not retried: the file itself is bad. 409 `no_failed_extraction` when there is nothing to retry.
+2. **Portal** (`portal/api.py`): staff claim detail lists `failed_extractions` (not shown to customers), and `POST /portal-api/claims/{id}/retry-extraction` for investigators and administrators.
+3. **Frontend** (`components/portal/cases.tsx`): a **Failed extractions** panel on the claim overview with the file, the reason and a **Retry failed extraction** button.
+4. **Tests:** new `test_retry_failed_extraction_without_new_upload` (nothing to retry, wrong role, stale version, success, no double queue, recovered observations in the new version); portal test checks the customer cannot see or call it. 92 backend tests, 78 frontend tests, TypeScript and ESLint pass.
+5. **Real check** on the judge stack with Gemini: the photo of CLM-D7521F13DA234446 had failed with `timeout` under the old 15 s limit. One click on Retry read it again in 15.0 s; decision version 2 was published, the requested documents went from "repair amount, vehicle damage" to "repair amount", and the fraud indicator went from unassessed to low.
+
+Docs: `PHASE5.md` (endpoint and behaviour), `PORTALS.md`, `LIMITES.md`, report (limitations and future work).

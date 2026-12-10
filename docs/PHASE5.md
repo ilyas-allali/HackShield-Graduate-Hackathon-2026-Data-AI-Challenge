@@ -38,6 +38,7 @@ All paths below are under `/api/v1`. Read the latest version from the response b
 | GET `/claims/{id}/audit` | None | Append-only events with actor, time and links to decisions or jobs. Other investigators’ chat text is omitted |
 | POST `/claims/{id}/counterfactuals` | Phase 2 scenario fields and optional `verification_sources` | Baseline, blockers, cited indicators, verification steps, hypothetical coverage and financials |
 | POST `/claims/{id}/reprocess` | Multipart `expected_version` and repeated `files` | 202 with the existing job ID and its resumable SSE URL |
+| POST `/claims/{id}/retry-extraction` | JSON `expected_version` | 202 with the job ID, the retried asset IDs and the SSE URL; 409 `no_failed_extraction` when no file failed for a transient reason |
 
 For example, post this to the chat endpoint:
 
@@ -72,6 +73,7 @@ A counterfactual such as `{"deductible_eur":500}` projects EUR 1,350.00 on the c
 - Customer correspondence uses approved localized paragraphs. Gemini may select an allowed paragraph arrangement. The backend independently checks the selection and financial arithmetic. Offline or invalid generation uses the deterministic template. Reviewer notes, risk scores, historical claim IDs and confidential indicators are excluded from the letter.
 - PostgreSQL serializes writes on the claim row and compares the expected version. A human action appends a version pointing to the relevant evidence version. Each completed processing run appends a new automated version with its admitted packet, configuration digest, model configuration and job reference. The customer and investigator endpoints read the effective version consistently.
 - New files are appended to the sealed manifest under a reviewer-authorized operation. The worker extracts only the new assets, preserves prior observations and reevaluates coverage, history, risk and arbitration. Previous receipts and decisions remain available by version. The timeline emits `reprocess_queued` and continues numbering SSE events. Processing failures keep the previous published disposition available.
+- A file whose extraction failed for a transient reason (`timeout`, `model_unavailable`, `extraction_failed`, `schema_invalid`) can be extracted again from its stored copy with `retry-extraction`. Only those files are reprocessed; the other observations stay. The timeline emits `retry_queued` and the audit trail records `extraction_retry`. A file rejected as `invalid_input` still needs a new upload. The staff portal shows these files in a **Failed extractions** panel with a **Retry failed extraction** button (`POST /portal-api/claims/{id}/retry-extraction`).
 - PostgreSQL triggers reject update and delete operations on decision versions and investigation events. Audit records include reviewed actions, new evidence, pipeline failures, model selection or fallback, and chat citation validation. Extraction receipts preserve reported model metrics where available. Database administrators remain trusted. The trail is application-level persistence, without external archival or cryptographic attestation.
 
 ## Verification and measured results

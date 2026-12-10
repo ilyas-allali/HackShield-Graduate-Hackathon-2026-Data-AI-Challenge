@@ -47,6 +47,8 @@ The task navigation and visible claim statuses draw on the [GOV.UK task list](ht
 
 Open **Review queue** from the investigator or administrator dashboard. Select a claim to inspect the original recommendation, its cited evidence and the decision version history. The advanced review form submits using the signed-in staff member's identity. Reassignment removes investigator access to the case and its versioned evidence.
 
+When a file could not be read for a transient reason (timeout, provider unavailable), the claim overview shows a **Failed extractions** panel to investigators and administrators. **Retry failed extraction** reads the stored file again, without a new upload, and publishes a new decision version.
+
 In **Analytics**, select **Detailed analytics** for routing, agent outcomes, cost coverage and a claim-specific filter. The review queue, claim detail and analytics pages share staff navigation on desktop and mobile. Customer sessions cannot access these pages or their staff API responses.
 
 This installation includes a synthetic demonstration claim and local accounts named demo_customer and demo_investigator. Their generated passwords are in the ignored .env.portal-demo file. The customer letter and investigator PDF report are separate downloads.

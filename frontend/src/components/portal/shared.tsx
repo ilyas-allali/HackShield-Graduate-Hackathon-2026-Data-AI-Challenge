@@ -30,6 +30,7 @@ export type Claim = {
 };
 export type Detail = Claim & {
   attachments?: { id: string; name: string; type: string }[];
+  failed_extractions?: { asset_id: string; filename: string | null; errors: string[] }[];
   evidence?: Evidence[];
   graph?: InvestigationGraph;
   risk_band?: string;

@@ -345,6 +345,8 @@ def detail(cid: str, user: User, db: Database):
         dict(id=a.asset_id, name=a.filename, type=a.content_type)
         for a in db.scalars(select(Attachment).where(Attachment.claim_id == cid))
     ]
+    job = db.scalar(select(ProcessingJob).where(ProcessingJob.claim_id == cid))
+    result["failed_extractions"] = investigation.failed_extractions(job) if job else []
     if result["version"]:
         row, store, d = context(db, cid)
         visible = list(visible_evidence(store, user))
@@ -403,6 +405,13 @@ def review(cid: str, body: investigation.Review, user: User, db: Database):
     require(user, "investigator", "admin")
     case(user, db, cid)
     return investigation.review(cid, body, db, grant(user, [cid]))
+
+
+@router.post("/claims/{cid}/retry-extraction", status_code=202)
+def retry_extraction(cid: str, body: investigation.RetryRequest, user: User, db: Database):
+    require(user, "investigator", "admin")
+    case(user, db, cid)
+    return investigation.retry_extraction(cid, body, db, grant(user, [cid]))
 
 
 @router.post("/claims/{cid}/chat")

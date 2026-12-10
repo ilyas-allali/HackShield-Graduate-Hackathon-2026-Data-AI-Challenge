@@ -209,6 +209,66 @@ def reprocess(
     }
 
 
+# Failures that a second attempt can fix. A file rejected as invalid needs a new upload.
+RETRYABLE_ERRORS = {"timeout", "model_unavailable", "extraction_failed", "schema_invalid"}
+
+
+def failed_extractions(job):
+    """Attachments whose extraction failed for a transient reason, in manifest order."""
+    agents = (job.extraction or {}).get("agents", [])
+    return [
+        {"asset_id": a["asset_id"], "filename": a.get("filename"), "errors": a.get("errors", [])}
+        for a in agents
+        if a.get("status") == "failed" and RETRYABLE_ERRORS.intersection(a.get("errors") or [])
+    ]
+
+
+class RetryRequest(Model):
+    expected_version: int = Field(ge=1)
+
+
+@router.post("/claims/{claim_id}/retry-extraction", status_code=202)
+def retry_extraction(claim_id: Identifier, body: RetryRequest, db: Database, user: User):
+    """Run the failed extractions again on the stored files; no new upload is needed."""
+    actor = authorize(user, claim_id, True)
+    row, job = locked(db, claim_id, body.expected_version)
+    failed = failed_extractions(job)
+    if not failed:
+        raise HTTPException(409, "no_failed_extraction")
+    ids = {a["asset_id"] for a in failed}
+    prior = job.extraction
+    # Forget the failed results so the worker treats those files as pending; other results stay.
+    job.extraction = {
+        **prior,
+        "agents": [a for a in prior["agents"] if a["asset_id"] not in ids],
+        "store": {
+            **prior["store"],
+            "evidences": [
+                e
+                for e in prior["store"].get("evidences", [])
+                if e.get("attributes", {}).get("asset_id") not in ids
+            ],
+        },
+    }
+    job.status = "queued"
+    audit(
+        db,
+        claim_id,
+        actor,
+        "extraction_retry",
+        {"job_id": job.job_id, "assets": sorted(ids)},
+        row.version,
+    )
+    event(db, job, "retry_queued", 0, previous_version=row.version, assets=len(ids))
+    return {
+        "job_id": job.job_id,
+        "previous_version": row.version,
+        "status": job.status,
+        "assets": sorted(ids),
+        "events_url": f"/api/v1/claims/{claim_id}/events",
+    }
+
+
 @router.get("/claims/{claim_id}/history")
 def history(claim_id: Identifier, db: Database, user: User):
     authorize(user, claim_id)

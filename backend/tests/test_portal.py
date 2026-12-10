@@ -93,9 +93,13 @@ def test_browser_roles_and_claim_lifecycle(stack):
         assert owner.get(advanced + "/" + resource).status_code == 403
     assert staff.get(root + "/analytics", params={"claim_id": cid}).status_code == 200
     public = owner.get(base).raise_for_status().json()
-    assert {"evidence", "decision", "signals", "graph", "attachments"}.isdisjoint(
+    assert {"evidence", "decision", "signals", "graph", "attachments", "failed_extractions"}.isdisjoint(
         public
     )
+    assert detail["failed_extractions"] == []
+    retry = {"expected_version": detail["version"]}
+    assert owner.post(base + "/retry-extraction", json=retry).status_code == 403
+    assert staff.post(base + "/retry-extraction", json=retry).json()["detail"] == "no_failed_extraction"
     asset = detail["attachments"][0]["id"]
     assert staff.get(base + "/assets/" + asset).status_code == 200
     assert owner.get(base + "/assets/" + asset).status_code == 403

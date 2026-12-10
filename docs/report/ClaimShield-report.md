@@ -79,11 +79,11 @@ The starter provided the brief, the EvidenceStore contract, the synthetic datase
 
 1. **Extraction agents** (`backend/extractors/`): form, document with OCR, vision, damage detection, audio, with their tests and evaluation harnesses (`extractors/evaluation/`: VehiDE loader, vision, audio, quality calibration, end-to-end scenarios).
 2. **Backend** (`backend/claimshield/`): intake, pipeline worker and adapters, policy indexing and retrieval, coverage rules, fraud rules and history, investigation graph, cited chat in three languages, blind arbiter, review workflow with versions, customer letter, PDF report, analytics, authenticated portals with roles, and nine database migrations.
-3. **Frontend** (`frontend/`): customer, investigator and administrator portals, live timeline, evidence view with source references and confidence, graph, decision and review, scenario simulator, analytics.
+3. **Frontend** (`frontend/`): customer, investigator and administrator portals, live timeline, evidence view with source references and confidence, retry of failed extractions, graph, decision and review, scenario simulator, analytics.
 4. **Operations:** Compose services (API, worker, arbiter without network, web, database), `make` targets, and the judge demo setup.
 5. **Documentation and results:** `docs/` (architecture, interfaces, one document per phase, `LIMITES.md`, demo script, work log), `results/`, `docs/evaluation/`, and a nine-slide defence presentation.
 
-Test suites: 91 backend tests against PostgreSQL, 131 extractor tests and 78 frontend tests.
+Test suites: 92 backend tests against PostgreSQL, 131 extractor tests and 78 frontend tests.
 
 ## 7. Test cases and experimental protocol
 
@@ -221,7 +221,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 - Damage is localised with boxes and not masks. Confidences are fixed per rule or reported by the model, and they are not calibrated.
 - The document parser reads `Label: value` lines in French or English. Tables and free text are not parsed. Ambiguous dates are read as DD/MM/YYYY.
 - Without Gemini, real photos, scans and audio produce no evidence, so the claim goes to review.
-- A failed extraction cannot be retried from the portal without uploading a new file.
+- Only transient extraction failures (timeout, provider unavailable, invalid model output) can be retried from the portal. A file rejected as invalid still needs a new upload.
 - The judge demo shares its accounts with every visitor and must receive synthetic data only.
 
 ## 11. Challenges and future improvements
@@ -233,16 +233,16 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
     - OCR was not wired into the pipeline;
     - the judge demo had no indexed policy;
     - Gemini settings did not reach the demo containers;
-    - the photo timeout was too short.
+    - the photo timeout was too short. A real photo had timed out at 15 s; after the timeout was raised to 60 s, the new **Retry failed extraction** action read the stored photo in 15.0 s without a new upload, and the claim's requested documents dropped from two to one.
 - *Keeping the model out of the decision.* The model is used only to observe (damages, text, speech). Coverage, fraud scoring and routing stay deterministic, and the arbiter cannot see raw files.
 - *Measuring honestly.* The VehiDE loader first expected the VIA format, while the published files use a compact one, so no box would have been read. The fix was found before the run.
 
 **Future improvements**
 
 1. Measure Darija and Arabic speech and fraud on real labelled claims, and tell old wear from new damage.
-2. Separate neighbouring damage areas to raise box recall, then move to segmentation.
+2. Train a damage detector to separate neighbouring areas and raise box recall (a prompt change did not help), then move to segmentation.
 3. Calibrate confidences and photo-quality thresholds on real claim photos.
-4. Add a retry action for a failed extraction, and let the reviewer document why a reused photo is legitimate.
+4. Let the reviewer document why a reused photo is legitimate.
 
 ## Appendix: reproducing the results
 

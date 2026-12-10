@@ -347,6 +347,36 @@ export function CaseDesk({
               )}
             </Panel>
           )}
+          {!front &&
+            c.version &&
+            !["queued", "running"].includes(c.status) &&
+            !!c.failed_extractions?.length && (
+              <Panel title="Failed extractions">
+                <p>
+                  These files were received but could not be read, so the
+                  decision was made without them. Retrying reads the stored
+                  files again; no new upload is needed.
+                </p>
+                <ul>
+                  {c.failed_extractions.map((a) => (
+                    <li key={a.asset_id}>
+                      {a.filename ?? a.asset_id} · {a.errors.map(words).join(", ")}
+                    </li>
+                  ))}
+                </ul>
+                <ActionForm
+                  label="Retry failed extraction"
+                  after={refresh}
+                  run={() =>
+                    api(root + "/retry-extraction", "POST", {
+                      expected_version: c.version,
+                    })
+                  }
+                >
+                  {null}
+                </ActionForm>
+              </Panel>
+            )}
           {d.user.role === "admin" && (
             <Panel title="Claim assignment">
               <ActionForm

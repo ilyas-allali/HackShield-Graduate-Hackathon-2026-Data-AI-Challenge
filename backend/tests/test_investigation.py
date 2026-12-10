@@ -363,3 +363,47 @@ def test_upgrade_imports_existing_decisions(investigator):
             assert imported == count and count >= 4
         finally:
             tx.rollback()
+
+
+def test_retry_failed_extraction_without_new_upload(investigator):
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from claimshield.db import ProcessingJob
+
+    call, _, bind = investigator
+    cid = "CLM-SYN-001"
+    current = call("GET", cid, "history").json()[-1]["version"]
+    retry = lambda version=current, actor="reviewer": call(
+        "POST", cid, "retry-extraction", actor=actor, json={"expected_version": version}
+    )
+    assert retry().status_code == 409  # nothing failed
+    with Session(bind) as db:
+        job = db.scalar(select(ProcessingJob).where(ProcessingJob.claim_id == cid))
+        ext = job.extraction
+        aid = ext["agents"][0]["asset_id"]
+        lost = [e for e in ext["store"]["evidences"] if e["attributes"].get("asset_id") == aid]
+        assert lost
+        job.extraction = {
+            **ext,
+            "agents": [
+                {**a, "status": "failed", "errors": ["timeout"]} if a["asset_id"] == aid else a
+                for a in ext["agents"]
+            ],
+            "store": {**ext["store"], "evidences": [e for e in ext["store"]["evidences"] if e not in lost]},
+        }
+        db.commit()
+    assert retry(actor="one").status_code == 403  # not a reviewer
+    assert retry(version=current + 1).status_code == 409
+    started = retry()
+    assert started.status_code == 202 and started.json()["assets"] == [aid]
+    assert retry().status_code == 409  # already queued
+    assert run_one(bind)
+    hist = call("GET", cid, "history").json()
+    assert len(hist) == current + 1 and hist[-1]["action"] == "automated"
+    store = call("GET", cid, f"history/{current + 1}/evidence").json()["store"]
+    assert {e["evidence_id"] for e in lost} <= {e["evidence_id"] for e in store["evidences"]}
+    with Session(bind) as db:
+        job = db.scalar(select(ProcessingJob).where(ProcessingJob.claim_id == cid))
+        assert [a["status"] for a in job.extraction["agents"] if a["asset_id"] == aid] != ["failed"]
+        assert job.events[-1]["stage"] != "retry_queued"
