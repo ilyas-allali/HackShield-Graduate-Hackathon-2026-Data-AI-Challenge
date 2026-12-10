@@ -42,3 +42,7 @@ setup: .env.judges private-env
 
 demo-stop: .env.judges
 	$(DEMO_COMPOSE) stop
+
+.PHONY: evaluate
+evaluate:
+	@python3 backend/evaluation/judge_run.py

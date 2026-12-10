@@ -96,6 +96,8 @@ def test_end_to_end_and_native_fingerprints(official, stack):
     # automatically: its damage is a public illustration and its estimate a
     # typed text file (security review C1), so it goes to a reviewer.
     assert official["correct"] == 3
+    assert official["risk_bands_correct"] == 4
+    assert official["claims"][1]["risk_band"] == "unassessed"
     assert official["claims"][0]["eligible_eur"] == 1550
     assert official["claims"][0]["route"] == "human_review"
     assert official["required_clauses_present"]
@@ -366,6 +368,21 @@ def test_settlement_holds_block_unattended_payment(official, stack, monkeypatch)
         monkeypatch.setenv("AUTO_SETTLEMENT_LIMIT_EUR", bad)
         with pytest.raises(ValueError):
             settlement_limit()
+
+
+def test_triage_is_advisory_and_preserves_uncertainty(official, stack):
+    _, bind = stack
+    with Session(bind) as db:
+        for row in official["claims"]:
+            stored = db.get(DecisionRecord, row["claim_id"]).evidence_store
+            settlement = DecisionStore.model_validate(stored)
+            triage = settlement.model_copy(update={"assessment_purpose": "coverage_triage"})
+            result = arbitrate(triage)
+            assert "payment has not been authorized" in result.explanation
+            assert result.citations == arbitrate(settlement).citations
+            expected = "automatic" if row["decision"] == "covered" else row["route"]
+            assert result.route == expected
+            assert arbitrate(triage.model_copy(update={"risk_status": "partial"})).needs_human_review
 
 
 def test_usable_photo_supersedes_low_quality_photo():

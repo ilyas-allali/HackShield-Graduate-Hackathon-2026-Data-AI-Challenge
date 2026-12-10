@@ -23,6 +23,7 @@ class DecisionStore(EvidenceStore):
     requirements: dict[str, list[str]]
     unreliable_assets: list[str]
     investigation_actions: list[str]
+    assessment_purpose: Literal["settlement", "coverage_triage"] = "settlement"
     # Ceiling for straight-through payment; larger amounts always go to a person.
     auto_settlement_limit_eur: Decimal = Decimal("1000.00")
 
@@ -55,6 +56,8 @@ def settlement_holds(store: DecisionStore, cov: CoverageFinding):
     Coverage can be established from evidence that is fine for a reviewer but too
     easy to fabricate for unattended payment: a public reference illustration, a
     typed plain-text estimate, or simply a large amount."""
+    if store.assessment_purpose == "coverage_triage":
+        return []
     holds = []
     cited = set(cov.citations)
     evidences = [e for e in store.evidences if e.evidence_id in cited]
@@ -163,6 +166,8 @@ def arbitrate(store: DecisionStore) -> Decision:
         actions.append(
             "Have a reviewer verify the cited policy conditions and source records."
         )
+    if store.assessment_purpose == "coverage_triage":
+        reason += " Coverage recommendation only; payment has not been authorized."
     confidence = completeness
     for unresolved in (
         bool(store.unreliable_assets),

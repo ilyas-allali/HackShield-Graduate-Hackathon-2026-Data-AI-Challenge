@@ -14,8 +14,9 @@ import httpx
 PACK = Path(__file__).resolve().parents[2] / "data/synthetic-dataset"
 
 
-def run(client, fixtures=None):
+def run(client, fixtures=None, include_decisions=False):
     contract = PACK / "contracts/auto-policy-synthetic.md"
+    contract_text = contract.read_text()
     indexing_calls = 0
     processing_calls = Counter(embedding_calls=0, generation_calls=0)
     for policy in json.loads((PACK / "policies.json").read_text()):
@@ -26,6 +27,7 @@ def run(client, fixtures=None):
         ).raise_for_status()
         indexing_calls += indexed.json()["embedding_calls"]
     rows = []
+    decisions = []
     agents = Counter()
     for form in json.loads((PACK / "claims.json").read_text()):
         cid = form["claim_id"]
@@ -53,8 +55,21 @@ def run(client, fixtures=None):
         if events[-1]["stage"] != "completed":
             raise RuntimeError((cid, events[-1]))
         decision = client.get(base + "/decision").raise_for_status().json()
+        if include_decisions:
+            decisions.append(decision)
         evidence = client.get(base + "/evidence").raise_for_status().json()
         ids = {e["evidence_id"] for e in evidence["evidences"]}
+        cited = set(decision["citations"])
+        cited_clauses = []
+        for e in evidence["evidences"]:
+            if e["evidence_id"] not in cited or e["source_type"] != "contract":
+                continue
+            attr = e["attributes"]
+            if attr.get("field") == "policy_clause":
+                clause = attr["value"]
+                if clause["policy_id"] == form["policy_id"] and clause["text"] in contract_text:
+                    cited_clauses.append(clause["clause_id"])
+        fraud = client.get(base + "/fraud").raise_for_status().json()
         for event in events:
             for key in processing_calls:
                 processing_calls[key] += event.get(key, 0)
@@ -71,6 +86,8 @@ def run(client, fixtures=None):
                 citations=len(decision["citations"]),
                 valid=sum(i in ids for i in decision["citations"]),
                 clauses=decision["applicable_clauses"],
+                cited_contract_clauses=sorted(cited_clauses),
+                risk_band=fraud["band"],
             )
         )
         if fixtures and len(rows) == 1:
@@ -91,6 +108,7 @@ def run(client, fixtures=None):
         for r in rows
     )
     return dict(
+        **({"decisions": decisions} if include_decisions else {}),
         claims=rows,
         indexing_embedding_calls=indexing_calls,
         processing_api_usage=dict(processing_calls),
@@ -100,8 +118,12 @@ def run(client, fixtures=None):
         review_rate=mean(r["route"] != "automatic" for r in rows),
         citation_validity=sum(r["valid"] for r in rows)
         / sum(r["citations"] for r in rows),
+        risk_bands_correct=sum(
+            ("unknown" if r["risk_band"] == "unassessed" else r["risk_band"])
+            == labels[r["claim_id"]]["fraud_risk"] for r in rows
+        ),
         required_clauses_present=all(
-            set(labels[r["claim_id"]]["required_citations"]) <= set(r["clauses"])
+            set(labels[r["claim_id"]]["required_citations"]) <= set(r["clauses"]) & set(r["cited_contract_clauses"])
             for r in rows
         ),
         mean_latency_ms=round(mean(r["latency_ms"] for r in rows), 1),
@@ -117,9 +139,15 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--fixtures", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--check", action="store_true", help="Fail if public triage labels, required clauses or citation checks differ")
+    parser.add_argument("--include-decisions", action="store_true")
     args = parser.parse_args()
     with httpx.Client(headers={"Authorization":"Bearer "+os.environ["CLAIMSHIELD_EVAL_TOKEN"]},base_url=args.url, timeout=180) as client:
-        report = json.dumps(run(client, args.fixtures), indent=2)
+        result = run(client, args.fixtures, args.include_decisions)
+        report = json.dumps(result, indent=2)
         print(report)
         if args.output:
             args.output.write_text(report + "\n")
+
+        if args.check and (result["correct"] != result["total"] or not result["required_clauses_present"] or result["risk_bands_correct"] != result["total"] or result["citation_validity"] != 1):
+            raise SystemExit("Public triage verification failed")

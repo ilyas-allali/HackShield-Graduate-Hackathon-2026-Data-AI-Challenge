@@ -75,4 +75,5 @@ def create_store(store: EvidenceStore, response: Response, db: Database) -> Evid
 
 from .portal.api import router as portal_router
 
-app.include_router(portal_router)
+if os.environ.get("CLAIM_ASSESSMENT_PURPOSE", "settlement") == "settlement":
+    app.include_router(portal_router)

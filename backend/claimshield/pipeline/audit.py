@@ -213,6 +213,7 @@ def packet(db, job, policy_report, risk_data):
             "risk_status": risk.assessment_status,
             "risk_band": risk.band,
             "auto_settlement_limit_eur": settlement_limit(),
+            "assessment_purpose": os.environ.get("CLAIM_ASSESSMENT_PURPOSE", "settlement"),
             "unreliable_assets": failures,
             "requirements": requirements,
             "investigation_actions": [

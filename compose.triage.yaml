@@ -1,0 +1,20 @@
+# Dedicated recommendation-only stack. No customer portal or payment workflow.
+services:
+  web:
+    profiles: [unused]
+  api:
+    environment:
+      CLAIM_ASSESSMENT_PURPOSE: coverage_triage
+  worker:
+    environment:
+      CLAIM_ASSESSMENT_PURPOSE: coverage_triage
+  evaluator:
+    build: ./backend
+    profiles: [evaluation]
+    environment:
+      CLAIMSHIELD_EVAL_TOKEN: ${CLAIMSHIELD_EVAL_TOKEN:?set a temporary evaluation credential}
+    volumes:
+      - ./backend/evaluation/pipeline_smoke.py:/evaluation/backend/evaluation/pipeline_smoke.py:ro
+      - ./data/sample-claim:/evaluation/data/sample-claim:ro
+      - ./data/synthetic-dataset:/evaluation/data/synthetic-dataset:ro
+    command: ["python", "/evaluation/backend/evaluation/pipeline_smoke.py", "--url", "http://api:8000", "--check", "--include-decisions"]

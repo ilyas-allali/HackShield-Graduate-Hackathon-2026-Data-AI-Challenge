@@ -50,6 +50,7 @@ def analyze(db, claim_id):
         select(Snapshot.publication_order).where(Snapshot.claim_id == claim_id).with_for_update()
     )
     similar, embeddings, similarity_status = narrative_links(db, store, order, cfg.narrative_similarity)
+    matched_history = len(links)
     links.extend(similar)
     config_id = digest(cfg.model_dump(mode="json"))
     policy = policy_for(db, store)
@@ -58,7 +59,7 @@ def analyze(db, claim_id):
     if policy and policy.rule_digest != AUTO_RULE_DIGEST:
         clause = None
     signature = digest(
-        "investigation-v2-priced-scope",
+        "investigation-v3-corroborated-checks",
         digest(store.model_dump_json()),
         similarity_status,
         os.getenv("GEMINI_EMBEDDING_MODEL"),
@@ -95,7 +96,9 @@ def analyze(db, claim_id):
         store.resolve(signal.evidence_ids)
         for ref in signal.historical_evidence:
             prior[ref.claim_id].resolve([ref.evidence_id])
-    risk, band, details = score(findings, checks + interpreted + historical_checks, cfg)
+    # Searching a fingerprint index without a match verifies no incident fact.
+    # Keep lookup volume as telemetry; only an actual comparison can assess risk.
+    risk, band, details = score(findings, checks + interpreted + matched_history, cfg)
     assessment_status = (
         "unassessed" if risk is None else "assessed" if status in {"complete", "complete_with_additional_damage", "not_needed"} else "partial"
     )
