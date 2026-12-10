@@ -29,6 +29,25 @@ def settlement_limit():
     return value
 
 
+def unresolved_assets(agents, damage_assets):
+    """Assets whose extraction did not succeed and still leave a gap in the file.
+
+    A photo refused only for its quality (too small, blurry, too dark) stops
+    counting once another photo of the same claim shows the damage: customers
+    are asked to send a better photo and cannot withdraw the first one."""
+    return [
+        r["asset_id"]
+        for r in agents
+        if r["status"] != "success"
+        and not (
+            r.get("source_type") == "image"
+            and r["status"] == "partial"
+            and set(r.get("errors") or ()) == {"low_quality"}
+            and damage_assets - {r["asset_id"], None}
+        )
+    ]
+
+
 def packet(db, job, policy_report, risk_data):
     store = EvidenceStore.model_validate(policy_report["evidence_store"])
     cov = CoverageFinding.model_validate(
@@ -169,9 +188,11 @@ def packet(db, job, policy_report, risk_data):
     ]
     if "conflict" in cov.reason.lower():
         conflicts.append(cov.reason)
-    failures = [
-        r["asset_id"] for r in job.extraction["agents"] if r["status"] != "success"
-    ]
+    shown = set(requirements.get("vehicle_damage", []))
+    failures = unresolved_assets(
+        job.extraction["agents"],
+        {e.attributes.get("asset_id") for e in store.evidences if e.evidence_id in shown},
+    )
     return DecisionStore.model_validate(
         {
             **store.model_dump(),

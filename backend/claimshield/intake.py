@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import PurePosixPath
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -95,6 +96,8 @@ def upload(claim_id: Identifier, files: Annotated[list[UploadFile], File()], db:
 
 def add_files(db,claim_id,files):
     output = []
+    # The same bytes twice in one claim add nothing and would read as a reused photo.
+    seen = {hashlib.sha256(c).digest() for c in db.scalars(select(Attachment.content).where(Attachment.claim_id == claim_id))}
     for file in files:
         filename = file.filename or ""
         if (not filename or filename in {".", ".."} or len(filename) > 255
@@ -110,6 +113,10 @@ def add_files(db,claim_id,files):
         if not content:
             raise HTTPException(422, "empty_attachment")
         validate_file(filename,media,content)
+        digest = hashlib.sha256(content).digest()
+        if digest in seen:
+            raise HTTPException(409, "file_already_uploaded")
+        seen.add(digest)
         attachment = Attachment(asset_id=uuid4().hex, claim_id=claim_id, filename=filename,
                                 source_type=MEDIA[media], content_type=media, content=content)
         db.add(attachment)

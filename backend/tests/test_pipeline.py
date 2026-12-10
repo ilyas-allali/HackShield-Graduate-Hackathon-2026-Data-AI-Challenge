@@ -366,3 +366,20 @@ def test_settlement_holds_block_unattended_payment(official, stack, monkeypatch)
         monkeypatch.setenv("AUTO_SETTLEMENT_LIMIT_EUR", bad)
         with pytest.raises(ValueError):
             settlement_limit()
+
+
+def test_usable_photo_supersedes_low_quality_photo():
+    from claimshield.pipeline.audit import unresolved_assets
+
+    small = {"asset_id": "small", "source_type": "image", "status": "partial", "errors": ["low_quality"]}
+    good = {"asset_id": "good", "source_type": "image", "status": "success", "errors": []}
+    # Alone, a refused photo is still a gap.
+    assert unresolved_assets([small], set()) == ["small"]
+    assert unresolved_assets([small], {"small"}) == ["small"]
+    # A second photo showing the damage closes it.
+    assert unresolved_assets([small, good], {"good"}) == []
+    # Other failures keep blocking automatic settlement.
+    unread = {"asset_id": "pdf", "source_type": "pdf", "status": "failed", "errors": ["extraction_failed"]}
+    timeout = {"asset_id": "late", "source_type": "image", "status": "failed", "errors": ["timeout"]}
+    mixed = {"asset_id": "odd", "source_type": "image", "status": "partial", "errors": ["low_quality", "invalid_input"]}
+    assert unresolved_assets([small, good, unread, timeout, mixed], {"good"}) == ["pdf", "late", "odd"]

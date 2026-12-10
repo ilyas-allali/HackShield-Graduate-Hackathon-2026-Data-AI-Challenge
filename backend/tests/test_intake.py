@@ -60,6 +60,22 @@ def test_upload_errors_are_atomic(intake_db, monkeypatch):
     assert client.post("/api/v1/claims/missing/attachments", files=[valid]).status_code == 404
 
 
+def test_same_file_twice_in_a_claim_is_refused(intake_db):
+    client, connection = intake_db
+    claim_id = client.post("/api/v1/claims", json={}).json()["claim_id"]
+    url = f"/api/v1/claims/{claim_id}/attachments"
+    first = ("files", ("estimate.txt", b"EUR 820", "text/plain"))
+    renamed = ("files", ("copy.txt", b"EUR 820", "text/plain"))
+    twice = client.post(url, files=[first, renamed])
+    assert (twice.status_code, twice.json()["detail"]) == (409, "file_already_uploaded")
+    assert connection.scalar(select(Attachment.asset_id).where(Attachment.claim_id == claim_id)) is None
+    assert client.post(url, files=[first]).status_code == 201
+    assert client.post(url, files=[renamed]).json()["detail"] == "file_already_uploaded"
+    # Another claim may hold the same bytes; that is the fraud rules' concern.
+    other = client.post("/api/v1/claims", json={}).json()["claim_id"]
+    assert client.post(f"/api/v1/claims/{other}/attachments", files=[first]).status_code == 201
+
+
 def test_body_limit_and_private_validation_errors(monkeypatch):
     client = TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"})
     monkeypatch.setattr(http, "MAX_REQUEST_BYTES", 4)

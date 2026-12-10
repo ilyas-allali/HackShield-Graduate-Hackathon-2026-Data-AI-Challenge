@@ -25,4 +25,10 @@ describe("apiErrorMessage", () => {
     expect(apiErrorMessage(413, {})).toMatch(/8 MB per file/);
     expect(apiErrorMessage(429, {})).toMatch(/wait a moment/);
   });
+
+  it("says when a file was already sent", () => {
+    expect(apiErrorMessage(409, { detail: "file_already_uploaded" })).toBe(
+      "You already sent this file for this claim. Choose a different photo or document.",
+    );
+  });
 });
