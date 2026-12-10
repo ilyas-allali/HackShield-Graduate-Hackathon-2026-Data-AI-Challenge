@@ -17,7 +17,7 @@ Ouvrir **http://127.0.0.1:3001**, choisir **Customer**, **Investigator** ou **Ad
 | Sujet | Où |
 | --- | --- |
 | **Rapport final (PDF, anglais)** | [docs/report/ClaimShield-report.pdf](docs/report/ClaimShield-report.pdf) |
-| Exemple de décision et 4 cas publics (4/4 corrects) | [results/](results/) |
+| Exemple de décision et 4 cas publics (3/4 conformes ; CLM-SYN-001 mis en revue volontairement, voir [LIMITES](docs/LIMITES.md)) | [results/](results/) |
 | Protocole, mesures (VehiDE, audio, fraude), coût, latence, limites, risques, questions de soutenance | [docs/LIMITES.md](docs/LIMITES.md) |
 | Scénarios dégradés et répétition avec Gemini | [docs/evaluation/end-to-end.md](docs/evaluation/end-to-end.md) |
 | Présentation de soutenance (9 diapositives, notes de l'orateur) | [docs/presentation/ClaimShield-soutenance.pptx](docs/presentation/ClaimShield-soutenance.pptx) |

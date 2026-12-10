@@ -1,0 +1,257 @@
+{
+ "cases": 30,
+ "decision_and_route_accuracy": 0.5,
+ "decision_accuracy": 0.867,
+ "route_accuracy": 0.5,
+ "automatic_route_precision": 1.0,
+ "automatic_routes": 6,
+ "review_route_precision": 0.5,
+ "review_rate_predicted": 0.8,
+ "review_rate_labelled": 0.4,
+ "fraud_review": {
+  "tp": 2,
+  "fp": 0,
+  "fn": 3,
+  "precision": 1.0,
+  "recall": 0.4
+ },
+ "eligible_amount_exact": "10/10",
+ "required_clauses_cited": "28/30",
+ "citation_validity": 1.0,
+ "decisions_without_citation": 0,
+ "pipeline_failures": 0,
+ "latency_s": {
+  "mean": 3.21,
+  "p95": 4.796,
+  "max": 10.627
+ },
+ "provider_calls": {
+  "embedding": 0,
+  "generation": 0,
+  "indexing_embedding": 0
+ },
+ "route_confusion": {
+  "automatic": {
+   "human_review": 12,
+   "automatic": 6
+  },
+  "human_review": {
+   "human_review": 7
+  },
+  "fraud_review": {
+   "fraud_review": 2,
+   "human_review": 3
+  }
+ },
+ "decision_confusion": {
+  "covered": {
+   "covered": 10
+  },
+  "not_covered": {
+   "not_covered": 6,
+   "undetermined": 2
+  },
+  "undetermined": {
+   "undetermined": 10,
+   "covered": 2
+  }
+ },
+ "errors": [
+  {
+   "claim_id": "DB-C01",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 300 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C02",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 500 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C03",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 750 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C04",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 300 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C05",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 500 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C06",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 750 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C07",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 750 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C08",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 300 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C09",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 500 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-C10",
+   "expected": "covered / automatic",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Collision within the policy dates, collision cover, damage illustrated, estimate equals the declared amount; deductible EUR 300 applies (C-01, C-05)."
+  },
+  {
+   "claim_id": "DB-N07",
+   "expected": "not_covered / automatic",
+   "got": "undetermined / human_review",
+   "clauses": [
+    "C-02",
+    "C-03"
+   ],
+   "missing": [
+    "vehicle_damage"
+   ],
+   "fraud": "low (0.0)",
+   "label_rationale": "Mechanical failure stated without any collision is excluded (C-02)."
+  },
+  {
+   "claim_id": "DB-N08",
+   "expected": "not_covered / automatic",
+   "got": "undetermined / human_review",
+   "clauses": [
+    "C-02",
+    "C-03"
+   ],
+   "missing": [
+    "vehicle_damage"
+   ],
+   "fraud": "low (0.0)",
+   "label_rationale": "Mechanical failure stated without any collision is excluded (C-02)."
+  },
+  {
+   "claim_id": "DB-F02",
+   "expected": "undetermined / fraud_review",
+   "got": "undetermined / human_review",
+   "clauses": [
+    "C-01",
+    "C-04"
+   ],
+   "missing": [],
+   "fraud": "low (0.0)",
+   "label_rationale": "Declared EUR 2,100 but the estimate says EUR 2,950 (C-04)."
+  },
+  {
+   "claim_id": "DB-F04",
+   "expected": "undetermined / fraud_review",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.15)",
+   "label_rationale": "The estimate is dated 19 days before the declared incident (C-04)."
+  },
+  {
+   "claim_id": "DB-F05",
+   "expected": "undetermined / fraud_review",
+   "got": "covered / human_review",
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "fraud": "low (0.15)",
+   "label_rationale": "The estimate is dated six weeks before the declared incident (C-04)."
+  }
+ ]
+}

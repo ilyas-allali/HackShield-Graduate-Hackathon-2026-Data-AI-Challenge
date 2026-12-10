@@ -6,17 +6,18 @@ Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/
 
 | Mesure | Hors ligne (sans Gemini) | Avec Gemini | Source |
 | --- | --- | --- | --- |
-| Décision et routage corrects sur les 4 cas publics | 4/4 | 4/4 | `phase6-offline.json`, `phase6-provider.json` |
+| Décision et routage corrects sur les 4 cas publics | 3/4 depuis le correctif de sécurité du 10 décembre (4/4 avant) | 4/4 avant le correctif, non remesuré | `results/public-cases.json` ; avant : `phase6-offline.json`, `phase6-provider.json` |
 | Citations de décision résolues dans l'EvidenceStore | 100 % (42/42) | 100 % | idem, `docs/PHASE4.md` |
 | Clauses obligatoires citées | oui | oui | idem |
-| Taux de revue humaine ou fraude | 50 % (2/4) | 50 % | idem |
+| Taux de revue humaine ou fraude | 75 % (3/4) depuis le correctif (50 % avant) | 50 % avant le correctif | idem |
+| Benchmark de décision tenu à l'écart (30 dossiers synthétiques étiquetés avant le premier passage) | 15/30 décision et route ; décision seule 26/30 ; montant exact 10/10 ; routes automatiques 6/6 justes. 10 des 15 écarts sont des dossiers couverts mis en revue par la règle C1 (illustrations SVG) ; 5 sont de vraies erreurs (2 exclusions jugées indéterminées, 3 fraudes envoyées en revue humaine au lieu de revue fraude) | — | `docs/evaluation/decision-benchmark-scores.json` |
 | Signaux de fraude, jeu de développement (12 scénarios étiquetés) | — | 6 VP, 5 VN, 0 FP, 0 FN, 1 abstention : précision 100 %, rappel 100 % | `docs/evaluation/fraud-risk-1.1.json` |
 | Signaux de fraude, jeu de test tenu à l'écart (12 scénarios) | — | 4 VP, 6 VN, 0 FP, 1 FN, 1 abstention : précision 100 %, rappel 80 %, taux de faux positifs 0 % ; 0,9 s en moyenne, 6,3 s au p95 | idem |
 | Échecs d'agents d'extraction | 0 % | 0 % | idem |
 | Latence de traitement, moyenne / p95 (4 dossiers) | 1,1 s / 1,5 s | 2,0 s / 2,3 s | idem (de l'appel `process` au dernier événement SSE, hors upload) |
 | Citations du chat résolues | 26/26 | 26/26 | `docs/PHASE5.md` |
 | Scénarios dégradés (flou, PDF scanné, montants contradictoires, fichier corrompu, injection, doublon, devis absent, panne mécanique) | 9/9 terminés sans blocage | — | `docs/evaluation/end-to-end.md` |
-| Portail client, devis scanné, OCR | — | couvert, automatique, 1 550 EUR, 17 s | `end-to-end.md` |
+| Portail client, devis scanné, OCR | — | couvert, 1 550 EUR, 17 s (automatique lors de la mesure ; au-dessus de 1 000 EUR il attend désormais un relecteur) | `end-to-end.md` |
 | Détection de dommages sur une vraie photo | — | 6/6 dommages corrects, 18,5 s, contrôle visuel | `end-to-end.md` |
 | Détection de dommages, 50 photos VehiDE (validation, tirage aléatoire) | — | dommage présent reconnu sur 47/49 photos (rappel 96 %) ; boîtes à IoU ≥ 0,5 : précision 47,5 %, rappel 29 % ; type correct 76 % des boîtes appariées ; 11,7 s en moyenne, 1 échec fournisseur | `docs/evaluation/vehide-val50.json` |
 | Fausses alertes de dommage, 29 photos de voitures garées (Wikimedia Commons, licences libres) | — | 27/29 sans alerte (spécificité 93 %) ; les 2 alertes visent la même vieille voiture, rouillée et à la peinture écaillée ; 5,7 s par photo | `docs/evaluation/intact-cars.json` |
@@ -52,7 +53,7 @@ Les étiquettes attendues ne sont lues que par les scripts de mesure, jamais par
 | Audio | 1 enregistrement très faible refusé comme silence sur 10 (`low_quality`) |
 | Devis | montant contradictoire détecté et envoyé en revue fraude |
 | Fraude | 1 faux négatif sur 5 cas à revoir du jeu de test, 0 faux positif |
-| Décision | 4/4 décisions et routages corrects ; chaque échec d'extraction mène à une revue humaine, jamais à une décision inventée |
+| Décision | 3/4 décisions et routages conformes aux étiquettes (CLM-SYN-001 : couverture et montant corrects, mais mis en revue au lieu d'être réglé automatiquement) ; chaque échec d'extraction mène à une revue humaine, jamais à une décision inventée |
 
 ## Coût
 
@@ -92,6 +93,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 ## Limites connues
 
 - Les quatre cas publics utilisent des illustrations SVG ; leurs dommages viennent des métadonnées de l'illustration, pas d'une détection.
+- **Compromis accepté : CLM-SYN-001 n'est plus réglé automatiquement.** L'étiquette attendue est « accepter automatiquement », mais ses pièces (l'illustration SVG publique et un devis tapé en `.txt`) sont exactement celles qu'une revue de sécurité a réutilisées pour obtenir trois paiements automatiques (1 550, 8 700 et 11 500 EUR). Le règlement automatique exige maintenant une vraie photo, un devis paginé et un montant d'au plus `AUTO_SETTLEMENT_LIMIT_EUR` (1 000 EUR par défaut) ; sinon le dossier reste couvert, avec son montant, et attend un relecteur. D'où 3/4 au lieu de 4/4 (`docs/SECURITY-REVIEW.md`, C1).
 - Les seuils de qualité photo ont été calibrés sur des scènes générées, pas sur des photos de sinistres.
 - Le document lit des lignes `Libellé : valeur` en français ou en anglais ; tableaux et texte libre ne sont pas analysés.
 - Les dates ambiguës sont lues au format européen `JJ/MM/AAAA`.

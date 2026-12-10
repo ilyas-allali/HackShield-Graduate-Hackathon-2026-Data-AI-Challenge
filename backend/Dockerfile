@@ -6,6 +6,9 @@ COPY claimshield ./claimshield
 COPY extractors ./extractors
 COPY alembic.ini .
 COPY migrations ./migrations
+# The non-root user cannot write __pycache__, so compile now: without it every
+# extraction subprocess recompiles the code (about 15 s) and hits its timeout.
+RUN python -m compileall -q claimshield extractors migrations
 # Run without root (review L5). /ipc holds the arbiter socket; a new named
 # volume mounted there takes this owner.
 RUN useradd --system --uid 10001 --no-create-home claimshield \

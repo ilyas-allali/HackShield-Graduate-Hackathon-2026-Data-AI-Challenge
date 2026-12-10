@@ -1,0 +1,801 @@
+{
+ "cases": [
+  {
+   "claim_id": "DB-C01",
+   "latency_s": 4.796,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 2100.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C02",
+   "latency_s": 3.439,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 480.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C03",
+   "latency_s": 3.157,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 2400.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C04",
+   "latency_s": 2.904,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 340.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C05",
+   "latency_s": 2.612,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 4700.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C06",
+   "latency_s": 3.141,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 10.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C07",
+   "latency_s": 3.133,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 0.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C08",
+   "latency_s": 2.875,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 1020.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C09",
+   "latency_s": 2.901,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 2375.5,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-C10",
+   "latency_s": 3.143,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 1200.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 13,
+   "valid_citations": 13,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N01",
+   "latency_s": 2.603,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "not_covered",
+   "route": "automatic",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01"
+   ],
+   "missing": [],
+   "citations": 7,
+   "valid_citations": 7,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N02",
+   "latency_s": 2.875,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "not_covered",
+   "route": "automatic",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01"
+   ],
+   "missing": [],
+   "citations": 7,
+   "valid_citations": 7,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N03",
+   "latency_s": 2.608,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "not_covered",
+   "route": "automatic",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01"
+   ],
+   "missing": [],
+   "citations": 7,
+   "valid_citations": 7,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N04",
+   "latency_s": 2.857,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "not_covered",
+   "route": "automatic",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01"
+   ],
+   "missing": [],
+   "citations": 7,
+   "valid_citations": 7,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N05",
+   "latency_s": 2.35,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "pdf:success"
+   ],
+   "decision": "not_covered",
+   "route": "automatic",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-02"
+   ],
+   "missing": [],
+   "citations": 7,
+   "valid_citations": 7,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N06",
+   "latency_s": 1.828,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "pdf:success"
+   ],
+   "decision": "not_covered",
+   "route": "automatic",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-02"
+   ],
+   "missing": [],
+   "citations": 7,
+   "valid_citations": 7,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N07",
+   "latency_s": 2.343,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-02",
+    "C-03"
+   ],
+   "missing": [
+    "vehicle_damage"
+   ],
+   "citations": 9,
+   "valid_citations": 9,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-N08",
+   "latency_s": 2.656,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-02",
+    "C-03"
+   ],
+   "missing": [
+    "vehicle_damage"
+   ],
+   "citations": 9,
+   "valid_citations": 9,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H01",
+   "latency_s": 3.133,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "repair_amount_eur"
+   ],
+   "citations": 10,
+   "valid_citations": 10,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H02",
+   "latency_s": 2.077,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "vehicle_damage"
+   ],
+   "citations": 9,
+   "valid_citations": 9,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H03",
+   "latency_s": 3.424,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "vehicle_damage"
+   ],
+   "citations": 9,
+   "valid_citations": 9,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H04",
+   "latency_s": 2.09,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "repair_amount_eur",
+    "vehicle_damage"
+   ],
+   "citations": 8,
+   "valid_citations": 8,
+   "confidence": 0.4018,
+   "fraud_band": "unassessed",
+   "fraud_score": null,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H05",
+   "latency_s": 5.356,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "repair_amount_eur"
+   ],
+   "citations": 10,
+   "valid_citations": 10,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H06",
+   "latency_s": 3.464,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "repair_amount_eur"
+   ],
+   "citations": 10,
+   "valid_citations": 10,
+   "confidence": 0.6428,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-H07",
+   "latency_s": 10.627,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:failed"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-03"
+   ],
+   "missing": [
+    "repair_amount_eur"
+   ],
+   "citations": 10,
+   "valid_citations": 10,
+   "confidence": 0.3616,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-F01",
+   "latency_s": 3.1,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "fraud_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-04"
+   ],
+   "missing": [],
+   "citations": 12,
+   "valid_citations": 12,
+   "confidence": 0.4219,
+   "fraud_band": "elevated",
+   "fraud_score": 0.55,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-F02",
+   "latency_s": 2.603,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "human_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-04"
+   ],
+   "missing": [],
+   "citations": 12,
+   "valid_citations": 12,
+   "confidence": 0.5625,
+   "fraud_band": "low",
+   "fraud_score": 0.0,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-F03",
+   "latency_s": 2.652,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "undetermined",
+   "route": "fraud_review",
+   "eligible_amount_eur": null,
+   "clauses": [
+    "C-01",
+    "C-04"
+   ],
+   "missing": [],
+   "citations": 12,
+   "valid_citations": 12,
+   "confidence": 0.4219,
+   "fraud_band": "elevated",
+   "fraud_score": 0.55,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-F04",
+   "latency_s": 2.619,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 570.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 14,
+   "valid_citations": 14,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.15,
+   "fraud_signals": []
+  },
+  {
+   "claim_id": "DB-F05",
+   "latency_s": 2.9,
+   "final_stage": "completed",
+   "embedding_calls": 0,
+   "generation_calls": 0,
+   "agents": [
+    "form:success",
+    "image:success",
+    "pdf:success"
+   ],
+   "decision": "covered",
+   "route": "human_review",
+   "eligible_amount_eur": 2900.0,
+   "clauses": [
+    "C-01",
+    "C-03",
+    "C-05"
+   ],
+   "missing": [],
+   "citations": 14,
+   "valid_citations": 14,
+   "confidence": 1.0,
+   "fraud_band": "low",
+   "fraud_score": 0.15,
+   "fraud_signals": []
+  }
+ ],
+ "indexing_embedding_calls": 0
+}

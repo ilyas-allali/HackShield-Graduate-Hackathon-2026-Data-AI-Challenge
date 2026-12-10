@@ -637,3 +637,20 @@ The demo login now prefills only `demo-customer` and `demo-investigator`; `make 
 ## Step 52: Security review, L1–L8
 
 Security headers on the web app and the API, API schema only with `ENABLE_DOCS=1`, weak-password check, only known upload extensions (non-images download), non-root backend containers (socket volume renamed `arbiter-socket`), Secure cookies over HTTPS without configuration, `.env` restricted to its owner by `make`, and intake limits on dates and amounts. Details in `docs/SECURITY-REVIEW.md`. One fraud test now uploads `pdf-2.txt` instead of `pdf-2.mock`. Backend 97 tests, extractor 132 tests, TypeScript, ESLint and 78 frontend tests pass.
+
+## Step 53: Retest of the security fixes (Developer B)
+
+The pentest was run again after commits `edf2170`–`e100548` on a fresh offline stack: 229 backend and 78 frontend tests pass, audits and the secret scan are clean, and all 58 live checks pass. C1, H1, M1, M2, M4 and L1–L8 are fixed; M3 is checked by its unit test only, because Gemini was not used. On a clean stack the public cases score 3/4: CLM-SYN-001 stays covered at EUR 1,550 but is held for review, which is the accepted trade-off. Details in the retest section of `docs/security/PENTEST_REPORT.md`. The test stack was removed.
+
+## Step 49: Security assessment, round 2 (Developer B)
+
+New tests on the fixed code (`e100548`), on a fresh offline stack, reported in `docs/security/PENTEST_REPORT_2.md`. Schemathesis sent 4,355 generated requests to 61 operations with no server error; race, version, session, proxy, SSE, stored-XSS (also checked in a real browser), resource-limit, log and arbiter-isolation tests held. Found one high (one investigator can create a customer, link a policy and approve the payout alone: EUR 4,450 paid without a second person), one medium (no limit on files per claim: 120 photos ran the image agent 120 times), two low and two info. Live Gemini paths were not tested and need the team's approval for a paid run.
+
+## Step 54: Public results and documents brought in line with the security fixes
+
+The retest showed that the documents still claimed 4/4 on the public cases while the code now holds CLM-SYN-001 for review (C1). The user chose to keep the protection and correct the documents. A fresh offline stack (Gemini disabled) regenerated `results/public-cases.json` and `results/example-decision.json`: 3/4 decision and route, CLM-SYN-001 covered at EUR 1,550 but routed to human review, 42/42 citations resolve. `README.md`, `docs/LIMITES.md`, `docs/DEMO.md`, `results/README.md`, the report (new CLM-SYN-001 screenshot, 3/4, 75 % review rate, the trade-off explained) and its PDF, and the slides (1, 2, 5, 8 and notes) now say so; the Gemini 4/4 is labelled as measured before the fix.
+
+That run exposed a regression from L5: the non-root user cannot write `__pycache__`, so each extraction subprocess recompiled the code (about 15 s) and every agent timed out. `backend/Dockerfile` now compiles the code at build time; import time is the same as root (about 1 s).
+
+The 30-claim held-out decision benchmark (`backend/extractors/evaluation/decision_benchmark.py`, `data/decision-benchmark/`, labels written before its first run) was run for the first time, offline, on the new code: 15/30 decision and route (`docs/evaluation/decision-benchmark-{run,scores}.json`). Decision alone 26/30, eligible amount exact 10/10, citations 100 % valid, required clauses 28/30, no pipeline failure, mean 3.2 s. Ten of the fifteen misses are the C1 hold: every covered case uses an SVG illustration, so it is covered with the right amount but sent to a reviewer instead of paid. The other five are real errors: two exclusions answered "undetermined" instead of "not covered" (DB-N07, DB-N08), and three fraud cases sent to human review instead of fraud review (DB-F02, and DB-F04/F05, whose estimates are dated before the incident and were not flagged); automatic routes were all correct (6/6), so none of them was paid.
+

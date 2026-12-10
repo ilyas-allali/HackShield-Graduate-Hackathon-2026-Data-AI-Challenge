@@ -1,12 +1,12 @@
 {
   "claim_id": "CLM-SYN-001",
   "decision": "covered",
-  "route": "automatic",
+  "route": "human_review",
   "fraud_score": 0.0,
   "fraud_signals": [],
   "confidence": 1.0,
   "evidence_completeness": 1.0,
-  "needs_human_review": false,
+  "needs_human_review": true,
   "financials": {
     "repair_amount_eur": 1850.0,
     "deductible_eur": 300.0,
@@ -15,15 +15,15 @@
   "citations": [
     "ev-processing-intake",
     "ev-policy-schedule-f8d5090e83a1a7328156",
-    "ev-form-d5246734068f4b378a4f4c025bfe82ce-policy-id",
-    "ev-form-d5246734068f4b378a4f4c025bfe82ce-incident-date",
-    "ev-form-d5246734068f4b378a4f4c025bfe82ce-incident-type",
-    "ev-form-d5246734068f4b378a4f4c025bfe82ce-incident-description",
+    "ev-form-ba9f2b7ccce94f9db3d0ffa8432dde16-policy-id",
+    "ev-form-ba9f2b7ccce94f9db3d0ffa8432dde16-incident-date",
+    "ev-form-ba9f2b7ccce94f9db3d0ffa8432dde16-incident-type",
+    "ev-form-ba9f2b7ccce94f9db3d0ffa8432dde16-incident-description",
     "ev-contract-432d3031",
-    "ev-image-4b048512cc6d453bb0b557f8ea62eca5-image-quality",
-    "ev-image-4b048512cc6d453bb0b557f8ea62eca5-image-hash",
-    "ev-pdf-2198029304f54ad2873a7d01252b609d-repair-amount-eur",
-    "ev-form-d5246734068f4b378a4f4c025bfe82ce-estimated-amount-eur",
+    "ev-image-774463378a484b979fcf08e3d060f3de-image-quality",
+    "ev-image-774463378a484b979fcf08e3d060f3de-image-hash",
+    "ev-pdf-3805578f6cfa446994f3fa42b232ac14-repair-amount-eur",
+    "ev-form-ba9f2b7ccce94f9db3d0ffa8432dde16-estimated-amount-eur",
     "ev-contract-432d3033",
     "ev-contract-432d3035"
   ],
@@ -32,8 +32,25 @@
     "C-03",
     "C-05"
   ],
-  "explanation": "Collision meets the reviewed terms and supporting evidence requirements.",
+  "explanation": "Automatic settlement is not allowed. The eligible amount is above the 1000.00 EUR automatic settlement limit. The damage is shown only by a reference illustration, not by a photograph of the vehicle. The repair estimate is a plain-text file rather than a garage document. Collision meets the reviewed terms and supporting evidence requirements.",
   "missing_documents": [],
-  "recommended_actions": [],
-  "counterfactuals": []
+  "recommended_actions": [
+    "Have a reviewer confirm the repair amount before payment.",
+    "Request photographs of the damaged vehicle.",
+    "Obtain the original repair estimate or invoice from the garage."
+  ],
+  "counterfactuals": [
+    {
+      "effect": "Reassess the affected finding once independently verified.",
+      "verification": "Have a reviewer confirm the repair amount before payment."
+    },
+    {
+      "effect": "Reassess the affected finding once independently verified.",
+      "verification": "Request photographs of the damaged vehicle."
+    },
+    {
+      "effect": "Reassess the affected finding once independently verified.",
+      "verification": "Obtain the original repair estimate or invoice from the garage."
+    }
+  ]
 }
