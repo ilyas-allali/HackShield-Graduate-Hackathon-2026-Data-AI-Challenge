@@ -57,10 +57,14 @@ export function SupportingFiles({ required = false }: { required?: boolean }) {
     <legend>Supporting documents{required ? " (required)" : ""}</legend>
     <p><strong>Photograph the damage safely.</strong> Start with the whole vehicle, then take a close-up of each damaged area. Use daylight, avoid glare and tap to focus. Check the details before submitting.</p>
     <div className="cs-two">
-      <label className="cs-upload"><Camera size={22} />Take a photo
+      <label className="cs-upload"><span className="cs-upload-icon"><Camera size={22} /></span><strong>Take a photo</strong>
+        <small>Opens the camera on a phone</small>
+        <span className="cs-upload-cta" aria-hidden>Open camera</span>
         <input type="file" aria-label="Take a photo" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e => add(e.currentTarget)} />
       </label>
-      <label className="cs-upload"><UploadCloud size={22} />Choose files
+      <label className="cs-upload"><span className="cs-upload-icon"><UploadCloud size={22} /></span><strong>Choose files</strong>
+        <small>Photos, PDF estimates or voice notes</small>
+        <span className="cs-upload-cta" aria-hidden>Browse files</span>
         <input type="file" aria-label="Choose supporting files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.svg,.wav,.mp3,.ogg,.webm,.m4a,.txt" onChange={e => add(e.currentTarget)} />
       </label>
     </div>

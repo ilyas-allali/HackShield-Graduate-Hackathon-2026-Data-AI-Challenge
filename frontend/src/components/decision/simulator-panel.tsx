@@ -21,6 +21,8 @@ import {
   type ScenarioInput,
 } from "@/lib/simulator";
 import type { CounterfactualResult, CoverageAssessment, Evidence, JsonValue } from "@/lib/types";
+import { DateField } from "@/components/ui/date-field";
+import { SelectField } from "@/components/ui/select-field";
 
 const EMPTY: ScenarioInput = {
   incident_date: "",
@@ -173,24 +175,28 @@ export function SimulatorPanel({
                     {FIELD_LABELS[field]}
                   </label>
                   {field === "incident_type" ? (
-                    <select
+                    <SelectField
                       id="sim-incident_type"
                       value={input.incident_type}
-                      onChange={(e) => set({ incident_type: e.target.value })}
+                      onValueChange={(v) => set({ incident_type: v })}
                       disabled={readOnly || pending}
-                      className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
-                    >
-                      <option value="">As recorded</option>
-                      {INCIDENT_TYPES.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
+                      options={[
+                        { value: "", label: "As recorded" },
+                        ...INCIDENT_TYPES.map((t) => ({ value: t.value, label: t.label })),
+                      ]}
+                    />
+                  ) : field === "incident_date" ? (
+                    <DateField
+                      id={`sim-${field}`}
+                      value={input[field]}
+                      onValueChange={(v) => set({ [field]: v } as Partial<ScenarioInput>)}
+                      disabled={readOnly || pending}
+                      placeholder="As recorded"
+                    />
                   ) : (
                   <Input
                     id={`sim-${field}`}
-                    type={field === "incident_date" ? "date" : field.endsWith("_eur") ? "number" : "text"}
+                    type={field.endsWith("_eur") ? "number" : "text"}
                     min={field.endsWith("_eur") ? 0 : undefined}
                     step={field.endsWith("_eur") ? "0.01" : undefined}
                     value={input[field]}
@@ -199,20 +205,20 @@ export function SimulatorPanel({
                   />
                   )}
                   {options.length > 0 && (
-                    <select
+                    <SelectField
                       aria-label={`Evidence verifying ${FIELD_LABELS[field]}`}
                       value={input.verify[field] ?? ""}
-                      onChange={(e) => set({ verify: { ...input.verify, [field]: e.target.value || undefined } })}
+                      onValueChange={(v) => set({ verify: { ...input.verify, [field]: v || undefined } })}
                       disabled={readOnly || pending}
-                      className="h-8 w-full rounded-md border bg-transparent px-2 text-xs"
-                    >
-                      <option value="">Assumption (no verifying evidence)</option>
-                      {options.map((o) => (
-                        <option key={o.evidence_id} value={o.evidence_id}>
-                          {o.source_type}: {o.claim.slice(0, 70)}
-                        </option>
-                      ))}
-                    </select>
+                      size="sm"
+                      options={[
+                        { value: "", label: "Assumption (no verifying evidence)" },
+                        ...options.map((o) => ({
+                          value: o.evidence_id,
+                          label: `${o.source_type}: ${o.claim.slice(0, 70)}`,
+                        })),
+                      ]}
+                    />
                   )}
                 </div>
               );
@@ -221,17 +227,17 @@ export function SimulatorPanel({
               <label htmlFor="sim-complete" className="text-sm font-medium">
                 {FIELD_LABELS.evidence_complete}
               </label>
-              <select
+              <SelectField
                 id="sim-complete"
                 value={input.evidence_complete}
-                onChange={(e) => set({ evidence_complete: e.target.value as ScenarioInput["evidence_complete"] })}
+                onValueChange={(v) => set({ evidence_complete: v as ScenarioInput["evidence_complete"] })}
                 disabled={readOnly || pending}
-                className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
-              >
-                <option value="">As recorded</option>
-                <option value="true">Assume complete</option>
-                <option value="false">Assume incomplete</option>
-              </select>
+                options={[
+                  { value: "", label: "As recorded" },
+                  { value: "true", label: "Assume complete" },
+                  { value: "false", label: "Assume incomplete" },
+                ]}
+              />
             </div>
           </div>
           {error && (

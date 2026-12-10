@@ -139,3 +139,367 @@
     print-color-adjust: exact;
   }
 }
+
+/* ---- Styled form controls shared by the portal and the review app ----
+   Native pickers (select menus, the date calendar, file buttons, checkboxes) are drawn by the
+   browser and ignore the page design. These rules and components/ui/{select-field,date-field,
+   suggest-input}.tsx replace them. Colours fall back to the AXA palette of portal.css. */
+:root {
+  --ui-ink: var(--cs-ink, #172b37);
+  --ui-sub: var(--cs-sub, #526675);
+  --ui-blue: var(--cs-blue, #00008f);
+  --ui-tint: var(--cs-tint, #e6ebff);
+  --ui-line: #c8d1e1;
+}
+@layer components {
+  .ui-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: 8px;
+    background: white;
+    color: var(--ui-ink);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .ui-select:hover:not(:disabled):not([data-disabled]) {
+    border-color: #9aa7c2;
+  }
+  .ui-select[data-popup-open],
+  .ui-select:focus-visible {
+    border-color: var(--ui-blue);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-blue) 16%, transparent);
+    outline: none;
+  }
+  .ui-select:disabled,
+  .ui-select[data-disabled] {
+    background: #f4f6fa;
+    color: var(--ui-sub);
+    cursor: not-allowed;
+  }
+  .ui-select[aria-invalid="true"] {
+    border-color: #c4372a;
+  }
+  .ui-select-sm {
+    min-height: 32px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .ui-select-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-select-value[data-placeholder],
+  .ui-placeholder {
+    color: var(--ui-sub);
+  }
+  .ui-select-icon {
+    flex: none;
+    display: flex;
+    color: var(--ui-sub);
+    transition: transform 0.15s;
+  }
+  .ui-select[data-popup-open] .ui-select-icon {
+    transform: rotate(180deg);
+    color: var(--ui-blue);
+  }
+  .ui-date[data-popup-open] .ui-select-icon {
+    transform: none;
+  }
+
+  /* Popups (select menu, suggestions, calendar) are portalled to <body>. */
+  .ui-pop-positioner {
+    z-index: 60;
+    outline: none;
+  }
+  .ui-pop {
+    font-family: Geist, Arial, sans-serif;
+    font-size: 14px;
+    color: var(--ui-ink);
+    background: white;
+    border: 1px solid #dde3ee;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgb(23 43 55 / 14%), 0 2px 6px rgb(23 43 55 / 8%);
+    transform-origin: var(--transform-origin);
+    transition: opacity 0.12s, transform 0.12s;
+    outline: none;
+  }
+  .ui-pop[data-starting-style],
+  .ui-pop[data-ending-style] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  .ui-select-popup {
+    min-width: var(--anchor-width);
+    max-width: var(--available-width);
+    padding: 5px;
+  }
+  .ui-select-list {
+    max-height: min(320px, var(--available-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .ui-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .ui-option[data-highlighted] {
+    background: #f1f4fb;
+  }
+  .ui-option[data-selected] {
+    background: var(--ui-tint);
+    color: var(--ui-blue);
+    font-weight: 590;
+  }
+  .ui-option-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ui-option-text small {
+    display: block;
+    color: var(--ui-sub);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .ui-option-check {
+    display: flex;
+    color: var(--ui-blue);
+  }
+  .ui-option-empty {
+    padding: 10px;
+    color: var(--ui-sub);
+    font-size: 13px;
+  }
+
+  /* Calendar */
+  .ui-date-wrap {
+    position: relative;
+    display: block;
+  }
+  /* Carries `required` for native validation; it must stay invisible even inside .cs-form. */
+  .ui-date-wrap > .ui-shadow-input {
+    position: absolute !important;
+    inset: auto 0 0 0;
+    width: 100% !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ui-calendar {
+    width: 296px;
+    padding: 12px;
+  }
+  .ui-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .ui-cal-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .ui-cal-nav {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--ui-ink);
+    cursor: pointer;
+  }
+  .ui-cal-nav:hover {
+    background: #f1f4fb;
+  }
+  .ui-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .ui-cal-weekday {
+    padding: 4px 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ui-sub);
+  }
+  .ui-cal-day {
+    height: 36px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--ui-ink);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .ui-cal-day:hover:not(:disabled) {
+    background: #f1f4fb;
+  }
+  .ui-cal-day:focus-visible,
+  .ui-cal-nav:focus-visible,
+  .ui-cal-link:focus-visible {
+    outline: 2px solid var(--ui-blue);
+    outline-offset: 1px;
+  }
+  .ui-cal-outside {
+    color: #a3adbd;
+  }
+  .ui-cal-today {
+    box-shadow: inset 0 0 0 1px var(--ui-blue);
+    font-weight: 650;
+  }
+  .ui-cal-selected,
+  .ui-cal-selected:hover:not(:disabled) {
+    background: var(--ui-blue);
+    color: white;
+    font-weight: 650;
+  }
+  .ui-cal-day:disabled {
+    color: #c9d0db;
+    cursor: not-allowed;
+  }
+  .ui-cal-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eef1f6;
+  }
+  .ui-cal-link {
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: var(--ui-blue);
+    font-weight: 590;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .ui-cal-link:hover:not(:disabled) {
+    background: var(--ui-tint);
+  }
+  .ui-cal-link:disabled {
+    color: #a3adbd;
+    cursor: not-allowed;
+  }
+
+  /* Number inputs: no browser spinner arrows. */
+  input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Checkboxes and radios in the brand colour. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    appearance: none;
+    flex: none;
+    display: inline-grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    vertical-align: -4px;
+    border: 1.5px solid #9aa7c2;
+    background: white;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  input[type="checkbox"] {
+    border-radius: 5px;
+  }
+  input[type="radio"] {
+    border-radius: 50%;
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    transform: scale(0);
+    transition: transform 0.12s;
+    background: white;
+    clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  }
+  input[type="radio"]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.12s;
+    background: white;
+  }
+  input[type="checkbox"]:checked,
+  input[type="radio"]:checked {
+    background: var(--ui-blue);
+    border-color: var(--ui-blue);
+  }
+  input[type="checkbox"]:checked::before,
+  input[type="radio"]:checked::before {
+    transform: scale(1);
+  }
+  input[type="checkbox"]:hover:not(:disabled),
+  input[type="radio"]:hover:not(:disabled) {
+    border-color: var(--ui-blue);
+  }
+  input[type="checkbox"]:focus-visible,
+  input[type="radio"]:focus-visible {
+    outline: 2px solid var(--ui-blue);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* File inputs: a real button instead of the browser's grey one. Unlayered on purpose, so it
+   wins over the `file:` utilities of the shadcn Input. */
+input[type="file"] {
+  font-size: 13px;
+  color: var(--ui-sub);
+}
+input[type="file"]::file-selector-button {
+  height: auto;
+  margin-right: 10px;
+  padding: 4px 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 6px;
+  background: white;
+  color: var(--ui-blue);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+input[type="file"]::file-selector-button:hover {
+  background: var(--ui-tint);
+  border-color: var(--ui-blue);
+}

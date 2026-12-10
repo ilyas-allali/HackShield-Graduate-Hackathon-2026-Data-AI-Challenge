@@ -11,6 +11,9 @@ import {
 import { EvidenceCard } from "@/components/evidence/evidence-card";
 import { EvidenceGraph } from "@/components/investigation/evidence-graph";
 import { SupportingFiles } from "./supporting-files";
+import { DateField, localISODate } from "@/components/ui/date-field";
+import { SelectField } from "@/components/ui/select-field";
+import { SuggestInput } from "@/components/ui/suggest-input";
 import { readDamage } from "@/lib/evidence";
 import {
   ActionForm,
@@ -131,40 +134,39 @@ export function SubmitClaim({
       >
         <div className="cs-two">
           <Field name="Policy number">
-            <input
-              name="policy_id"
-              required
-              list={demoPolicies.length ? "demo-policies" : undefined}
-              placeholder={
-                demoPolicies.length
-                  ? "Demo: POL-SYN-AUTO-001"
-                  : "As shown on your schedule"
-              }
-            />
-            {demoPolicies.length > 0 && (
-              <datalist id="demo-policies">
-                {demoPolicies.map((p) => (
-                  <option key={p.id} value={p.id} label={p.label} />
-                ))}
-              </datalist>
+            {demoPolicies.length > 0 ? (
+              <SuggestInput
+                name="policy_id"
+                required
+                placeholder="Demo: POL-SYN-AUTO-001"
+                suggestions={demoPolicies.map((p) => ({
+                  value: p.id,
+                  label: p.label,
+                }))}
+              />
+            ) : (
+              <input
+                name="policy_id"
+                required
+                placeholder="As shown on your schedule"
+              />
             )}
           </Field>
           <Field name="Incident date">
-            <input name="incident_date" type="date" required />
+            <DateField name="incident_date" required max={localISODate()} />
           </Field>
         </div>
         <Field name="Incident type">
-          <select name="incident_type">
-            {[
+          <SelectField
+            name="incident_type"
+            options={[
               "collision",
               "theft",
               "vandalism",
               "mechanical failure",
               "other",
-            ].map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+            ].map((t) => ({ value: t, label: t }))}
+          />
         </Field>
         <div className="cs-two">
           <Field name="Vehicle registration (optional)">
@@ -392,19 +394,18 @@ export function CaseDesk({
                 <div className="cs-two">
                   {(["customer", "investigator"] as const).map((role) => (
                     <Field key={role} name={role}>
-                      <select
+                      <SelectField
                         name={role}
                         defaultValue={
                           d.claims.find((x) => x.id === id)?.[role] || ""
                         }
-                      >
-                        <option value="">Unassigned</option>
-                        {d.accounts
-                          ?.filter((a) => a.active && a.role === role)
-                          .map((a) => (
-                            <option key={a.username}>{a.username}</option>
-                          ))}
-                      </select>
+                        options={[
+                          { value: "", label: "Unassigned" },
+                          ...(d.accounts ?? [])
+                            .filter((a) => a.active && a.role === role)
+                            .map((a) => ({ value: a.username, label: a.username })),
+                        ]}
+                      />
                     </Field>
                   ))}
                 </div>
@@ -531,34 +532,31 @@ export function CaseDesk({
               }
             >
               <Field name="Action">
-                <select
+                <SelectField
                   name="action"
                   value={action}
-                  onChange={(e) => setAction(e.target.value)}
-                >
-                  {["request_evidence", "approve", "decline", "escalate"].map(
-                    (v) => (
-                      <option key={v} value={v}>
-                        {words(v)}
-                      </option>
-                    ),
-                  )}
-                </select>
+                  onValueChange={setAction}
+                  options={[
+                    "request_evidence",
+                    "approve",
+                    "decline",
+                    "escalate",
+                  ].map((v) => ({ value: v, label: words(v) }))}
+                />
               </Field>
               {action === "request_evidence" && (
                 <Field name="Document required">
-                  <select name="fields">
-                    {[
+                  <SelectField
+                    name="fields"
+                    options={[
                       "repair_amount_eur",
                       "vehicle_damage",
                       "policy_clause",
                       "incident_description",
                       "incident_date",
                       "policy_id",
-                    ].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
+                    ].map((v) => ({ value: v, label: words(v) }))}
+                  />
                 </Field>
               )}
               <fieldset>

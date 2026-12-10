@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CHAT_LANGUAGES, abstained, chatError, clauseText, direction, modeLabel } from "@/lib/chat";
 import type { ChatTurn } from "@/lib/types";
+import { SelectField } from "@/components/ui/select-field";
 
 function Answer({ turn }: { turn: ChatTurn }) {
   const r = turn.response;
@@ -134,19 +135,15 @@ export function ChatPanel({ claimId, initial, readOnly }: { claimId: string; ini
             aria-label="Question"
             className="h-9 min-w-0 flex-1 rounded-md border bg-transparent px-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
           />
-          <select
+          <SelectField
             value={language}
-            onChange={(e) => setLanguage(e.target.value)}
+            onValueChange={setLanguage}
             disabled={readOnly || pending}
             aria-label="Answer language"
-            className="h-9 rounded-md border bg-transparent px-2 text-sm"
-          >
-            {CHAT_LANGUAGES.map((l) => (
-              <option key={l.value} value={l.value}>
-                {l.label}
-              </option>
-            ))}
-          </select>
+            size="sm"
+            className="h-9 w-auto min-w-32"
+            options={CHAT_LANGUAGES.map((l) => ({ value: l.value, label: l.label }))}
+          />
           <Button type="submit" disabled={readOnly || pending || !question.trim()}>
             <Send className="size-4" aria-hidden /> {pending ? "Asking…" : "Ask"}
           </Button>

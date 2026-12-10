@@ -10,6 +10,7 @@ import {
   type Dashboard,
   type User,
 } from "./shared";
+import { SelectField } from "@/components/ui/select-field";
 export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
   const admin = d.user.role === "admin",
     rows = d.accounts || [];
@@ -64,15 +65,18 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
               />
             </Field>
             <Field name="Role">
-              <select name="role">
-                <option value="customer">Customer</option>
-                {admin && (
-                  <>
-                    <option value="investigator">Investigator</option>
-                    <option value="admin">Administrator</option>
-                  </>
-                )}
-              </select>
+              <SelectField
+                name="role"
+                options={[
+                  { value: "customer", label: "Customer" },
+                  ...(admin
+                    ? [
+                        { value: "investigator", label: "Investigator" },
+                        { value: "admin", label: "Administrator" },
+                      ]
+                    : []),
+                ]}
+              />
             </Field>
           </ActionForm>
         </Panel>
@@ -100,21 +104,28 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
                 }
               >
                 <Field name="Role">
-                  <select name="role" defaultValue={selected.role}>
-                    {["customer", "investigator", "admin"].map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
+                  <SelectField
+                    key={selected.username + "-role"}
+                    name="role"
+                    defaultValue={selected.role}
+                    options={["customer", "investigator", "admin"].map((r) => ({
+                      value: r,
+                      label: r,
+                    }))}
+                  />
                 </Field>
                 <Field name="Customer’s investigator">
-                  <select name="manager" defaultValue={selected.manager || ""}>
-                    <option value="">Unassigned</option>
-                    {rows
-                      .filter((a) => a.active && a.role === "investigator")
-                      .map((a) => (
-                        <option key={a.username}>{a.username}</option>
-                      ))}
-                  </select>
+                  <SelectField
+                    key={selected.username + "-manager"}
+                    name="manager"
+                    defaultValue={selected.manager || ""}
+                    options={[
+                      { value: "", label: "Unassigned" },
+                      ...rows
+                        .filter((a) => a.active && a.role === "investigator")
+                        .map((a) => ({ value: a.username, label: a.username })),
+                    ]}
+                  />
                 </Field>
                 <Field name="Reset password">
                   <input

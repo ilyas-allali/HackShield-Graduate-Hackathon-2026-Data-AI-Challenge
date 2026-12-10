@@ -52,6 +52,7 @@ import {
   type Role,
   type User,
 } from "./shared";
+import { SelectField } from "@/components/ui/select-field";
 
 const nav: Record<Role, [string, LucideIcon][]> = {
   admin: [
@@ -128,16 +129,20 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
           <form className="cs-form" onSubmit={submit}>
             {demos.length > 0 && (
               <Field name="Hackathon demo access">
-                <select value={role} onChange={e => {
-                  const account = demos.find(d => d.role === e.target.value);
-                  setRole(e.target.value);
-                  setIdentifier(account?.username || "");
-                  setPassword(account?.password || "");
-                  setError("");
-                }}>
-                  {demos.map(d => <option key={d.role} value={d.role}>{d.role === "admin" ? "Administrator" : d.role === "investigator" ? "Investigator" : "Customer"}</option>)}
-                  <option value="">My own account</option>
-                </select>
+                <SelectField
+                  value={role}
+                  onValueChange={next => {
+                    const account = demos.find(d => d.role === next);
+                    setRole(next);
+                    setIdentifier(account?.username || "");
+                    setPassword(account?.password || "");
+                    setError("");
+                  }}
+                  options={[
+                    ...demos.map(d => ({ value: d.role, label: d.role === "admin" ? "Administrator" : d.role === "investigator" ? "Investigator" : "Customer" })),
+                    { value: "", label: "My own account" },
+                  ]}
+                />
               </Field>
             )}
             <Field name="Username or email">

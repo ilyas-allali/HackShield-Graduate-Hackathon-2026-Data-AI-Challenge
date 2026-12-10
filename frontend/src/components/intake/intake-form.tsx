@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ACCEPT_ATTRIBUTE, ACCEPTED_MEDIA, INCIDENT_TYPES, checkFiles, formatBytes, mediaOf } from "@/lib/intake";
+import { DateField } from "@/components/ui/date-field";
+import { SelectField } from "@/components/ui/select-field";
 
 const INITIAL: IntakeState = { status: "idle", message: "" };
 const SOURCE_LABEL = { pdf: "Document", image: "Photo", audio: "Recording" } as const;
@@ -81,23 +83,17 @@ export function IntakeForm({ readOnly, today }: { readOnly: boolean; today: stri
             <Input id="policy_id" name="policy_id" required placeholder="POL-SYN-AUTO-001" disabled={disabled} aria-invalid={!!err.policy_id} />
           </Field>
           <Field id="incident_date" label="Incident date" error={err.incident_date}>
-            <Input id="incident_date" name="incident_date" type="date" required max={today} disabled={disabled} aria-invalid={!!err.incident_date} />
+            <DateField id="incident_date" name="incident_date" required max={today} disabled={disabled} aria-invalid={!!err.incident_date} />
           </Field>
           <Field id="incident_type" label="Incident type" error={err.incident_type}>
-            <select
+            <SelectField
               id="incident_type"
               name="incident_type"
               required
               defaultValue="collision"
               disabled={disabled}
-              className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
-            >
-              {INCIDENT_TYPES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
+              options={INCIDENT_TYPES.map((t) => ({ value: t.value, label: t.label }))}
+            />
           </Field>
           <Field id="estimated_amount_eur" label="Estimated amount (EUR)" hint="Optional. The repair estimate is checked against it." error={err.estimated_amount_eur}>
             <Input id="estimated_amount_eur" name="estimated_amount_eur" type="number" min={0} step="0.01" disabled={disabled} />

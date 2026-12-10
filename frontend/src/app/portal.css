@@ -547,6 +547,10 @@
   min-height: 43px;
   color: var(--cs-ink);
 }
+/* Styled selects and dates (components/ui) match the portal's taller inputs. */
+.cs-form .ui-select {
+  min-height: 43px;
+}
 .cs-form input:focus,
 .cs-form textarea:focus,
 .cs-form select:focus {
@@ -581,10 +585,49 @@
   border-radius: 10px;
   text-align: center;
 }
-.cs-upload input {
-  max-width: 100%;
+.cs-upload {
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cs-upload:hover {
+  border-color: var(--cs-blue);
+  background: #eef2fd;
+}
+.cs-upload:focus-within {
+  outline: 3px solid #243bb0;
+  outline-offset: 3px;
+}
+.cs-upload-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: white;
+  color: var(--cs-blue);
+  box-shadow: 0 1px 3px rgb(23 43 55 / 12%);
+}
+.cs-upload strong {
+  font-weight: 620;
+}
+.cs-upload-cta {
+  margin-top: 6px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--cs-blue);
+  color: white;
+  font-weight: 600;
   font-size: 13px;
-  margin-top: 4px;
+}
+/* The native file input stays in the label for keyboard and screen readers, but is not drawn. */
+.cs-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 .cs-upload small,
 .cs-kv dt,

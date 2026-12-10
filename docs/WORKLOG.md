@@ -541,3 +541,14 @@ Goal: Darija transcription was listed as unmeasured.
 4. **Reading:** Darija has no fixed spelling, and the model's transcripts have 1.3 times as many words as the references, some of which look partial. The figure is an upper bound on the error. Amounts and dates spoken in Darija still need a human check.
 
 Results in `docs/evaluation/audio-dvoice-darija.json`; LIMITES (measurement table, dataset table, limit rewritten) and the report (datasets, protocol, results, errors, limitations, reproduction) updated.
+
+## Step 39: Styled form controls instead of the browser's native pickers (Developer B)
+
+Goal: the select menus, the date calendar, the policy suggestions, the file buttons and the checkboxes were drawn by the browser (grey, blue system highlight) and did not match the AXA design.
+
+1. **New components** in `frontend/src/components/ui/`, built on `@base-ui/react` (already a dependency, accessible, keyboard support):
+   - `select-field.tsx`: replaces every `<select>` (13 places: login demo role, incident type, assignment, review action and document, account role and investigator, chat language, intake and simulator). It still submits through forms with the same `name` and value, and shows the label of an empty-value option such as "Unassigned".
+   - `date-field.tsx`: replaces `<input type="date">` with a calendar (Monday first, today ringed, selected day in AXA blue, arrow and Page keys, `max` honoured, Today/Clear). A transparent input keeps `required`, so an empty date still blocks submission.
+   - `suggest-input.tsx`: replaces the policy `<datalist>` with a suggestion list showing each demo policy and its cover.
+2. **CSS** (`app/globals.css`): shared styles for the three components; file input buttons; no number spinners; checkboxes and radios in the brand colour. In the portal, the upload boxes now show a "Open camera" / "Browse files" button instead of "Choose File / No file chosen" (the native input stays in the label for keyboard and screen readers).
+3. **Checks:** TypeScript, ESLint, 78 frontend tests. On the judge stack, a browser script chose values in every changed control and checked what was sent: role, policy, date (also by keyboard), type, and an assignment set to "Unassigned" then restored (`investigator: null`, then the name). An empty date blocked submission.
