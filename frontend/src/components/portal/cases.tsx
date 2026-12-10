@@ -126,6 +126,8 @@ export function SubmitClaim({
     <Panel title="Incident details">
       <ActionForm
         label="Submit claim"
+        success="Claim submitted"
+        successDetail="Processing has started. Follow it on the claim page."
         run={async (f) => {
           if (!f.get("estimated_amount_eur")) f.delete("estimated_amount_eur");
           const r = await api<{ id: string }>("/claims", "POST", f);
@@ -337,6 +339,8 @@ export function CaseDesk({
               {front && (
                 <ActionForm
                   label="Send documents"
+                  success="Documents sent"
+                  successDetail="Your claim is being processed again with the new files."
                   after={refresh}
                   run={(f) => {
                     if (!f.has("files")) throw new Error("Choose a file or take a photo first.");
@@ -368,6 +372,8 @@ export function CaseDesk({
                 </ul>
                 <ActionForm
                   label="Retry failed extraction"
+                  success="Retry started"
+                  successDetail="The stored files are being read again."
                   after={refresh}
                   run={() =>
                     api(root + "/retry-extraction", "POST", {
@@ -383,6 +389,7 @@ export function CaseDesk({
             <Panel title="Claim assignment">
               <ActionForm
                 label="Save assignment"
+                success="Assignment saved"
                 after={refresh}
                 run={(f) =>
                   api(root + "/assignment", "PUT", {
@@ -519,6 +526,8 @@ export function CaseDesk({
           {c.version ? (
             <ActionForm
               label="Record review"
+              success="Review recorded"
+              successDetail="A new decision version was published."
               after={refresh}
               run={(f) =>
                 api(root + "/review", "POST", {
@@ -587,6 +596,7 @@ export function CaseDesk({
             <>
               <ActionForm
                 label="Ask assistant"
+                success={false}
                 run={async (f) =>
                   setAsk(
                     await api(root + "/chat", "POST", {

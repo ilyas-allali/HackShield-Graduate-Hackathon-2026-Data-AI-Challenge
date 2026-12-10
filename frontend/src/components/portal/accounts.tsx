@@ -41,6 +41,8 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
           <ActionForm
             run={(f) => api("/accounts", "POST", Object.fromEntries(f))}
             label="Create account"
+            success="Account created"
+            successDetail="The person can now sign in with the initial password."
             after={reload}
           >
             <Field name="Username">
@@ -86,6 +88,7 @@ export function Accounts({ d, reload }: { d: Dashboard; reload: () => void }) {
               <ActionForm
                 key={selected.username}
                 label="Save account"
+                success="Account updated"
                 after={() => {
                   set(null);
                   reload();

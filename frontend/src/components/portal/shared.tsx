@@ -8,6 +8,7 @@ import type {
   InvestigationGraph,
   FraudSignalDetail,
 } from "@/lib/types";
+import { notify } from "@/components/ui/toaster";
 
 export type Role = "admin" | "investigator" | "customer";
 export type User = {
@@ -178,28 +179,33 @@ export function ActionForm({
   label,
   children,
   after,
+  success,
+  successDetail,
 }: {
   run: (form: FormData) => Promise<unknown>;
   label: string;
   children: ReactNode;
   after?: () => void;
+  /** Title of the green notification; `false` when the result is shown in place instead. */
+  success?: string | false;
+  successDetail?: string;
 }) {
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [success, setSuccess] = useState(false);
+    [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const target = e.currentTarget;
     setBusy(true);
     setError("");
-    setSuccess(false);
     try {
       await run(new FormData(target));
-      setSuccess(true);
       target.reset();
+      if (success !== false) notify.success(success ?? "Saved", successDetail);
       after?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Request failed");
+      const message = err instanceof Error ? err.message : "Request failed";
+      setError(message);
+      notify.error(`${label} failed`, message);
     } finally {
       setBusy(false);
     }
@@ -211,7 +217,6 @@ export function ActionForm({
         <Button type="submit" disabled={busy} className="cs-primary">
           {busy ? "Working…" : label}
         </Button>
-        {success && <span role="status">Saved</span>}
       </div>
       {error && (
         <p role="alert" className="cs-error">

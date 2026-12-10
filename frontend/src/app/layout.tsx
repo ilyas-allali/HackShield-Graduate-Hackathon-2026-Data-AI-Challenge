@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Toaster } from "@/components/ui/toaster";
 export const metadata: Metadata = {
   title: "ClaimShield · Motor claims",
   description: "Motor insurance claims and investigation workspace.",
@@ -11,7 +12,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <Toaster>{children}</Toaster>
+      </body>
     </html>
   );
 }

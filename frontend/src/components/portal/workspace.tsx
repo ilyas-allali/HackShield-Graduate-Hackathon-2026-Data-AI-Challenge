@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type FormEvent,
@@ -53,6 +54,7 @@ import {
   type User,
 } from "./shared";
 import { SelectField } from "@/components/ui/select-field";
+import { notify } from "@/components/ui/toaster";
 
 const SIDEBAR_KEY = "cs-sidebar-collapsed";
 
@@ -91,18 +93,23 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
     setBusy(true);
     setError("");
     try {
-      await api<User>(
+      const user = await api<User>(
         "/login",
         "POST",
         Object.fromEntries(new FormData(e.currentTarget)),
       );
+      notify.success(
+        "Signed in",
+        user?.username ? `Welcome back, ${user.username}.` : undefined,
+      );
       done();
     } catch (err) {
-      setError(
+      const message =
         err instanceof ApiError && err.status === 401
           ? "The username or password is incorrect."
-          : (err as Error).message,
-      );
+          : (err as Error).message;
+      setError(message);
+      notify.error("Sign-in failed", message);
     } finally {
       setBusy(false);
     }
@@ -599,25 +606,36 @@ export function Workspace({
     localStorage.setItem(SIDEBAR_KEY, collapsed ? "0" : "1");
     setCollapsed(!collapsed);
   }
+  const signedIn = useRef(false);
+  useEffect(() => {
+    signedIn.current = d !== null;
+  }, [d]);
   function refresh() {
     return api<Dashboard>("/dashboard")
       .then(
         (value) => {
           set(value);
           fail("");
+          return true;
         },
         (e: Error) => {
           if (e instanceof ApiError && e.status === 401) {
             set(null);
             fail("");
           } else fail(e.message);
+          return false;
         },
       )
       .finally(() => load(false));
   }
   useEffect(() => {
     void refresh();
-    const expired = () => set(null);
+    const expired = () => {
+      // Only a session that was open can expire; a first visit is simply signed out.
+      if (signedIn.current)
+        notify.error("Session expired", "Sign in again to continue.");
+      set(null);
+    };
     window.addEventListener("portal-expired", expired);
     return () => window.removeEventListener("portal-expired", expired);
   }, []);
@@ -733,8 +751,10 @@ export function Workspace({
                 await api("/logout", "POST");
                 set(null);
                 go("Overview");
+                notify.success("Signed out", "See you soon.");
               } catch (e) {
                 fail((e as Error).message);
+                notify.error("Sign-out failed", (e as Error).message);
               }
             }}
           >
@@ -785,7 +805,14 @@ export function Workspace({
                 </small>
                 <h1>{active === "Overview" ? "Dashboard" : active}</h1>
               </div>
-              <button className="cs-refresh" onClick={refresh}>
+              <button
+                className="cs-refresh"
+                onClick={async () => {
+                  if (await refresh())
+                    notify.success("Up to date", "The latest data is shown.");
+                  else notify.error("Refresh failed", "Try again in a moment.");
+                }}
+              >
                 <RefreshCw size={15} /> Refresh
               </button>
             </div>
