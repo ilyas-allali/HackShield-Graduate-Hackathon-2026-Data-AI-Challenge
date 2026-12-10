@@ -592,3 +592,7 @@ The depth and texture of the sign-in page now run through every page (CSS only, 
 ## Step 45: Commit the Next.js agent notes (Developer B)
 
 `frontend/AGENTS.md` is written by `next dev` (Next 16) and was left untracked, so every run showed a dirty tree. It is committed unchanged: it tells coding agents that this Next.js version differs from older ones and to read the bundled docs in `node_modules/next/dist/docs/` first. No code changes.
+
+## Step 46: Submission copy of the report with member emails (Developer B)
+
+The hackathon asks for the members' emails in the report's team table, and also asks that no personal data reach GitHub. The committed report keeps "given in the submitted copy". `docs/report/build_pdf.py` now takes `--email "Name=address"` (one per member). With it, the script fills the team table and writes `ClaimShield-report-submission.pdf`; it stops if a name has no row in the table. `.gitignore` excludes `docs/report/*-submission.pdf`. Checked: the submission copy has both emails on page 1, 11 pages like the committed PDF, and git ignores it.

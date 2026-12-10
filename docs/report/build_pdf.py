@@ -2,7 +2,13 @@
 
 Needs the `markdown` package and Google Chrome or Chromium:
     pip install markdown && python docs/report/build_pdf.py
+
+The committed report holds no member emails. For the copy that is submitted,
+pass each email; it is written to ClaimShield-report-submission.pdf, which is
+git-ignored:
+    python docs/report/build_pdf.py --email "Mohammed El Baddi=..." --email "Ilyas Allali=..."
 """
+import argparse
 import shutil
 import subprocess
 import sys
@@ -33,11 +39,36 @@ img + em, p > em:only-child { display: block; text-align: center; font-size: 8.5
 """
 
 
+PLACEHOLDER = "given in the submitted copy"
+
+
+def with_emails(text: str, emails: dict[str, str]) -> str:
+    lines = []
+    for line in text.splitlines():
+        for name, email in emails.items():
+            if f"| {name} | {PLACEHOLDER} |" in line:
+                line = line.replace(f"| {name} | {PLACEHOLDER} |", f"| {name} | {email} |")
+        lines.append(line)
+    out = "\n".join(lines) + "\n"
+    missing = [n for n, e in emails.items() if f"| {n} | {e} |" not in out]
+    if missing:
+        sys.exit(f"No team-table row for: {', '.join(missing)}")
+    return out
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--email", action="append", default=[], metavar="NAME=EMAIL")
+    args = parser.parse_args()
+    emails = dict(item.split("=", 1) for item in args.email)
     source = HERE / "ClaimShield-report.md"
-    html_path = HERE / "ClaimShield-report.html"
-    pdf_path = HERE / "ClaimShield-report.pdf"
-    body = markdown.markdown(source.read_text(encoding="utf-8"), extensions=["tables", "fenced_code", "md_in_html"])
+    text = source.read_text(encoding="utf-8")
+    stem = "ClaimShield-report-submission" if emails else "ClaimShield-report"
+    if emails:
+        text = with_emails(text, emails)
+    html_path = HERE / f"{stem}.html"
+    pdf_path = HERE / f"{stem}.pdf"
+    body = markdown.markdown(text, extensions=["tables", "fenced_code", "md_in_html"])
     html_path.write_text(
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>ClaimShield AI report</title>'
         f"<style>{CSS}</style></head><body>{body}</body></html>",
