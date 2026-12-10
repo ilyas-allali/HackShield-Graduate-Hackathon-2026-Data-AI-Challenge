@@ -21,6 +21,13 @@ import {
   Eye,
   EyeOff,
   FilePlus2,
+  FileSearch,
+  FileText,
+  LifeBuoy,
+  LoaderCircle,
+  LockKeyhole,
+  ShieldCheck,
+  UserRound,
   Files,
   Fingerprint,
   FlaskConical,
@@ -129,11 +136,25 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
             in one place.
           </h1>
           <p>Submit evidence, track a claim and find your decision.</p>
+          <ul className="cs-login-points">
+            <li>
+              <FileSearch size={16} />
+              Every finding linked to its source
+            </li>
+            <li>
+              <ShieldCheck size={16} />
+              Fraud signals flagged for human review
+            </li>
+            <li>
+              <FileText size={16} />
+              Decision letter and report on demand
+            </li>
+          </ul>
         </div>
       </section>
       <section className="cs-login-form">
         <ThemeToggle className="cs-login-theme" />
-        <div>
+        <div className="cs-login-card">
           <span className="cs-overline">Account access</span>
           <h2>Welcome back.</h2>
           <p>Sign in to your ClaimShield workspace.</p>
@@ -157,17 +178,21 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
               </Field>
             )}
             <Field name="Username or email">
-              <input
+              <span className="cs-input-icon">
+                <UserRound size={17} aria-hidden />
+                <input
                 name="identifier"
                 value={identifier} onChange={e => setIdentifier(e.target.value)}
                 autoComplete="username"
                 required
                 autoFocus
                 placeholder="Enter your username or email"
-              />
+                />
+              </span>
             </Field>
             <Field name="Password">
-              <span className="cs-pass">
+              <span className="cs-pass cs-input-icon">
+                <LockKeyhole size={17} aria-hidden />
                 <input
                   name="password"
                   value={password} onChange={e => setPassword(e.target.value)}
@@ -190,12 +215,22 @@ function Login({ done, demos }: { done: () => void; demos: DemoAccount[] }) {
                 {error}
               </p>
             )}
-            <Button className="cs-primary" type="submit" disabled={busy}>
+            <Button
+              className="cs-primary cs-login-submit"
+              type="submit"
+              disabled={busy}
+              aria-busy={busy}
+            >
               {busy ? "Signing in…" : "Sign in"}
-              <ArrowRight size={17} />
+              {busy ? (
+                <LoaderCircle size={17} className="cs-spin" />
+              ) : (
+                <ArrowRight size={17} className="cs-login-arrow" />
+              )}
             </Button>
           </form>
           <div className="cs-login-help">
+            <LifeBuoy size={15} aria-hidden />
             Need access? Contact your investigator or administrator.
           </div>
         </div>

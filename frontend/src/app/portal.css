@@ -1618,3 +1618,262 @@
 .dark .staff-clear svg {
   color: #7fd6a8;
 }
+
+/* ---- Sign-in page polish: soft backdrop, floating card, depth ---- */
+.cs-login {
+  background:
+    radial-gradient(900px 600px at 85% 10%, #e3e8ff 0%, transparent 60%),
+    radial-gradient(700px 500px at 70% 100%, #eef1ff 0%, transparent 65%),
+    #f5f7fc;
+}
+.cs-login-art {
+  box-shadow:
+    0 30px 60px -24px rgb(0 0 143 / 45%),
+    0 12px 24px -12px rgb(8 8 88 / 35%);
+}
+/* faint dot grid that fades out toward the bottom */
+.cs-login-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgb(255 255 255 / 16%) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, black 0%, transparent 70%);
+}
+/* slow drifting glow */
+.cs-login-art::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  right: -160px;
+  top: -140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(120 140 255 / 45%), transparent 65%);
+  filter: blur(10px);
+  animation: cs-glow 14s ease-in-out infinite alternate;
+}
+@keyframes cs-glow {
+  to {
+    transform: translate(-90px, 120px) scale(1.15);
+  }
+}
+.cs-login-art .cs-brand {
+  animation: cs-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cs-login-caption > * {
+  animation: cs-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cs-login-caption > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.cs-login-caption > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.cs-login-caption > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.cs-login-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-login-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #eef1ff;
+  background: rgb(255 255 255 / 9%);
+  border: 1px solid rgb(255 255 255 / 16%);
+  backdrop-filter: blur(6px);
+}
+.cs-login-points svg {
+  color: #b9c4ff;
+}
+
+.cs-login-card {
+  width: min(100%, 440px);
+  padding: 40px 38px 30px;
+  border-radius: 22px;
+  background: white;
+  border: 1px solid var(--cs-line);
+  box-shadow:
+    0 1px 2px rgb(23 43 55 / 4%),
+    0 12px 32px -10px rgb(23 43 55 / 14%),
+    0 40px 80px -30px rgb(0 0 143 / 22%);
+  animation: cs-rise 0.7s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cs-login-form > .cs-login-card {
+  width: min(100%, 440px);
+}
+.cs-login-form h2 {
+  font-size: clamp(34px, 3vw, 46px);
+  white-space: nowrap;
+}
+.cs-login-form form {
+  margin-top: 28px;
+}
+@keyframes cs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* inputs with a leading icon and a soft focus ring */
+.cs-input-icon {
+  position: relative;
+  display: flex;
+}
+.cs-input-icon > svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8794ab;
+  pointer-events: none;
+  transition: color 0.15s;
+}
+.cs-input-icon input {
+  padding-left: 40px !important;
+}
+.cs-input-icon:focus-within > svg {
+  color: var(--cs-blue);
+}
+.cs-login .cs-form input:not([type="checkbox"]):not([type="file"]),
+.cs-login .ui-select {
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.15s;
+}
+.cs-login .cs-form input:not([type="checkbox"]):not([type="file"]):hover {
+  border-color: #a7b3cc;
+}
+.cs-login .cs-form input:not([type="checkbox"]):not([type="file"]):focus {
+  outline: none;
+  border-color: var(--cs-blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cs-blue) 14%, transparent);
+}
+.cs-pass button {
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  right: 7px;
+  border-radius: 7px;
+  color: #6b7a92;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.cs-pass button:hover {
+  background: var(--cs-tint);
+  color: var(--cs-blue);
+}
+
+/* the main button: gradient, lift on hover, arrow nudges forward */
+.cs-login .cs-login-submit {
+  margin-top: 6px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00008f 0%, #1d2fc4 100%);
+  box-shadow:
+    0 10px 24px -10px rgb(0 0 143 / 65%),
+    inset 0 1px 0 rgb(255 255 255 / 14%);
+  transition:
+    transform 0.15s,
+    box-shadow 0.2s,
+    filter 0.2s;
+}
+.cs-login .cs-login-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+  box-shadow:
+    0 16px 30px -12px rgb(0 0 143 / 70%),
+    inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+.cs-login .cs-login-submit:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+}
+.cs-login-arrow {
+  transition: transform 0.2s;
+}
+.cs-login-submit:hover .cs-login-arrow {
+  transform: translateX(3px);
+}
+.cs-spin {
+  animation: cs-spin 0.7s linear infinite;
+}
+.cs-login-help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cs-login-help svg {
+  flex: none;
+  color: #8794ab;
+}
+
+.dark .cs-login {
+  background:
+    radial-gradient(900px 600px at 85% 10%, #18214a 0%, transparent 60%),
+    radial-gradient(700px 500px at 70% 100%, #121a3a 0%, transparent 65%),
+    var(--cs-bg);
+}
+.dark .cs-login-card {
+  background: var(--cs-surface);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 20px 50px -16px rgb(0 0 0 / 60%),
+    0 40px 90px -30px rgb(59 79 216 / 30%);
+}
+.dark .cs-login .cs-login-submit {
+  background: linear-gradient(135deg, #3b4fd8 0%, #5a6cf0 100%);
+}
+.dark .cs-login .cs-form input:not([type="checkbox"]):not([type="file"]):hover {
+  border-color: #4a5880;
+}
+
+@media (max-width: 700px) {
+  .cs-login-card {
+    padding: 28px 22px 22px;
+    box-shadow: 0 12px 32px -14px rgb(23 43 55 / 20%);
+  }
+  .cs-login-points {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-login-art::after,
+  .cs-login-art .cs-brand,
+  .cs-login-caption > *,
+  .cs-login-card {
+    animation: none;
+  }
+}
+@media (max-width: 700px) {
+  /* on phones the switch moves onto the banner so it never covers the card */
+  .cs-login-theme {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 2;
+  }
+  .cs-login {
+    position: relative;
+  }
+  .cs-login-form {
+    position: static;
+  }
+}
