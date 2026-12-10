@@ -597,6 +597,7 @@ export function Workspace({
     [drawer, setDrawer] = useState(false),
     // A per-browser preference. The server only renders the loading screen, which has no
     // sidebar, so reading it on the first client render cannot cause a hydration mismatch.
+    [refreshing, setRefreshing] = useState(false),
     [collapsed, setCollapsed] = useState(
       () =>
         typeof window !== "undefined" &&
@@ -807,13 +808,24 @@ export function Workspace({
               </div>
               <button
                 className="cs-refresh"
+                disabled={refreshing}
+                aria-busy={refreshing}
                 onClick={async () => {
-                  if (await refresh())
+                  setRefreshing(true);
+                  // Keep the spinner up for a moment even when the answer is instant,
+                  // so the click visibly did something.
+                  const [ok] = await Promise.all([
+                    refresh(),
+                    new Promise((r) => setTimeout(r, 700)),
+                  ]);
+                  setRefreshing(false);
+                  if (ok)
                     notify.success("Up to date", "The latest data is shown.");
                   else notify.error("Refresh failed", "Try again in a moment.");
                 }}
               >
-                <RefreshCw size={15} /> Refresh
+                <RefreshCw size={15} className="cs-refresh-icon" />
+                {refreshing ? "Refreshing…" : "Refresh"}
               </button>
             </div>
           )}

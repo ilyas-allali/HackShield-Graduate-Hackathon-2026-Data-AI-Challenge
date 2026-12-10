@@ -291,10 +291,55 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 112px;
+  justify-content: center;
   background: white;
   border: 1px solid var(--cs-line);
   padding: 8px 12px;
   border-radius: 8px;
+  color: var(--cs-ink);
+  font-weight: 540;
+  box-shadow: 0 1px 2px rgb(23 43 55 / 6%);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+}
+.cs-refresh:hover:not(:disabled) {
+  border-color: var(--cs-blue);
+  color: var(--cs-blue);
+  background: #f7f9ff;
+  box-shadow: 0 4px 12px rgb(0 0 143 / 10%);
+}
+.cs-refresh:hover:not(:disabled) .cs-refresh-icon {
+  transform: rotate(60deg);
+}
+.cs-refresh:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.cs-refresh:disabled {
+  cursor: progress;
+  color: var(--cs-blue);
+  border-color: #c7d2ff;
+  background: var(--cs-tint);
+}
+.cs-refresh-icon {
+  transition: transform 0.3s ease;
+}
+.cs-refresh:disabled .cs-refresh-icon {
+  animation: cs-spin 0.7s linear infinite;
+}
+@keyframes cs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-refresh:disabled .cs-refresh-icon {
+    animation-duration: 2s;
+  }
 }
 .cs-stack {
   display: grid;
