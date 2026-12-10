@@ -23,6 +23,8 @@ class DecisionStore(EvidenceStore):
     requirements: dict[str, list[str]]
     unreliable_assets: list[str]
     investigation_actions: list[str]
+    # Ceiling for straight-through payment; larger amounts always go to a person.
+    auto_settlement_limit_eur: Decimal = Decimal("1000.00")
 
 
 RECEIPT = "ev-processing-intake"
@@ -36,6 +38,63 @@ ACTIONS = {
     "repair_amount_eur": "Request an itemized repair estimate.",
     "applicable_policy": "Obtain the applicable policy schedule and contract.",
 }
+
+
+def damage_observed(value):
+    return (
+        isinstance(value, dict)
+        and isinstance(value.get("damage_type"), str)
+        and value["damage_type"] not in ("", "none", "unknown")
+        and value.get("severity") not in (None, "", "none", "unknown")
+    )
+
+
+def settlement_holds(store: DecisionStore, cov: CoverageFinding):
+    """Reasons a covered claim may not be paid without a person, with the action each needs.
+
+    Coverage can be established from evidence that is fine for a reviewer but too
+    easy to fabricate for unattended payment: a public reference illustration, a
+    typed plain-text estimate, or simply a large amount."""
+    holds = []
+    cited = set(cov.citations)
+    evidences = [e for e in store.evidences if e.evidence_id in cited]
+    eligible = cov.calculation.get("eligible_amount_eur")
+    if eligible is not None and eligible > store.auto_settlement_limit_eur:
+        holds.append((
+            f"The eligible amount is above the {store.auto_settlement_limit_eur} EUR automatic settlement limit.",
+            "Have a reviewer confirm the repair amount before payment.",
+        ))
+    images = [e for e in evidences if e.source_type == "image"]
+    photographed = any(
+        e.attributes.get("extraction_method") != "svg_metadata"
+        and damage_observed(
+            e.attributes.get("value")
+            if e.attributes.get("field") == "vehicle_damage"
+            else e.attributes.get("vehicle_damage")
+        )
+        for e in images
+    )
+    if images and not photographed:
+        holds.append((
+            "The damage is shown only by a reference illustration, not by a photograph of the vehicle.",
+            "Request photographs of the damaged vehicle.",
+        ))
+    estimates = [
+        e
+        for e in evidences
+        if e.source_type == "pdf"
+        and (
+            e.attributes.get("field") == "repair_amount_eur"
+            or "repair_amount_eur" in e.attributes
+            or "amount_eur" in e.attributes
+        )
+    ]
+    if estimates and not any("page" in e.attributes for e in estimates):
+        holds.append((
+            "The repair estimate is a plain-text file rather than a garage document.",
+            "Obtain the original repair estimate or invoice from the garage.",
+        ))
+    return holds
 
 
 def arbitrate(store: DecisionStore) -> Decision:
@@ -79,6 +138,17 @@ def arbitrate(store: DecisionStore) -> Decision:
     ):
         decision, route = "undetermined", "human_review"
         reason = "The available evidence requires human review. " + cov.reason
+    elif holds := settlement_holds(store, cov):
+        # Coverage stands and the amount is shown to the reviewer; only the
+        # straight-through payment is withheld.
+        route = "human_review"
+        reason = (
+            "Automatic settlement is not allowed. "
+            + " ".join(h for h, _ in holds)
+            + " "
+            + cov.reason
+        )
+        actions.extend(a for _, a in holds)
     if store.unreliable_assets:
         actions.append(
             "Obtain a readable source for each unsuccessful or partial extraction."

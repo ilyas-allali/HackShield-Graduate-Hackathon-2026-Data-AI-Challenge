@@ -149,6 +149,10 @@ def category(row, decision):
         return "missing"
     if row.action == "escalate":
         return "investigation"
+    # Covered but held for a person (amount limit, illustration, typed estimate):
+    # nobody is told "approved" until a reviewer approves.
+    if decision.decision == "covered" and decision.needs_human_review:
+        return "investigation"
     if decision.decision != "undetermined":
         return decision.decision
     return (

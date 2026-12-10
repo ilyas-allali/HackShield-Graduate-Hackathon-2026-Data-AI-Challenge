@@ -224,9 +224,12 @@ def history(db: Session, store, cfg):
                     )
                 )
             group = [*group, *date_links]
-        if same_file[cid] and prior and today and prior != today:
+        # The same photo file in another claim is a reuse whatever the dates:
+        # an identical incident date is a resubmission, not an excuse.
+        if same_file[cid]:
             reused_photos.extend(same_file[cid])
-            reused_dates.add(prior.isoformat())
+            if prior:
+                reused_dates.add(prior.isoformat())
         links.extend(group)
     if reused_photos:
         findings.append(
@@ -234,8 +237,13 @@ def history(db: Session, store, cfg):
                 store,
                 "reused_image",
                 reused_photos,
-                "The same photo file was submitted for an earlier incident dated "
-                f"{', '.join(sorted(reused_dates))}. Verify its origin before relying on it.",
+                (
+                    "The same photo file was submitted for an earlier incident dated "
+                    f"{', '.join(sorted(reused_dates))}. "
+                    if reused_dates
+                    else "The same photo file was submitted with an earlier claim. "
+                )
+                + "Verify its origin before relying on it.",
             )
         )
     for support in frequent.values():

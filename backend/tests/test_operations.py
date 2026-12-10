@@ -115,7 +115,8 @@ def test_metrics_from_events_and_attempts(stack, official, monkeypatch):
         .raise_for_status()
         .json()
     )
-    assert scoped["processed_claims"] == 1 and scoped["route_rates"]["automatic"] == 1
+    # held for a reviewer by the settlement checks (security review C1)
+    assert scoped["processed_claims"] == 1 and scoped["route_rates"]["automatic"] == 0
     assert scoped["agent_stats"]["form"]["success_rate"] == 1
     assert Decimal(scoped["estimated_processing_usd"]) == Decimal("0.0004")
     with telemetry.span(

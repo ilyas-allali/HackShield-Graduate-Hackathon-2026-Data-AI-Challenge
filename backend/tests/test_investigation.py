@@ -36,8 +36,32 @@ def investigator(official, stack, monkeypatch):
     return call, client, bind
 
 
+def approve_held_claim(call, cid="CLM-SYN-001"):
+    """The official sample's first claim is covered but held for a reviewer
+    (illustration-only damage, typed estimate, above the automatic limit)."""
+    if call("GET", cid, "letter").json()["category"] == "covered":
+        return
+    held = call("GET", cid, "decision").json()
+    assert (held["decision"], held["route"]) == ("covered", "human_review")
+    assert held["financials"]["eligible_amount_eur"] in ("1550.00", 1550)
+    version = call("GET", cid, "history").json()[-1]["version"]
+    call(
+        "POST",
+        cid,
+        "review",
+        json=dict(
+            expected_version=version,
+            action="approve",
+            justification="Reviewer checked the garage estimate and the damage.",
+            citations=held["citations"],
+        ),
+    ).raise_for_status()
+
+
 def test_multilingual_answers_and_letters(investigator):
     call, _, _ = investigator
+    assert call("GET", "CLM-SYN-001", "letter").json()["category"] == "investigation"
+    approve_held_claim(call)
     for suffix, category in enumerate(
         ["covered", "missing", "investigation", "not_covered"], 1
     ):
@@ -145,6 +169,7 @@ def test_access_isolation_and_model_rejection(investigator, monkeypatch):
         raise ConnectionError()
 
     monkeypatch.setattr(provider, "structured_workflow", offline)
+    approve_held_claim(call, cid)
     fallback = call(
         "POST",
         cid,
@@ -238,14 +263,16 @@ def test_simulation_and_human_disposition(investigator):
     )
     assert not sim["settlement_authorized"]
     assert call("GET", cid, "history/1/evidence").json() == snapshot
+    # An earlier test may already have approved this held claim.
+    base = call("GET", cid, "history").json()[-1]["version"]
     body = {
         "action": "escalate",
-        "expected_version": 1,
+        "expected_version": base,
         "justification": "Independent review requested.",
         "citations": original["citations"],
     }
     assert call("POST", cid, "review", "one", json=body).status_code == 403
-    for n, action in enumerate(["escalate", "decline", "approve"], 1):
+    for n, action in enumerate(["escalate", "decline", "approve"], base):
         assert (
             call(
                 "POST",
@@ -260,7 +287,10 @@ def test_simulation_and_human_disposition(investigator):
                 "/api/v1/reviews/queue", headers={"Authorization": "Bearer fixture-one"}
             ).json()
             assert [(e["claim_id"], e["priority"]) for e in queue] == [(cid, "high")]
-    assert call("GET", cid, "letter?version=3").json()["category"] == "not_covered"
+    assert (
+        call("GET", cid, f"letter?version={base + 2}").json()["category"]
+        == "not_covered"
+    )
     assert call("GET", cid, "letter").json()["category"] == "covered"
     assert call("GET", cid, "decision").json() == original
 

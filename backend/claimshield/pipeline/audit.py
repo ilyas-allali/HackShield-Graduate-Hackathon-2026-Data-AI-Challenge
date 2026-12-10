@@ -1,4 +1,5 @@
-from decimal import Decimal
+import os
+from decimal import Decimal, InvalidOperation
 
 from ..db import FraudAssessment
 from ..fraud.api import RiskReport
@@ -14,6 +15,18 @@ from ..policy.coverage import (
 from ..policy.documents import Schedule
 from ..fraud.rules import money
 from .blind import CoverageFinding, DecisionStore, RECEIPT
+
+
+def settlement_limit():
+    """AUTO_SETTLEMENT_LIMIT_EUR, default 1000; payments above it need a reviewer."""
+    raw = os.getenv("AUTO_SETTLEMENT_LIMIT_EUR", "").strip()
+    try:
+        value = Decimal(raw) if raw else Decimal("1000.00")
+    except InvalidOperation:
+        raise ValueError("invalid AUTO_SETTLEMENT_LIMIT_EUR") from None
+    if not value.is_finite() or value < 0:
+        raise ValueError("invalid AUTO_SETTLEMENT_LIMIT_EUR")
+    return value
 
 
 def packet(db, job, policy_report, risk_data):
@@ -178,6 +191,7 @@ def packet(db, job, policy_report, risk_data):
             },
             "risk_status": risk.assessment_status,
             "risk_band": risk.band,
+            "auto_settlement_limit_eur": settlement_limit(),
             "unreliable_assets": failures,
             "requirements": requirements,
             "investigation_actions": [

@@ -249,8 +249,9 @@ def test_exact_photo_reused_for_a_distinct_incident_requires_review(intake_db):
     photo = {"sha256": "ab" * 32, "dhash": "0f" * 8, "hash": "ab" * 32, "algorithm": "sha256"}
     cases = [
         ("photo-first", "REUSE-1", "2026-03-02", None),
-        ("photo-same-day", "REUSE-2", "2026-03-02", None),
-        ("photo-no-date", "REUSE-3", None, None),
+        # Same photo, other vehicle, same day: a resubmission is still a reuse.
+        ("photo-same-day", "REUSE-2", "2026-03-02", "reused_image"),
+        ("photo-no-date", "REUSE-3", None, "reused_image"),
         ("photo-later", "REUSE-4", "2026-05-14", "reused_image"),
     ]
     for cid, plate, date, expected in cases:
@@ -264,5 +265,5 @@ def test_exact_photo_reused_for_a_distinct_incident_requires_review(intake_db):
     (signal,) = report["signal_details"]
     assert report["band"] == "elevated" and report["rule_version"] == "risk-1.1"
     assert signal["evidence_ids"] == ["ev-2"]
-    assert {r["claim_id"] for r in signal["historical_evidence"]} == {"photo-first", "photo-same-day"}
+    assert {r["claim_id"] for r in signal["historical_evidence"]} == {"photo-first", "photo-same-day", "photo-no-date"}
     assert "2026-03-02" in signal["description"]

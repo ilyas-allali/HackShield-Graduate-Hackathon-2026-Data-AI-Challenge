@@ -92,8 +92,12 @@ def official(stack):
 
 
 def test_end_to_end_and_native_fingerprints(official, stack):
-    assert official["correct"] == 4
+    # Claim 1 of the official sample is covered but no longer paid
+    # automatically: its damage is a public illustration and its estimate a
+    # typed text file (security review C1), so it goes to a reviewer.
+    assert official["correct"] == 3
     assert official["claims"][0]["eligible_eur"] == 1550
+    assert official["claims"][0]["route"] == "human_review"
     assert official["required_clauses_present"]
     assert official["citation_validity"] == 1
     assert official["agent_status_counts"] == {
@@ -311,3 +315,49 @@ def test_pipeline_reads_scanned_estimate_with_page_citation(monkeypatch):
     assert amount.attributes.value == 1850
     assert amount.attributes.extraction_method == "gemini_ocr"
     assert amount.source_ref == "repair-estimate-scan.pdf#page=2"
+
+
+def test_settlement_holds_block_unattended_payment(official, stack, monkeypatch):
+    """Security review C1: public illustration + typed estimate + large amount."""
+    from claimshield.pipeline.audit import settlement_limit
+
+    _, bind = stack
+    with Session(bind) as db:
+        record = db.get(DecisionRecord, "CLM-SYN-001")
+        store = DecisionStore.model_validate(record.evidence_store)
+    held = arbitrate(store)
+    assert (held.decision, held.route, held.needs_human_review) == (
+        "covered",
+        "human_review",
+        True,
+    )
+    assert held.financials.eligible_amount_eur == Decimal("1550.00")
+    for reason in ("above the 1000.00 EUR", "reference illustration", "plain-text file"):
+        assert reason in held.explanation
+    # A higher limit lifts only the amount hold.
+    roomy = store.model_copy(update={"auto_settlement_limit_eur": Decimal("5000")})
+    assert "above the" not in arbitrate(roomy).explanation
+    assert arbitrate(roomy).route == "human_review"
+    # A real photo of the damage and a paged garage document allow straight-through payment.
+    cited = set(store.coverage_finding.citations)
+    evidences = []
+    for e in store.evidences:
+        attrs = dict(e.attributes)
+        if e.evidence_id in cited and e.source_type == "image":
+            attrs.update(
+                extraction_method="vision_model",
+                vehicle_damage={"damage_type": "dent", "severity": "moderate"},
+            )
+        if e.evidence_id in cited and e.source_type == "pdf":
+            attrs["page"] = 1
+        evidences.append(e.model_copy(update={"attributes": attrs}))
+    clean = roomy.model_copy(update={"evidences": evidences})
+    paid = arbitrate(clean)
+    assert (paid.decision, paid.route) == ("covered", "automatic")
+    # The limit comes from the environment and refuses nonsense.
+    monkeypatch.setenv("AUTO_SETTLEMENT_LIMIT_EUR", "2500")
+    assert settlement_limit() == Decimal("2500")
+    for bad in ("-1", "lots", "NaN"):
+        monkeypatch.setenv("AUTO_SETTLEMENT_LIMIT_EUR", bad)
+        with pytest.raises(ValueError):
+            settlement_limit()
