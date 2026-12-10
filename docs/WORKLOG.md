@@ -530,3 +530,14 @@ Goal: a file that failed for a transient reason (timeout, provider unavailable) 
 5. **Real check** on the judge stack with Gemini: the photo of CLM-D7521F13DA234446 had failed with `timeout` under the old 15 s limit. One click on Retry read it again in 15.0 s; decision version 2 was published, the requested documents went from "repair amount, vehicle damage" to "repair amount", and the fraud indicator went from unassessed to low.
 
 Docs: `PHASE5.md` (endpoint and behaviour), `PORTALS.md`, `LIMITES.md`, report (limitations and future work).
+
+## Step 38: Darija speech measured on a public dataset (Developer B)
+
+Goal: Darija transcription was listed as unmeasured.
+
+1. **Data:** DVOICE v1.1 (AIOX Labs), Hugging Face `BrunoHays/DVOICEv1.1-Darija`, CC BY 4.0, not gated. 20 clips drawn with seed 0 from the 270 test clips of at least 3 s and 4 words (599 test clips). All 16-bit PCM WAV, mean 4.8 s. Audio is not committed; the reference transcripts are reproduced with attribution.
+2. **Harness:** `audio_eval` now keeps each `hypothesis` next to its scores so errors can be read. Extractor tests: 132 pass.
+3. **Run** (approved Gemini run, ~40 calls with one re-run to keep the hypotheses): 20/20 transcribed, language `ary` 19/20, mean WER 99.6 %, CER 60.7 %, 9 s per clip. With unified spelling (أ/إ/آ→ا, ة→ه, ى→ي, computed afterwards) WER 89.5 %, CER 57.1 %.
+4. **Reading:** Darija has no fixed spelling, and the model's transcripts have 1.3 times as many words as the references, some of which look partial. The figure is an upper bound on the error. Amounts and dates spoken in Darija still need a human check.
+
+Results in `docs/evaluation/audio-dvoice-darija.json`; LIMITES (measurement table, dataset table, limit rewritten) and the report (datasets, protocol, results, errors, limitations, reproduction) updated.

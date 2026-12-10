@@ -21,6 +21,7 @@ Toutes les valeurs viennent des exécutions enregistrées dans `docs/evaluation/
 | Détection de dommages, 50 photos VehiDE (validation, tirage aléatoire) | — | dommage présent reconnu sur 47/49 photos (rappel 96 %) ; boîtes à IoU ≥ 0,5 : précision 47,5 %, rappel 29 % ; type correct 76 % des boîtes appariées ; 11,7 s en moyenne, 1 échec fournisseur | `docs/evaluation/vehide-val50.json` |
 | Fausses alertes de dommage, 29 photos de voitures garées (Wikimedia Commons, licences libres) | — | 27/29 sans alerte (spécificité 93 %) ; les 2 alertes visent la même vieille voiture, rouillée et à la peinture écaillée ; 5,7 s par photo | `docs/evaluation/intact-cars.json` |
 | Transcription audio, 10 clips FLEURS en français | — | 9/10 transcrits, WER moyen 3,7 %, CER 2,2 %, langue correcte 9/9, 4 à 9 s par clip | `docs/evaluation/audio-fleurs.json` |
+| Transcription audio, 20 clips DVOICE en darija | — | 20/20 transcrits, langue « ary » reconnue 19/20 (l'autre « ar ») ; WER moyen 99,6 %, CER 60,7 % (orthographe unifiée : WER 89,5 %, CER 57,1 %) ; 9 s par clip | `docs/evaluation/audio-dvoice-darija.json` |
 
 Quatre dossiers forment un test de bout en bout, pas une estimation d'exactitude. Les étiquettes attendues ne servent qu'à noter une exécution terminée, jamais pendant le traitement.
 
@@ -38,6 +39,7 @@ Chaque mesure a son propre jeu de données. Les jeux de test n'ont servi ni à �
 | VehiDE, entraînement | 20 photos tirées au hasard (graine 7) parmi 11 621 | essai de deux variantes du prompt | oui, uniquement pour cet essai |
 | Voitures sans dommage visible | 29 photos Wikimedia Commons (CC0, domaine public, CC BY, CC BY-SA), choisies à l'œil | fausses alertes | non |
 | FLEURS, test (français) | 10 enregistrements lus avec leur transcription officielle | transcription audio | non |
+| DVOICE v1.1, test (darija, CC BY 4.0) | 20 clips tirés au hasard (graine 0) parmi les 270 de 3 s et 4 mots ou plus | transcription audio en darija | non |
 
 Les étiquettes attendues ne sont lues que par les scripts de mesure, jamais par le système en fonctionnement.
 
@@ -82,7 +84,7 @@ Le prototype compte les appels au fournisseur. Le prix n'est connu que si `MODEL
 **Qu'est-ce qui n'est pas mesuré ?**
 
 - Usure ancienne et dommage du sinistre : le modèle signale la rouille et la peinture écaillée comme des dommages ; il ne distingue pas un dommage ancien d'un dommage récent.
-- Transcription audio en darija ou en arabe : seuls dix clips en français lus à voix claire ont été mesurés. Ce n'est pas une déclaration spontanée de sinistre.
+- Transcription audio en darija : mesurée sur 20 clips DVOICE, l'erreur est élevée (WER 99,6 %, CER 60,7 %). Le chiffre surestime l'erreur : la darija n'a pas d'orthographe fixée (chiffres ou lettres, ة ou ه) et les transcriptions du modèle comptent 1,3 fois plus de mots que les références, dont certaines semblent partielles. La langue est en revanche reconnue (19/20). Les montants et dates dits en darija doivent donc être vérifiés par une personne. L'arabe standard et les vraies déclarations de sinistre ne sont pas mesurés.
 - Exactitude de l'OCR : vérifiée sur deux scans synthétiques seulement.
 - Fraude sur de vrais dossiers : les 24 scénarios étiquetés sont synthétiques et courts. Le rappel de 80 % et l'absence de faux positif ne valent que pour eux.
 - Calibration des confiances : les confiances sont des valeurs fixes par règle ou celles déclarées par le modèle.

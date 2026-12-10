@@ -61,6 +61,7 @@ The processing is shown live as ten stages, with one receipt per file. A failing
 | VehiDE | Kaggle `hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection`, Apache 2.0 | 50 validation images drawn at random with seed 0. Not committed. |
 | Intact cars | Wikimedia Commons, 29 photos under CC0, public domain, CC BY or CC BY-SA (each listed in `docs/evaluation/intact-cars.json`) | False damage alarms. Not committed. |
 | FLEURS (French) | Google, Hugging Face `google/fleurs`, CC-BY 4.0 | 10 test clips with official transcripts. Not committed. |
+| DVOICE v1.1 (Darija) | AIOX Labs, Hugging Face `BrunoHays/DVOICEv1.1-Darija`, CC BY 4.0 (doi:10.5281/zenodo.5824476) | 20 test clips with transcripts in Arabic script. Not committed. |
 
 No personal data is stored in the repository. EXIF and GPS metadata are removed before any image is sent to the model.
 
@@ -83,7 +84,7 @@ The starter provided the brief, the EvidenceStore contract, the synthetic datase
 4. **Operations:** Compose services (API, worker, arbiter without network, web, database), `make` targets, and the judge demo setup.
 5. **Documentation and results:** `docs/` (architecture, interfaces, one document per phase, `LIMITES.md`, demo script, work log), `results/`, `docs/evaluation/`, and a nine-slide defence presentation.
 
-Test suites: 92 backend tests against PostgreSQL, 131 extractor tests and 78 frontend tests.
+Test suites: 92 backend tests against PostgreSQL, 132 extractor tests and 78 frontend tests.
 
 ## 7. Test cases and experimental protocol
 
@@ -98,6 +99,7 @@ Each measurement uses its own dataset. The test sets were not used to write rule
 | VehiDE validation | 50 random photos out of 2,324 | Damage detection | No |
 | VehiDE train | 20 random photos out of 11,621 (seed 7) | Trial of two prompt variants | Yes, for that trial only |
 | FLEURS test (French) | 10 read recordings | Transcription | No |
+| DVOICE test (Darija) | 20 random clips of 3 s and 4 words or more (seed 0) | Darija transcription | No |
 
 Protocol details:
 
@@ -156,6 +158,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 | Measurement | Result |
 | --- | --- |
 | Audio, 10 FLEURS French clips | 9/10 transcribed. Mean WER 3.7 %, CER 2.2 %. Language correct 9/9. 4–9 s per clip. |
+| Audio, 20 DVOICE Darija clips | 20/20 transcribed. Language `ary` 19/20 (the other `ar`). Mean WER 99.6 %, CER 60.7 %; with unified Arabic spelling WER 89.5 %, CER 57.1 %. 9 s per clip. |
 | OCR, scanned estimate in the customer portal | Read EUR 1,850 and the estimate date. Claim covered automatically at EUR 1,550 in 14–17 s end to end. |
 | Real collision photo (team-supplied, not committed) | 6 damages reported, each checked by eye on the photo (parts and side correct). 17.8–18.5 s. |
 | Clause retrieval with Gemini embeddings | 5/5 queries ranked the right clause first. 450 ms mean. |
@@ -177,6 +180,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 - *Fraud false negative (held out):* EUR 1,550 declared against a EUR 200 estimate. The EUR 1,350 gap is below the EUR 1,500 absolute threshold, which exists so that small differences do not trigger a review.
 - *VehiDE boxes:* the detector often merges neighbouring annotated areas into one larger box. That gives a box recall of 29 % while the image-level recall is 96 %. Two prompt variants that ask for one box per distinct area were tried on 20 train-split photos. Neither raised box recall (0.26 for the shipped prompt, 0.255 for both variants) and both lowered precision, so the shipped prompt is kept and the validation sample was not re-run (`docs/evaluation/vehide-prompt-trial.json`). The detector still proposes fewer boxes than the annotators draw (30 against 50), and fewer than half of its boxes reach IoU 0.5.
+- *Darija audio:* the error is high, but it overstates the problem. Darija has no fixed spelling (the reference writes "20" where the model writes <bdi dir="rtl">عشرين</bdi>, and the two spellings of the final <bdi dir="rtl">ة</bdi> and <bdi dir="rtl">ه</bdi> differ), and the model's transcripts hold 1.3 times as many words as the references, some of which look partial. Example: the reference <bdi dir="rtl">شادي البدايه و مازال مازال ولا كيف</bdi> against the model's <bdi dir="rtl">هادي البداية ومازال مازال ولا كيفاش؟</bdi>. Amounts and dates spoken in Darija still need a human check.
 - *Audio:* one FLEURS clip of real but very quiet speech (−62 dB mean) was rejected as silence (`low_quality`).
 - *Format:* 32-bit float WAV files are rejected (`invalid_input`). Phone formats (m4a, ogg) and PCM WAV are accepted.
 - *Demo timeout (found and fixed):* with a 15 s limit per extraction attempt, a real photo (12–23 s) timed out. The demo worker now allows 60 s.
@@ -217,7 +221,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 - The four public cases are also the demo cases, so 4/4 is a regression result, not an accuracy estimate.
 - The fraud scenarios are synthetic and short. Precision and recall on real claims are unknown.
-- Darija and Arabic speech and OCR beyond two scans are not measured. Old wear (rust, peeling paint) is reported as damage.
+- Darija transcription is measured but weak (CER 61 %). Standard Arabic speech, real spoken claim declarations and OCR beyond two scans are not measured. Old wear (rust, peeling paint) is reported as damage.
 - Damage is localised with boxes and not masks. Confidences are fixed per rule or reported by the model, and they are not calibrated.
 - The document parser reads `Label: value` lines in French or English. Tables and free text are not parsed. Ambiguous dates are read as DD/MM/YYYY.
 - Without Gemini, real photos, scans and audio produce no evidence, so the claim goes to review.
@@ -239,7 +243,7 @@ Fraud assessment took 0.9 s on average (p95 6.3 s, which includes the semantic c
 
 **Future improvements**
 
-1. Measure Darija and Arabic speech and fraud on real labelled claims, and tell old wear from new damage.
+1. Improve Darija transcription (a spelling-tolerant metric, a Darija-tuned speech model), measure fraud on real labelled claims, and tell old wear from new damage.
 2. Train a damage detector to separate neighbouring areas and raise box recall (a prompt change did not help), then move to segmentation.
 3. Calibrate confidences and photo-quality thresholds on real claim photos.
 4. Let the reviewer document why a reused photo is legitimate.
@@ -256,4 +260,5 @@ make setup                      # judge demo on http://127.0.0.1:3001 (Gemini se
 | Fraud | `backend/evaluation/fraud_benchmark.py --split held_out` | `docs/evaluation/fraud-risk-1.1.json` |
 | VehiDE | `python -m extractors.evaluation.vision_eval --annotations 0Val_via_annos.json --images <dir> --limit 50 --allow-provider` | `docs/evaluation/vehide-val50.json` |
 | Audio | `python -m extractors.evaluation.audio_eval --manifest <fleurs manifest> --allow-provider` | `docs/evaluation/audio-fleurs.json` |
+| Darija audio | same command with the DVOICE manifest (20 clips, seed 0) | `docs/evaluation/audio-dvoice-darija.json` |
 | Degraded scenarios | `python -m extractors.evaluation.pipeline_scenarios` | `docs/evaluation/end-to-end.md` |

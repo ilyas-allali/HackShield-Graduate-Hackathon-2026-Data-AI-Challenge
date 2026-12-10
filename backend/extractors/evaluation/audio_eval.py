@@ -49,6 +49,7 @@ async def evaluate(agent: AudioAgent, items: list[dict]) -> dict:
             "audio": item["audio"],
             "status": result.status,
             "errors": list(result.errors),
+            "hypothesis": hyp,  # kept for error analysis; the reference is in the manifest
             "wer": wer(item["reference"], hyp) if transcript else None,
             "cer": cer(item["reference"], hyp) if transcript else None,
             "truncated": bool(getattr(transcript, "truncated", False)) if transcript else None,
