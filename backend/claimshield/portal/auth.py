@@ -8,7 +8,8 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import Field
+from pydantic import AfterValidator, Field
+from pydantic_core import PydanticCustomError
 from sqlalchemy import delete, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -20,7 +21,31 @@ from . import throttle
 Database = Annotated[Session, Depends(session)]
 Role = Literal["admin", "investigator", "customer"]
 Username = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]{1,47}$")]
-Password = Annotated[str, Field(min_length=12, max_length=256)]
+COMMON = set(
+    "password passw0rd letmein welcome qwerty azerty iloveyou admin administrator "
+    "monkey dragon football baseball sunshine princess master secret changeme "
+    "claimshield axa insurance customer investigator".split()
+)
+SEQUENCES = ("abcdefghijklmnopqrstuvwxyz", "0123456789", "qwertyuiop", "azertyuiop")
+
+
+def strong(value: str) -> str:
+    """Reject passwords that only pass the length check (review L3)."""
+    low = value.lower()
+    letters = "".join(c for c in low if c.isalpha())
+    runs = any(
+        low.replace(" ", "") in (s * 4) or low.replace(" ", "") in (s[::-1] * 4)
+        for s in SEQUENCES
+    )
+    keyboard = len(letters) >= 8 and any(letters in s for s in SEQUENCES)
+    if len(set(value)) < 6 or runs or keyboard or letters in COMMON or low in COMMON:
+        raise PydanticCustomError("weak_password", "Choose a stronger password")
+    return value
+
+
+Password = Annotated[
+    str, Field(min_length=12, max_length=256), AfterValidator(strong)
+]
 COOKIE = "claimshield_session"
 
 
@@ -92,6 +117,18 @@ def require(user, *roles):
         raise HTTPException(403, "permission_denied")
 
 
+def https(request: Request) -> bool:
+    """Mark cookies Secure whenever the browser reached us over HTTPS (review L6).
+
+    PORTAL_HTTPS=1 forces it; otherwise the scheme the proxy forwards decides,
+    so plain-HTTP loopback demos keep working without configuration.
+    """
+    if os.getenv("PORTAL_HTTPS") == "1":
+        return True
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    return proto.split(",")[0].strip().lower() == "https"
+
+
 class Login(Model):
     identifier: str = Field(min_length=1, max_length=254)
     password: str = Field(min_length=1, max_length=256)
@@ -133,7 +170,7 @@ def login(body: Login, request: Request, response: Response, db: Database):
         token,
         httponly=True,
         samesite="strict",
-        secure=os.getenv("PORTAL_HTTPS") == "1",
+        secure=https(request),
         max_age=28800,
     )
     response.set_cookie(
@@ -141,7 +178,7 @@ def login(body: Login, request: Request, response: Response, db: Database):
         throttle.device_token(a.username),
         httponly=True,
         samesite="strict",
-        secure=os.getenv("PORTAL_HTTPS") == "1",
+        secure=https(request),
         max_age=throttle.DEVICE_DAYS * 86400,
         path="/portal-api/login",
     )

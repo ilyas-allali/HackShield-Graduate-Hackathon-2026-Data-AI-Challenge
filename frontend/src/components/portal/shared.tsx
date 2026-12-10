@@ -171,7 +171,10 @@ export async function api<T>(
       response.status,
       typeof e.detail === "string"
         ? words(e.detail)
-        : "Please check the fields and try again.",
+        : Array.isArray(e.detail) &&
+            e.detail.some((d: { type?: string }) => d?.type === "weak_password")
+          ? "Choose a stronger password: avoid repeated characters, sequences and common words."
+          : "Please check the fields and try again.",
     );
   }
   return response.json();

@@ -57,12 +57,15 @@ def test_historical_duplicate_and_graph(intake_db, monkeypatch):
             ("image", "image_hash", "abcd" * 16),
         ]
     ).model_dump(mode="json")
+    # Uploads need a known extension, so cite the estimate as a .txt file.
+    for item in body["evidences"]:
+        item["source_ref"] = item["source_ref"].replace("pdf-2.mock", "pdf-2.txt")
     for cid in ("old", "current"):
         body["claim_id"] = cid
         client.post("/api/v1/claims", json={"claim_id": cid}).raise_for_status()
         response = client.post(
             f"/api/v1/claims/{cid}/attachments",
-            files=[("files", ("pdf-2.mock", b"same synthetic estimate", "text/plain"))],
+            files=[("files", ("pdf-2.txt", b"same synthetic estimate", "text/plain"))],
         )
         assert response.status_code == 201
         path = post_store(client, body)

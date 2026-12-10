@@ -56,3 +56,18 @@ Test: `test_wrong_passwords_slow_guessing_without_locking_the_owner` (free misse
 **Finding.** In the judge demo (`make setup`), the login page sent all three demo passwords, including the administrator's, to anyone who opened it.
 
 **Fix.** `frontend/src/app/page.tsx` now offers only the customer and investigator demo accounts. The administrator password never reaches the browser: `make setup` prints it in the operator's terminal (it is also in the owner-readable `.env.judges`). Demo accounts still cannot change their password. `docs/PORTALS.md` explains how to sign in as administrator.
+
+## L1–L8 (low)
+
+| ID | Finding | Fix |
+| --- | --- | --- |
+| L1 | No security headers | Web (`frontend/next.config.ts`): CSP with `frame-ancestors 'none'`, `object-src 'none'`, `connect-src 'self'`; `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` (microphone only for this site); `poweredByHeader: false`. Next.js hydration needs inline scripts, so `script-src` allows `'self' 'unsafe-inline'` (a nonce-based CSP would force dynamic rendering). API (`claimshield/http.py`): `default-src 'none'; frame-ancestors 'none'`, `nosniff`, `DENY`, `no-referrer` on every response unless a route sets its own; uvicorn no longer sends `server: uvicorn`. HSTS belongs on the TLS proxy. |
+| L2 | Public API schema | `/docs`, `/redoc` and `/openapi.json` exist only when `ENABLE_DOCS=1`. |
+| L3 | Weak passwords | New and changed passwords must have at least 6 distinct characters and must not be a keyboard or alphabet run or a common word with digits around it (`aaaaaaaaaaaa`, `123456789012`, `Password1234`, `qwertyuiop12` are refused with `weak_password`). The portal explains the rule. |
+| L4 | Unknown extensions stored and served inline | Only the listed extensions are accepted (`415 unsupported_extension`; `.md` added as text). Original attachments other than images are served as downloads (`Content-Disposition: attachment`). |
+| L5 | Containers run as root | `backend/Dockerfile` runs as UID 10001. The arbiter socket volume is renamed `arbiter-socket` so a fresh volume is created with that owner; the old `arbitration-ipc` volume is no longer used and can be removed. |
+| L6 | Session cookie not Secure by default | Session and device cookies are Secure whenever the request came over HTTPS (scheme or `X-Forwarded-Proto: https`); `PORTAL_HTTPS=1` still forces it. Loopback HTTP keeps working. |
+| L7 | `.env` readable by other users | `make` and `make setup` run `chmod go-rwx .env` first; the local `.env` is now 600. |
+| L8 | Implausible intake values | Portal claims refuse incident dates in the future (one day of time-zone margin) or before 2000, and declared amounts above 1,000,000 EUR (`422`), before a claim is created; the form enforces the same limits. Unknown policies were already refused by H1. |
+
+Tests: `test_low_findings_are_refused` (L3, L4, L6, L8) and `test_liveness_and_contract` (L1 API headers, L2 hidden schema).

@@ -77,6 +77,14 @@ async def request_log(request: Request, call_next):
         if request.url.path.startswith("/portal-api/"):
             response.headers["Cache-Control"] = "private, no-store"
         response.headers["X-Trace-ID"] = context["trace_id"]
+        # The API returns data, never pages to frame or run (review L1).
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        if request.url.path not in ("/docs", "/redoc"):
+            response.headers.setdefault(
+                "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+            )
         telemetry.log(
             "http_request",
             method=request.method,

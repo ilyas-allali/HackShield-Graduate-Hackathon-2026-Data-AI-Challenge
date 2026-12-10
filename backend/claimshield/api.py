@@ -1,3 +1,4 @@
+import os
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Response
@@ -18,7 +19,16 @@ from .investigation.access import identity, legacy_access
 from .investigation.api import router as investigation_router
 from .operations import router as operations_router
 
-app = FastAPI(title="ClaimShield AI", version="0.1.0",dependencies=[Depends(bind_trace)])
+# The interactive schema maps every route; only expose it on request (review L2).
+DOCS = os.getenv("ENABLE_DOCS") == "1"
+app = FastAPI(
+    title="ClaimShield AI",
+    version="0.1.0",
+    dependencies=[Depends(bind_trace)],
+    docs_url="/docs" if DOCS else None,
+    redoc_url="/redoc" if DOCS else None,
+    openapi_url="/openapi.json" if DOCS else None,
+)
 app.include_router(router, dependencies=[Depends(legacy_access)])
 app.include_router(policy_router, dependencies=[Depends(legacy_access)])
 app.include_router(fraud_router, dependencies=[Depends(legacy_access)])

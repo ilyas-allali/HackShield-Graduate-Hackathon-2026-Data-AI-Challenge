@@ -15,7 +15,12 @@ from claimshield.db import session
 def test_liveness_and_contract():
     client = TestClient(app,headers={"Authorization":"Bearer local-regression-fixture"})
     assert client.get("/health").json() == {"status": "ok"}
-    assert "/v1/evidence-stores" in client.get("/openapi.json").json()["paths"]
+    health = client.get("/health")
+    assert health.headers["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'none'" in health.headers["content-security-policy"]
+    # The schema is hidden unless ENABLE_DOCS=1, but the contract still holds.
+    assert client.get("/openapi.json").status_code == client.get("/docs").status_code == 404
+    assert "/v1/evidence-stores" in app.openapi()["paths"]
 
 
 @pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="requires a migrated test database")

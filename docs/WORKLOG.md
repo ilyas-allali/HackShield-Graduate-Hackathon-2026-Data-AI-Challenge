@@ -633,3 +633,7 @@ The 10-minute lockout after 8 misses (usable by anyone against anyone) is gone f
 ## Step 51: Security review, M4: no administrator password on the demo login page
 
 The demo login now prefills only `demo-customer` and `demo-investigator`; `make setup` prints the `demo-admin` password in the terminal instead of sending it to every browser. `docs/PORTALS.md` updated. TypeScript, ESLint and 78 frontend tests pass.
+
+## Step 52: Security review, L1–L8
+
+Security headers on the web app and the API, API schema only with `ENABLE_DOCS=1`, weak-password check, only known upload extensions (non-images download), non-root backend containers (socket volume renamed `arbiter-socket`), Secure cookies over HTTPS without configuration, `.env` restricted to its owner by `make`, and intake limits on dates and amounts. Details in `docs/SECURITY-REVIEW.md`. One fraud test now uploads `pdf-2.txt` instead of `pdf-2.mock`. Backend 97 tests, extractor 132 tests, TypeScript, ESLint and 78 frontend tests pass.

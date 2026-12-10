@@ -30,6 +30,7 @@ EXTENSIONS = {
     ".webp": "image/webp",
     ".json": "application/json",
     ".txt": "text/plain",
+    ".md": "text/plain",
     ".wav": "audio/wav",
     ".mp3": "audio/mpeg",
     ".ogg": "audio/ogg",
@@ -75,7 +76,11 @@ def validate_file(filename, media, data):
     media = {"audio/x-wav": "audio/wav", "text/markdown": "text/plain"}.get(
         media, media
     )
-    if EXTENSIONS.get(name.suffix.lower(), media) != media:
+    # Only known extensions are stored (review L4): an unknown suffix such as
+    # .html could open as active content when a reviewer saves the file.
+    if name.suffix.lower() not in EXTENSIONS:
+        raise HTTPException(415, "unsupported_extension")
+    if EXTENSIONS[name.suffix.lower()] != media:
         raise HTTPException(415, "media_type_mismatch")
     try:
         if media == "image/svg+xml":

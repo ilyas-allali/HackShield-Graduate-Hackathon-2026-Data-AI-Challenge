@@ -309,3 +309,58 @@ def test_wrong_passwords_slow_guessing_without_locking_the_owner(stack):
     assert throttle.device_owner(throttle.device_token(name)) == name
     assert throttle.device_owner(throttle.device_token(name, now=0)) is None
     throttle.reset()
+
+
+def test_low_findings_are_refused(stack):
+    from fastapi import HTTPException
+    from pydantic import ValidationError
+
+    from claimshield.portal.auth import https
+    from claimshield.uploads import validate_file
+
+    # L3: length alone is not enough.
+    for weak in ("aaaaaaaaaaaa", "123456789012", "Password1234", "qwertyuiop12"):
+        try:
+            NewAccount(username="weak", email="w@example.test", role="customer", password=weak)
+        except ValidationError as e:
+            assert e.errors()[0]["type"] == "weak_password"
+        else:
+            raise AssertionError(weak)
+    # L4: unknown extensions are not stored, whatever type is declared.
+    for name, media in (("x.html", "text/plain"), ("x", "text/plain"), ("x.exe", "image/png")):
+        try:
+            validate_file(name, media, b"hello")
+        except HTTPException as e:
+            assert e.status_code == 415
+        else:
+            raise AssertionError(name)
+    validate_file("notes.txt", "text/plain", b"hello")
+
+    # L6: Secure cookies whenever the browser came over HTTPS.
+    class Req:
+        def __init__(self, headers, scheme="http"):
+            self.headers, self.url = headers, type("U", (), {"scheme": scheme})()
+
+    assert https(Req({"x-forwarded-proto": "https"})) and https(Req({}, "https"))
+    assert not https(Req({"x-forwarded-proto": "http"}))
+
+    # L8: implausible intake values are refused before a claim exists.
+    _, bind = stack
+    password = "isolated-test-password"
+    name = "intake-" + secrets.token_hex(4)
+    with Session(bind) as db:
+        create(
+            db,
+            NewAccount(username=name, email=name + "@example.test", role="customer", password=password),
+            "test",
+        )
+    c = TestClient(app, headers={"x-portal-request": "1"})
+    assert c.post("/portal-api/login", json={"identifier": name, "password": password}).status_code == 200
+    form = {"policy_id": "POL-X", "incident_type": "collision", "description": "x"}
+    for extra, detail in (
+        ({"incident_date": "2099-01-01"}, "incident_date_in_future"),
+        ({"incident_date": "1990-01-01"}, "incident_date_too_old"),
+        ({"incident_date": "2026-01-01", "estimated_amount_eur": "99999999999.99"}, "estimated_amount_too_high"),
+    ):
+        r = c.post("/portal-api/claims", data={**form, **extra})
+        assert (r.status_code, r.json()["detail"]) == (422, detail)

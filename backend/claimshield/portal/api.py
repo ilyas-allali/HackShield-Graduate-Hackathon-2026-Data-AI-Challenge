@@ -1,6 +1,6 @@
 """Role-scoped views over the existing claims, review and operational services."""
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from io import BytesIO
 import json
@@ -291,6 +291,9 @@ def dashboard(user: User, db: Database):
     return result
 
 
+MAX_DECLARED_EUR = Decimal("1000000")
+
+
 @router.post("/claims", status_code=201)
 def submit(
     user: User,
@@ -306,6 +309,14 @@ def submit(
     registration: Annotated[str | None, Form(max_length=40)] = None,
 ):
     require(user, "customer")
+    # Refuse values no real motor claim can have (review L8). One day of
+    # margin covers time zones ahead of the server.
+    if incident_date > date.today() + timedelta(days=1):
+        raise HTTPException(422, "incident_date_in_future")
+    if incident_date < date(2000, 1, 1):
+        raise HTTPException(422, "incident_date_too_old")
+    if estimated_amount_eur is not None and estimated_amount_eur > MAX_DECLARED_EUR:
+        raise HTTPException(422, "estimated_amount_too_high")
     policy_id = policy_id.strip()
     # A customer may only claim on a policy an investigator or administrator
     # has recorded as theirs (security review H1).
@@ -452,7 +463,11 @@ def asset(cid: str, asset: str, user: User, db: Database):
         headers={
             "Content-Security-Policy": "sandbox; default-src 'none'",
             "X-Content-Type-Options": "nosniff",
-            "Content-Disposition": "inline; filename*=UTF-8''"
+            # Only images are shown in the page; everything else downloads.
+            "Content-Disposition": (
+                "inline" if a.content_type.startswith("image/") else "attachment"
+            )
+            + "; filename*=UTF-8''"
             + quote(a.filename, safe=""),
         },
     )

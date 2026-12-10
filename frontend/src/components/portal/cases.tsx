@@ -160,7 +160,12 @@ export function SubmitClaim({
             />
           </Field>
           <Field name="Incident date">
-            <DateField name="incident_date" required max={localISODate()} />
+            <DateField
+              name="incident_date"
+              required
+              min="2000-01-01"
+              max={localISODate()}
+            />
           </Field>
         </div>
         <Field name="Incident type">
@@ -183,6 +188,7 @@ export function SubmitClaim({
             <input
               type="number"
               min="0"
+              max="1000000"
               step="0.01"
               name="estimated_amount_eur"
             />
